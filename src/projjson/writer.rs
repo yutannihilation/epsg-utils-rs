@@ -31,7 +31,10 @@ impl ProjectedCrs {
         insert_schema(&mut obj);
         obj.insert("type".into(), json!("ProjectedCRS"));
         obj.insert("name".into(), json!(self.name));
-        obj.insert("base_crs".into(), base_crs_to_json(&self.base_geodetic_crs));
+        obj.insert(
+            "base_crs".into(),
+            base_crs_to_json(&self.base_geodetic_crs, self.coordinate_system.dimension),
+        );
         obj.insert(
             "conversion".into(),
             conversion_to_json(&self.map_projection),
@@ -244,7 +247,8 @@ fn insert_schema(obj: &mut Map<String, Value>) {
 // Base CRS
 // ---------------------------------------------------------------------------
 
-fn base_crs_to_json(base: &BaseGeodeticCrs) -> Value {
+/// `dimension` is the dimension of the projected CRS, which its base CRS shares.
+fn base_crs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
     let mut obj = Map::new();
 
     let crs_type = match base.keyword {
@@ -273,13 +277,72 @@ fn base_crs_to_json(base: &BaseGeodeticCrs) -> Value {
         obj.insert("deformation_models".into(), json!([Value::Object(m)]));
     }
 
-    // base_crs in a ProjectedCRS typically doesn't have its own coordinate_system
-    // in PROJJSON output (it's implied). But if we have ellipsoidal_cs_unit, we could
-    // emit one. For now, omit it as PROJ itself does for projected CRS base_crs.
+    obj.insert(
+        "coordinate_system".into(),
+        base_ellipsoidal_cs_to_json(base, dimension),
+    );
 
     insert_ids(&mut obj, &base.identifiers);
 
     Value::Object(obj)
+}
+
+/// Build the `coordinate_system` of a geodetic base CRS.
+///
+/// WKT2 leaves the axes of a base CRS implicit, but PROJ rejects a PROJJSON
+/// `base_crs` without them. They are latitude, longitude, and, for a 3D CRS,
+/// ellipsoidal height, which holds for every base CRS in the EPSG Dataset. A base
+/// CRS of another authority may differ, but its WKT2 does not say so.
+fn base_ellipsoidal_cs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
+    let angle_unit = match &base.ellipsoidal_cs_unit {
+        Some(unit) => unit_to_json(unit),
+        None if is_grad_base_crs(base) => json!({
+            "type": "AngularUnit",
+            "name": "grad",
+            "conversion_factor": 0.015707963267949,
+            "id": { "authority": "EPSG", "code": 9105 },
+        }),
+        None => json!("degree"),
+    };
+
+    let mut axes = vec![
+        json!({
+            "name": "Geodetic latitude",
+            "abbreviation": "Lat",
+            "direction": "north",
+            "unit": angle_unit,
+        }),
+        json!({
+            "name": "Geodetic longitude",
+            "abbreviation": "Lon",
+            "direction": "east",
+            "unit": angle_unit,
+        }),
+    ];
+    if dimension == 3 {
+        axes.push(json!({
+            "name": "Ellipsoidal height",
+            "abbreviation": "h",
+            "direction": "up",
+            "unit": "metre",
+        }));
+    }
+
+    json!({ "subtype": "ellipsoidal", "axis": axes })
+}
+
+/// Whether the base CRS is one that EPSG defines in grads.
+///
+/// The EPSG WKT2 of a projected CRS omits the unit of its base CRS, so it has to
+/// be known from the code. These are all the geographic CRSs in the EPSG Dataset
+/// whose unit is not degree; all of them use the Paris meridian.
+fn is_grad_base_crs(base: &BaseGeodeticCrs) -> bool {
+    const GRAD_CRS_CODES: [f64; 6] = [4807.0, 4810.0, 4811.0, 4816.0, 4821.0, 4901.0];
+
+    base.identifiers.iter().any(|id| {
+        id.authority_name == "EPSG"
+            && matches!(id.authority_unique_id, AuthorityId::Number(n) if GRAD_CRS_CODES.contains(&n))
+    })
 }
 
 fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
@@ -307,6 +370,22 @@ fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
         insert_ids(&mut m, &model.identifiers);
         obj.insert("deformation_models".into(), json!([Value::Object(m)]));
     }
+
+    // WKT2 leaves the axis implicit, but PROJ rejects a PROJJSON base_crs without
+    // it. This is how PROJ reads a BASEVERTCRS, even if EPSG defines the base CRS
+    // in another unit.
+    obj.insert(
+        "coordinate_system".into(),
+        json!({
+            "subtype": "vertical",
+            "axis": [{
+                "name": "Gravity-related height",
+                "abbreviation": "H",
+                "direction": "up",
+                "unit": "metre",
+            }],
+        }),
+    );
 
     insert_ids(&mut obj, &base.identifiers);
 

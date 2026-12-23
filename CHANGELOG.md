@@ -3,6 +3,11 @@
 <!-- next-header -->
 ## [Unreleased] (ReleaseDate)
 
+- Fix PROJJSON that PROJ rejected: `base_crs` of projected and derived vertical
+  CRSs now has a `coordinate_system`. This applies to both `to_projjson()` and
+  `epsg_to_projjson()`.
+- `parse_projjson()` now reads the angle unit of `base_crs`.
+
 ## [v0.0.3] (2026-07-13)
 
 - Update the EPSG Dataset to v12.057
