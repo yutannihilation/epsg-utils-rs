@@ -122,6 +122,30 @@ mod tests {
     }
 
     #[test]
+    fn implied_parameter_units() {
+        // Neither the unit of the base CRS nor that of the CS applies.
+        let j = parse_to_projjson(
+            r#"PROJCRS["test",
+                BASEGEOGCRS["x",
+                    DATUM["d", ELLIPSOID["e",6378137,298.257]],
+                    ANGLEUNIT["grad",0.015707963267949]],
+                CONVERSION["y", METHOD["m"],
+                    PARAMETER["Latitude of natural origin",1],
+                    PARAMETER["Scale factor at natural origin",0.9996],
+                    PARAMETER["False easting",500000]],
+                CS[Cartesian,2],
+                AXIS["(E)",east],
+                AXIS["(N)",north],
+                LENGTHUNIT["US survey foot",0.304800609601219]]"#,
+        );
+
+        let params = j["conversion"]["parameters"].as_array().unwrap();
+        assert_eq!(params[0]["unit"], "degree");
+        assert_eq!(params[1]["unit"], "unity");
+        assert_eq!(params[2]["unit"], "metre");
+    }
+
+    #[test]
     fn axis_name_abbreviation_split() {
         let j = parse_to_projjson(
             r#"PROJCRS["test",

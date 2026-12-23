@@ -7,6 +7,8 @@
   CRSs now has a `coordinate_system`. This applies to both `to_projjson()` and
   `epsg_to_projjson()`.
 - `parse_projjson()` now reads the angle unit of `base_crs`.
+- `to_projjson()` now writes the implied unit (degree, metre, or unity) of a WKT2
+  `PARAMETER` that has no unit. PROJ rejected the PROJJSON without it.
 
 ## [v0.0.3] (2026-07-13)
 
