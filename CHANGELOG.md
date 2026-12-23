@@ -20,6 +20,8 @@
   [PROJ](https://github.com/OSGeo/PROJ) (MIT); the ESRI aliases derive from
   [projection-engine-db-doc](https://github.com/Esri/projection-engine-db-doc)
   (Apache 2.0).
+- The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
+  under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
 
 ### Breaking changes
 
