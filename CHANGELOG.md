@@ -14,8 +14,9 @@
   via embedded alias tables; CRS names are kept as written. The strict
   `parse_wkt1()` errors on nodes that cannot be represented without data loss
   (`TOWGS84`, `EXTENSION`, `METADATA`); `parse_wkt1_lossy()` discards them.
-  Validated against PROJ's WKT1 output for the whole embedded EPSG dataset
-  (13,816 strings, > 99.5% exact match). Mapping tables are transcribed from
+  Omitted axes and web mercator are read as PROJ reads them. Validated by
+  comparing with PROJ 9.9 on the WKT1 it writes for its EPSG and ESRI CRSs.
+  Mapping tables are transcribed from
   [PROJ](https://github.com/OSGeo/PROJ) (MIT); the ESRI aliases derive from
   [projection-engine-db-doc](https://github.com/Esri/projection-engine-db-doc)
   (Apache 2.0).

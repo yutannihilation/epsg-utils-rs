@@ -42,7 +42,7 @@ pub(crate) struct EsriParamMapping {
     pub epsg_name: &'static str,
     pub epsg_code: i32,
     pub fixed_value: &'static str,
-    #[allow(dead_code)] // kept to mirror PROJ's table shape
+    /// Whether `fixed_value` applies when the parameter is not written.
     pub is_fixed_value: bool,
 }
 
@@ -78,25 +78,15 @@ pub(crate) struct MethodContext {
     pub is_sphere: bool,
     /// The coordinate system has a south- or west-pointing axis.
     pub south_west_oriented: bool,
+    /// Where the CRS starts in the input, for error reporting.
+    pub pos: usize,
 }
 
 impl MethodContext {
-    /// How well an EPSG method name fits this context. EPSG marks the variants
-    /// that WKT1 conflates in the method name itself, so the qualifiers are
-    /// read from the name rather than enumerated as code pairs.
-    fn score(self, epsg_name: &str) -> i32 {
-        let mut score = 0;
-        score += if epsg_name.contains("(Spherical)") == self.is_sphere {
-            1
-        } else {
-            -1
-        };
-        score += if epsg_name.contains("(North Orientated)") == !self.south_west_oriented {
-            1
-        } else {
-            -1
-        };
-        score
+    /// Whether an EPSG method name fits this context. EPSG marks the variant
+    /// in the method name itself.
+    fn fits(self, epsg_name: &str) -> bool {
+        !(self.south_west_oriented && epsg_name.contains("(North Orientated)"))
     }
 }
 
@@ -109,10 +99,12 @@ enum Reject {
     /// fixed-value parameter set to something else, or a second spelling of an
     /// EPSG parameter the entry has already seen with a different value.
     BadValue { name: String, value: f64 },
+    /// The entry needs this WKT1 parameter, which the input lacks.
+    Missing(&'static str),
 }
 
 impl Reject {
-    fn into_error(self, method: &str) -> ParseError {
+    fn into_error(self, method: &str, context: MethodContext) -> ParseError {
         match self {
             Reject::UnknownName(name) => ParseError::UnknownParameter {
                 method: method.to_string(),
@@ -122,6 +114,11 @@ impl Reject {
                 method: method.to_string(),
                 name,
                 value,
+            },
+            Reject::Missing(name) => ParseError::MissingWkt1Node {
+                keyword: format!("PARAMETER[\"{name}\"]"),
+                parent: method.to_string(),
+                pos: context.pos,
             },
         }
     }
@@ -188,10 +185,15 @@ pub(crate) fn resolve_method(
     // parameter-set mismatch in one table falls through to the next. The
     // resolvers are tried lazily: each is a full table scan.
     type Resolver = fn(&str, &[(String, f64)], MethodContext) -> Option<ResolvedAttempt>;
+    let rewritten = rewrite_mercator(method_name, input_params);
+    let (method_name, input_params) = match &rewritten {
+        Some((name, params)) => (*name, params.as_slice()),
+        None => (method_name, input_params),
+    };
     let mut first_err: Option<ParseError> = None;
     for resolve in [resolve_gdal as Resolver, resolve_esri, resolve_epsg_names] {
         match resolve(method_name, input_params, context) {
-            Some(Ok(resolved)) => return Ok(disambiguate_stereographic(resolved)),
+            Some(Ok(resolved)) => return Ok(complete(resolved, context)),
             Some(Err(e)) => {
                 first_err.get_or_insert(e);
             }
@@ -211,13 +213,12 @@ type ResolvedAttempt = Result<ResolvedMethod, ParseError>;
 /// that `"Lambert_Conic_Conformal_(1SP)"` matches `"Lambert Conic Conformal
 /// (1SP)"`. Allocation-free: both sides are compared as character streams.
 pub(super) fn eq_normalized(a: &str, b: &str) -> bool {
-    let normalize = |s: &str| {
-        s.chars()
-            .filter(char::is_ascii_alphanumeric)
+    fn normalize(s: &str) -> impl Iterator<Item = u8> + '_ {
+        s.bytes()
+            .filter(u8::is_ascii_alphanumeric)
             .map(|c| c.to_ascii_lowercase())
-            .collect::<Vec<_>>()
-    };
-    normalize(a) == normalize(b)
+    }
+    normalize(a).eq(normalize(b))
 }
 
 /// EPSG constrains some variants to parameter values WKT1 does not enforce; a
@@ -260,14 +261,11 @@ fn pick(
         in_domain
     };
 
-    let mut best: Option<(ResolvedMethod, i32)> = None;
-    for (candidate, epsg_name) in pool {
-        let score = context.score(epsg_name);
-        if best.as_ref().is_none_or(|(_, b)| score > *b) {
-            best = Some((candidate, score));
-        }
-    }
-    best.map(|(c, _)| c)
+    let best = pool
+        .iter()
+        .position(|(_, epsg_name)| context.fits(epsg_name))
+        .unwrap_or(0);
+    pool.into_iter().nth(best).map(|(candidate, _)| candidate)
 }
 
 /// Fallback for WKT1 strings carrying (possibly morphed) EPSG names instead
@@ -310,26 +308,188 @@ fn resolve_epsg_names(
     }))
 }
 
-/// Plain "Stereographic" (GDAL and ESRI) is polar at the poles and oblique
-/// elsewhere; the tables map it to a placeholder name with no EPSG code.
-fn disambiguate_stereographic(mut resolved: ResolvedMethod) -> ResolvedMethod {
-    if resolved.epsg_name != "Stereographic" || resolved.epsg_code != 0 {
-        return resolved;
+const LATITUDE_OF_NATURAL_ORIGIN: i32 = 8801;
+const AZIMUTH_AT_PROJECTION_CENTRE: i32 = 8813;
+const ANGLE_FROM_RECTIFIED_TO_SKEW_GRID: i32 = 8814;
+
+/// Reconcile the `latitude_of_origin` that some producers write on Mercator
+/// methods, which the GDAL names do not define. PROJ does the same:
+///
+/// - `Mercator_1SP`: zero is redundant; anything else is really the standard
+///   parallel of a `Mercator_2SP` (<https://trac.osgeo.org/gdal/ticket/3026>).
+/// - `Mercator_2SP`: zero is redundant; anything else is left to be rejected.
+fn rewrite_mercator(
+    method_name: &str,
+    input_params: &[(String, f64)],
+) -> Option<(&'static str, Vec<(String, f64)>)> {
+    let is_latitude = |name: &str| {
+        eq_normalized(name, "latitude_of_origin")
+            || eq_normalized(name, "Latitude of natural origin")
+    };
+    let is_1sp = eq_normalized(method_name, "Mercator_1SP");
+    if !is_1sp && !eq_normalized(method_name, "Mercator_2SP") {
+        return None;
     }
-    let lat = resolved
-        .params
-        .iter()
-        .find(|p| p.epsg_name == "Latitude of natural origin")
-        .map(|p| p.value)
-        .unwrap_or(0.0);
-    if approx_eq(lat.abs(), 90.0) {
-        resolved.epsg_name = "Polar Stereographic (variant A)".to_string();
-        resolved.epsg_code = 9810;
+    let latitude = input_params.iter().find(|(n, _)| is_latitude(n))?.1;
+    let others = input_params.iter().filter(|(n, _)| !is_latitude(n));
+
+    if latitude == 0.0 {
+        let name = if is_1sp {
+            "Mercator_1SP"
+        } else {
+            "Mercator_2SP"
+        };
+        Some((name, others.cloned().collect()))
+    } else if is_1sp {
+        let mut params: Vec<_> = others
+            .filter(|(n, v)| !(eq_normalized(n, "scale_factor") && *v == 1.0))
+            .cloned()
+            .collect();
+        params.push(("standard_parallel_1".to_string(), latitude));
+        Some(("Mercator_2SP", params))
     } else {
-        resolved.epsg_name = "Oblique Stereographic".to_string();
-        resolved.epsg_code = 9809;
+        None
+    }
+}
+
+/// An EPSG method name and code.
+type MethodName = (&'static str, i32);
+
+/// Methods that EPSG splits by ellipsoid or sphere although WKT1 has one name:
+/// `(ellipsoidal, spherical)`.
+static SPHERICAL_VARIANTS: &[(MethodName, MethodName)] = &[
+    (
+        ("Equidistant Cylindrical", 1028),
+        ("Equidistant Cylindrical (Spherical)", 1029),
+    ),
+    (
+        ("Lambert Azimuthal Equal Area", 9820),
+        ("Lambert Azimuthal Equal Area (Spherical)", 1027),
+    ),
+    (
+        ("Lambert Cylindrical Equal Area", 9835),
+        ("Lambert Cylindrical Equal Area (Spherical)", 9834),
+    ),
+];
+
+/// Settle what the WKT1 string leaves implicit about the resolved method, so
+/// that the result stands on its own as an EPSG method.
+fn complete(mut resolved: ResolvedMethod, context: MethodContext) -> ResolvedMethod {
+    if let Some((ellipsoidal, spherical)) = SPHERICAL_VARIANTS
+        .iter()
+        .find(|(e, s)| [e.1, s.1].contains(&resolved.epsg_code))
+    {
+        let (name, code) = if context.is_sphere {
+            spherical
+        } else {
+            ellipsoidal
+        };
+        resolved.epsg_name = name.to_string();
+        resolved.epsg_code = *code;
+    }
+
+    let position =
+        |params: &[ResolvedParam], code: i32| params.iter().position(|p| p.epsg_code == code);
+    match resolved.epsg_code {
+        // At a pole, plain "Stereographic" is Polar Stereographic variant A.
+        // Elsewhere it has no EPSG equivalent and keeps its own name: EPSG's
+        // "Oblique Stereographic" (9809, ESRI `Double_Stereographic`) is a
+        // different projection of the ellipsoid.
+        0 if resolved.epsg_name == "Stereographic" => {
+            if let Some(i) = position(&resolved.params, LATITUDE_OF_NATURAL_ORIGIN)
+                && approx_eq(resolved.params[i].value.abs(), 90.0)
+            {
+                resolved.epsg_name = "Polar Stereographic (variant A)".to_string();
+                resolved.epsg_code = 9810;
+            }
+        }
+        // Mercator variant A: `Mercator_1SP` omits the latitude, always zero.
+        9804 if position(&resolved.params, LATITUDE_OF_NATURAL_ORIGIN).is_none() => {
+            resolved.params.insert(
+                0,
+                ResolvedParam {
+                    epsg_name: "Latitude of natural origin".to_string(),
+                    epsg_code: LATITUDE_OF_NATURAL_ORIGIN,
+                    unit_type: UnitType::Angular,
+                    value: 0.0,
+                },
+            );
+        }
+        // Hotine Oblique Mercator variants A and B: ESRI and older GDAL leave
+        // out the angle from rectified to skew grid, meaning the azimuth.
+        9812 | 9815 if position(&resolved.params, ANGLE_FROM_RECTIFIED_TO_SKEW_GRID).is_none() => {
+            if let Some(i) = position(&resolved.params, AZIMUTH_AT_PROJECTION_CENTRE) {
+                let value = resolved.params[i].value;
+                resolved.params.insert(
+                    i + 1,
+                    ResolvedParam {
+                        epsg_name: "Angle from Rectified to Skew Grid".to_string(),
+                        epsg_code: ANGLE_FROM_RECTIFIED_TO_SKEW_GRID,
+                        unit_type: UnitType::Angular,
+                        value,
+                    },
+                );
+            }
+        }
+        _ => {}
     }
     resolved
+}
+
+/// Popular Visualisation Pseudo Mercator with every parameter zero, i.e. the
+/// conversion of EPSG:3857.
+pub(crate) fn web_mercator() -> ResolvedMethod {
+    let param = |epsg_name: &str, epsg_code, unit_type| ResolvedParam {
+        epsg_name: epsg_name.to_string(),
+        epsg_code,
+        unit_type,
+        value: 0.0,
+    };
+    ResolvedMethod {
+        epsg_name: "Popular Visualisation Pseudo Mercator".to_string(),
+        epsg_code: 1024,
+        params: vec![
+            param("Latitude of natural origin", 8801, UnitType::Angular),
+            param("Longitude of natural origin", 8802, UnitType::Angular),
+            param("False easting", 8806, UnitType::Linear),
+            param("False northing", 8807, UnitType::Linear),
+        ],
+    }
+}
+
+/// Fill in the scale factor when a method that defines one omits it, since
+/// readers would otherwise take it as zero, and reject the input when it lacks
+/// a parameter without which the method would silently mean something else.
+///
+/// `params` are the `(wkt1_name, epsg_name, epsg_code)` the entry defines.
+fn check_missing(
+    method_code: i32,
+    params: impl Iterator<Item = (&'static str, &'static str, i32)>,
+    resolved: &mut Vec<ResolvedParam>,
+) -> Result<(), Reject> {
+    for (wkt1_name, epsg_name, epsg_code) in params {
+        if resolved.iter().any(|r| r.epsg_name == epsg_name) {
+            continue;
+        }
+        match (method_code, epsg_code) {
+            // Scale factor at the natural origin, at the projection centre,
+            // and on the pseudo standard parallel
+            (_, 8805 | 8815 | 8819) => resolved.push(ResolvedParam {
+                epsg_name: epsg_name.to_string(),
+                epsg_code,
+                unit_type: UnitType::Scale,
+                value: 1.0,
+            }),
+            // Latitude of 2nd standard parallel; latitude of standard parallel
+            // (Polar Stereographic variant B); latitude of natural origin of
+            // Polar Stereographic variant A, which tells the poles apart
+            (_, 8824 | 8832) | (9810, LATITUDE_OF_NATURAL_ORIGIN) => {
+                return Err(Reject::Missing(wkt1_name));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 fn resolve_gdal(
@@ -368,7 +528,7 @@ fn resolve_gdal(
         // The method name is known but no entry accepts this parameter set.
         None => Some(Err(reject
             .expect("a table entry exists, so it either matched or rejected")
-            .into_error(method_name))),
+            .into_error(method_name, context))),
     }
 }
 
@@ -416,6 +576,12 @@ fn match_gdal(
             None => return Err(Reject::UnknownName(name.clone())),
         }
     }
+    let params = candidate.params.iter();
+    check_missing(
+        candidate.epsg_code,
+        params.map(|p| (p.wkt1_name, p.epsg_name, p.epsg_code)),
+        &mut resolved,
+    )?;
     Ok(resolved)
 }
 
@@ -454,7 +620,7 @@ fn resolve_esri(
         Some(resolved) => Some(Ok(resolved)),
         None => Some(Err(reject
             .expect("a table entry exists, so it either matched or rejected")
-            .into_error(method_name))),
+            .into_error(method_name, context))),
     }
 }
 
@@ -508,5 +674,30 @@ fn match_esri(
             value: *value,
         });
     }
+    for p in candidate.params {
+        if p.epsg_name.is_empty() || resolved.iter().any(|r| r.epsg_name == p.epsg_name) {
+            continue;
+        }
+        if p.is_fixed_value {
+            // The method name implies this value (e.g. Behrmann is Cylindrical
+            // Equal Area at 30 degrees), so it holds even when not written.
+            resolved.push(ResolvedParam {
+                epsg_name: p.epsg_name.to_string(),
+                epsg_code: p.epsg_code,
+                unit_type: unit_type_for_code(p.epsg_code)
+                    .unwrap_or_else(|| unit_type_from_name(p.epsg_name)),
+                value: p
+                    .fixed_value
+                    .parse()
+                    .expect("generated table holds numeric fixed values"),
+            });
+        }
+    }
+    let params = candidate.params.iter();
+    check_missing(
+        candidate.epsg_code,
+        params.map(|p| (p.esri_name, p.epsg_name, p.epsg_code)),
+        &mut resolved,
+    )?;
     Ok(resolved)
 }

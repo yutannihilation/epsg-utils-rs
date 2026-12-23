@@ -204,7 +204,7 @@ fn gdal_geogcs() {
     assert_eq!(crs.name, "WGS 84");
     assert_eq!(crs.to_epsg(), Some(4326));
 
-    // Synthesized axes in EPSG order (lat, lon).
+    // Synthesized axes follow the AUTHORITY (EPSG:4326 is lat, lon).
     let cs = &crs.coordinate_system;
     assert_eq!(cs.cs_type, CsType::Ellipsoidal);
     assert_eq!(cs.dimension, 2);
@@ -304,6 +304,9 @@ fn esri_geogcs() {
     let unit = crs.coordinate_system.cs_unit.as_ref().unwrap();
     assert_eq!(unit.name, "degree");
     assert_eq!(unit.conversion_factor, Some(0.0174532925199433));
+    // Neither AXIS nor AUTHORITY: longitude first, as PROJ reads it.
+    assert_eq!(crs.coordinate_system.axes[0].direction, "east");
+    assert_eq!(crs.coordinate_system.axes[1].direction, "north");
 }
 
 #[test]
@@ -437,9 +440,23 @@ fn lossy_ignores_towgs84() {
     assert!(!Crs::GeogCrs(crs).to_wkt2().contains("565.4171"));
 }
 
+/// `GDAL_EXTENSION` without the parts that identify web mercator.
+fn not_web_mercator() -> String {
+    GDAL_EXTENSION
+        .replace(" +nadgrids=@null", "")
+        .replace("WGS 84 / Pseudo-Mercator", "X")
+}
+
 #[test]
 fn strict_rejects_extension() {
-    match parse_wkt1(GDAL_EXTENSION) {
+    // An EXTENSION that says web mercator is representable, hence not lossy.
+    let web_mercator = parse_projected(GDAL_EXTENSION);
+    assert_eq!(
+        web_mercator.map_projection.method.name,
+        "Popular Visualisation Pseudo Mercator"
+    );
+
+    match parse_wkt1(&not_web_mercator()) {
         Err(ParseError::LossyWkt1Node { keyword, .. }) => assert_eq!(keyword, "EXTENSION"),
         other => panic!("expected LossyWkt1Node, got {other:?}"),
     }
@@ -447,7 +464,7 @@ fn strict_rejects_extension() {
 
 #[test]
 fn lossy_ignores_extension() {
-    let Crs::ProjectedCrs(crs) = parse_wkt1_lossy(GDAL_EXTENSION).unwrap() else {
+    let Crs::ProjectedCrs(crs) = parse_wkt1_lossy(&not_web_mercator()).unwrap() else {
         panic!("expected ProjectedCrs");
     };
     assert_eq!(crs.to_epsg(), Some(3857));
@@ -681,7 +698,7 @@ fn spherical_ellipsoid_selects_spherical_variant() {
 #[test]
 fn south_west_axes_select_non_north_orientated_krovak() {
     let base = r#"PROJCS["X",GEOGCS["Y",DATUM["Z",SPHEROID["Bessel 1841",6377397.155,299.1528128]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]],PROJECTION["Krovak"],PARAMETER["latitude_of_center",49.5],PARAMETER["longitude_of_center",42.5],PARAMETER["azimuth",30.2881397527778],PARAMETER["pseudo_standard_parallel_1",78.5],PARAMETER["scale_factor",0.9999],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1]"#;
-    let north = parse_projected(&format!("{base}]"));
+    let north = parse_projected(&format!(r#"{base},AXIS["X",EAST],AXIS["Y",NORTH]]"#));
     assert_eq!(
         north.map_projection.method.name,
         "Krovak (North Orientated)"
@@ -689,6 +706,11 @@ fn south_west_axes_select_non_north_orientated_krovak() {
 
     let south = parse_projected(&format!(r#"{base},AXIS["X",SOUTH],AXIS["Y",WEST]]"#));
     assert_eq!(south.map_projection.method.name, "Krovak");
+
+    // Without AXIS or AUTHORITY this is ESRI's Krovak, as PROJ reads it.
+    let esri = parse_projected(&format!("{base}]"));
+    assert_eq!(esri.map_projection.method.name, "Krovak");
+    assert_eq!(esri.coordinate_system.axes[0].direction, "south");
 }
 
 // ---------------------------------------------------------------------------
@@ -737,7 +759,7 @@ fn esri_geographic_3d_synthesized_axes() {
     assert_eq!(cs.dimension, 3);
     assert_eq!(cs.cs_unit, None); // axes carry their own units
     let dirs: Vec<&str> = cs.axes.iter().map(|a| a.direction.as_str()).collect();
-    assert_eq!(dirs, ["north", "east", "up"]);
+    assert_eq!(dirs, ["east", "north", "up"]); // no AXIS, no AUTHORITY: longitude first
     assert_eq!(cs.axes[0].unit.as_ref().unwrap().name, "degree");
     assert_eq!(cs.axes[2].unit.as_ref().unwrap().name, "metre");
     crate::parse_wkt2(&Crs::GeogCrs(crs).to_wkt2()).unwrap();
@@ -832,21 +854,19 @@ fn esri_unsupported_fixed_value_names_the_parameter() {
     }
 }
 
-/// ESRI's `Lambert_Conformal_Conic` spells the 1SP reading with
-/// `Standard_Parallel_1` and `Latitude_Of_Origin` both meaning the latitude of
-/// natural origin. When the two disagree, the 1SP reading is contradictory and
-/// must be rejected in favour of the 2SP reading, where they are distinct
-/// parameters.
+/// One standard parallel away from the latitude of origin fits neither the 1SP
+/// nor the 2SP reading. PROJ drops the parallel and reads 1SP, which moves
+/// coordinates by kilometres, so this is an error instead.
 #[test]
-fn esri_lcc_differing_parallel_and_origin_selects_2sp() {
+fn esri_lcc_differing_parallel_and_origin_is_an_error() {
     let input = r#"PROJCS["X",GEOGCS["Y",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",0.0],PARAMETER["False_Northing",0.0],PARAMETER["Central_Meridian",-120.5],PARAMETER["Standard_Parallel_1",38.0],PARAMETER["Scale_Factor",1.0],PARAMETER["Latitude_Of_Origin",36.5],UNIT["Meter",1.0]]"#;
-    let crs = parse_projected(input);
-    assert_eq!(
-        crs.map_projection.method.name,
-        "Lambert Conic Conformal (2SP)"
-    );
-    assert_eq!(param(&crs, "Latitude of 1st standard parallel").value, 38.0);
-    assert_eq!(param(&crs, "Latitude of false origin").value, 36.5);
+    // Neither 1SP (the two latitudes differ) nor 2SP (no second parallel).
+    match parse_wkt1(input) {
+        Err(ParseError::UnsupportedParameterValue { name, value, .. }) => {
+            assert_eq!((name.as_str(), value), ("Latitude_Of_Origin", 36.5));
+        }
+        other => panic!("expected UnsupportedParameterValue, got {other:?}"),
+    }
 }
 
 /// The same two names carrying the same value collapse into one parameter and

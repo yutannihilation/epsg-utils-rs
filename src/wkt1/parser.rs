@@ -4,17 +4,17 @@
 //! `GCS_` CRS names, title-case parameter names) are absorbed per node.
 //!
 //! Deviations from OGC 01-009, matching GDAL/ESRI practice:
-//! - `PRIMEM` longitudes are always interpreted as degrees, regardless of the
-//!   GEOGCS angular unit.
-//! - Missing axes are synthesized in EPSG order (lat, lon for geographic;
-//!   easting, northing for projected).
+//! - `PRIMEM` longitudes are read as degrees even in a non-degree GEOGCS when
+//!   they match the degree value of a known meridian (see [`primem_unit`]).
+//! - Missing axes are synthesized the way PROJ does (see
+//!   [`default_geographic_axes`] and [`default_projected_axes`]).
 
 use crate::crs::*;
 use crate::error::ParseError;
 use crate::wkt2::Parser;
 
 use super::esri_alias_data as aliases;
-use super::mappings::{self, MethodContext, UnitType, eq_normalized};
+use super::mappings::{self, MethodContext, ResolvedMethod, UnitType, eq_normalized};
 
 /// Parse a complete WKT1 string.
 pub(crate) fn parse(input: &str, lossy: bool) -> Result<Crs, ParseError> {
@@ -38,6 +38,7 @@ pub(crate) fn parse(input: &str, lossy: bool) -> Result<Crs, ParseError> {
         if p.peek_char().is_some() {
             return Err(ParseError::TrailingInput { pos: p.pos() });
         }
+        check_components(&components, head_pos)?;
         let name = components
             .iter()
             .map(single_crs_name)
@@ -110,10 +111,10 @@ fn underscores_to_spaces(s: &str) -> String {
     s.replace('_', " ")
 }
 
-/// EPSG names a datum ensemble `"<name> ensemble"`, but WKT1 has no ensemble
-/// concept: the value lands in a `DATUM` / `VDATUM` node, where the suffix
-/// would read as part of the datum name. Drop it, keeping the EPSG code that
-/// records which object the input referred to.
+/// EPSG names a datum ensemble `"<name> ensemble"`. For geodetic datums, WKT1
+/// writes the name without the suffix (`WGS_1984`), so drop it, keeping the
+/// EPSG code that records which object the input referred to. Vertical datums
+/// do keep it (`VERT_DATUM["British Isles height ensemble",...]`).
 fn strip_ensemble_suffix(name: &str) -> &str {
     name.strip_suffix(" ensemble").unwrap_or(name)
 }
@@ -122,7 +123,7 @@ fn alias_lookup(table: &[(&'static str, &'static str, i32)], name: &str) -> Opti
     table
         .binary_search_by_key(&name, |(esri, _, _)| esri)
         .ok()
-        .map(|i| (strip_ensemble_suffix(table[i].1).to_string(), table[i].2))
+        .map(|i| (table[i].1.to_string(), table[i].2))
 }
 
 /// Find a unique official name whose normalized form matches `name`, comparing
@@ -137,7 +138,7 @@ fn normalized_scan(
         if eq_normalized(official, name) || eq_normalized(base, name) {
             match &hit {
                 Some((_, prev)) if *prev != *code => return None, // ambiguous
-                _ => hit = Some((base.to_string(), *code)),
+                _ => hit = Some((official.to_string(), *code)),
             }
         }
     }
@@ -205,21 +206,28 @@ fn normalize_unit_name(name: &str) -> String {
     name.to_string()
 }
 
-/// Clean up an ESRI geographic CRS name: `GCS_WGS_1984` -> `WGS 1984`.
+/// Clean up an ESRI geographic CRS name: `GCS_WGS_1984` -> `WGS 1984`. Names
+/// without the prefix are official ones, whose underscores are significant
+/// (e.g. `DB_REF`).
 fn normalize_geogcs_name(name: &str) -> String {
-    let stripped = name.strip_prefix("GCS_").unwrap_or(name);
-    underscores_to_spaces(stripped)
+    match name.strip_prefix("GCS_") {
+        Some(stripped) => underscores_to_spaces(stripped),
+        None => name.to_string(),
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Small constructors
 // ---------------------------------------------------------------------------
 
+/// Radians per degree, to the precision EPSG publishes.
+const DEGREE: f64 = 0.0174532925199433;
+
 fn degree_unit() -> Unit {
     Unit {
         keyword: UnitKeyword::AngleUnit,
         name: "degree".to_string(),
-        conversion_factor: Some(0.0174532925199433),
+        conversion_factor: Some(DEGREE),
         identifiers: vec![],
     }
 }
@@ -273,16 +281,95 @@ fn numbered(axes: Vec<Axis>) -> Vec<Axis> {
 /// omitted them (OGC 01-009 leaves them optional).
 fn axes_or_default(
     axes: Vec<Axis>,
-    defaults: [Axis; 2],
+    defaults: impl FnOnce() -> [Axis; 2],
     pos: usize,
 ) -> Result<Vec<Axis>, ParseError> {
     match axes.len() {
-        0 => Ok(numbered(defaults.to_vec())),
+        0 => Ok(numbered(defaults().to_vec())),
         2 => Ok(numbered(axes)),
         _ => Err(ParseError::UnsupportedWkt1Node {
             keyword: "AXIS".to_string(),
             pos,
         }),
+    }
+}
+
+/// EPSG geographic 2D CRSs whose first axis is longitude, unlike every other.
+static EPSG_LON_LAT_CODES: &[f64] = &[
+    7035.0, 7037.0, 7039.0, 7041.0, 7084.0, 7086.0, 7088.0, 7133.0, 8902.0, 9779.0, 9784.0,
+    10307.0, 10312.0, 10673.0,
+];
+
+/// Axes of a `GEOGCS` that does not write them. An `AUTHORITY` stands for the
+/// order that authority defines for the code: latitude first for all ESRI and
+/// nearly all EPSG codes. Otherwise WKT1 implies longitude first. Matches PROJ
+/// for codes that exist.
+fn default_geographic_axes(identifiers: &[Identifier]) -> [Axis; 2] {
+    let lat = make_axis("Latitude (lat)", "north", None);
+    let lon = make_axis("Longitude (lon)", "east", None);
+    let lat_first = identifiers.iter().any(|id| {
+        let authority = id.authority_name.as_str();
+        authority.eq_ignore_ascii_case("ESRI")
+            || authority.eq_ignore_ascii_case("EPSG")
+                && matches!(id.authority_unique_id,
+                    AuthorityId::Number(code) if !EPSG_LON_LAT_CODES.contains(&code))
+    });
+    if lat_first { [lat, lon] } else { [lon, lat] }
+}
+
+/// Axes of a `PROJCS` that does not write them. Easting/northing, except for
+/// the methods whose own definition points the axes elsewhere. Matches PROJ.
+fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 2] {
+    let along = |name: &str, direction: &str, meridian: f64| Axis {
+        meridian: Some(Meridian {
+            value: meridian,
+            unit: degree_unit(),
+        }),
+        ..make_axis(name, direction, None)
+    };
+    let north_pole = || {
+        [
+            along("Easting (E)", "south", 90.0),
+            along("Northing (N)", "south", 180.0),
+        ]
+    };
+    let south_pole = || {
+        [
+            along("Easting (E)", "north", 90.0),
+            along("Northing (N)", "north", 0.0),
+        ]
+    };
+    let degrees = |epsg_code: i32| {
+        let value = method
+            .params
+            .iter()
+            .find(|p| p.epsg_code == epsg_code)?
+            .value;
+        Some(value * angle_unit.conversion_factor? / DEGREE)
+    };
+
+    match method.epsg_code {
+        // Krovak
+        9819 => [
+            make_axis("Southing (X)", "south", None),
+            make_axis("Westing (Y)", "west", None),
+        ],
+        // Transverse Mercator (South Orientated)
+        9808 => [
+            make_axis("Westing (Y)", "west", None),
+            make_axis("Southing (X)", "south", None),
+        ],
+        // Polar Stereographic (variant A), Lambert Azimuthal Equal Area:
+        // latitude of natural origin
+        9810 | 9820 if degrees(8801).is_some_and(|lat| (lat - 90.0).abs() < 1e-10) => north_pole(),
+        9810 | 9820 if degrees(8801).is_some_and(|lat| (lat + 90.0).abs() < 1e-10) => south_pole(),
+        // Polar Stereographic (variant B): latitude of standard parallel
+        9829 if degrees(8832).is_some_and(|lat| lat > 0.0) => north_pole(),
+        9829 if degrees(8832).is_some_and(|lat| lat < 0.0) => south_pole(),
+        _ => [
+            make_axis("Easting (E)", "east", None),
+            make_axis("Northing (N)", "north", None),
+        ],
     }
 }
 
@@ -335,8 +422,9 @@ fn parse_authority(p: &mut Parser) -> Result<Identifier, ParseError> {
     let (_, id) = p.bracketed(&["AUTHORITY"], |p| {
         let authority_name = p.parse_quoted_string()?;
         let code = p.comma_then(|p| p.parse_quoted_string())?;
-        let authority_unique_id = match code.parse::<f64>() {
-            Ok(n) => AuthorityId::Number(n),
+        // Integers only: `f64` would also accept codes such as "1E5" or "NaN".
+        let authority_unique_id = match code.parse::<u32>() {
+            Ok(n) => AuthorityId::Number(f64::from(n)),
             Err(_) => AuthorityId::Text(code),
         };
         Ok(Identifier {
@@ -369,6 +457,7 @@ fn parse_unit(p: &mut Parser, keyword: UnitKeyword) -> Result<Unit, ParseError> 
 
 /// `AXIS["name",DIRECTION]` where DIRECTION is a bare keyword.
 fn parse_axis(p: &mut Parser) -> Result<Axis, ParseError> {
+    let pos = p.pos();
     let (_, axis) = p.bracketed(&["AXIS"], |p| {
         let name = p.parse_quoted_string()?;
         let direction = p.comma_then(|p| p.parse_identifier())?;
@@ -379,7 +468,14 @@ fn parse_axis(p: &mut Parser) -> Result<Axis, ParseError> {
             "WEST" => "west",
             "UP" => "up",
             "DOWN" => "down",
-            _ => "unspecified",
+            // "UNKNOWN" is not in OGC 01-009 but occurs in the wild.
+            "OTHER" | "UNKNOWN" => "unspecified",
+            _ => {
+                return Err(ParseError::UnsupportedWkt1Node {
+                    keyword: format!("AXIS[..., {direction}]"),
+                    pos,
+                });
+            }
         };
         Ok(make_axis(&name, direction, None))
     })?;
@@ -412,8 +508,42 @@ fn parse_spheroid(p: &mut Parser) -> Result<Ellipsoid, ParseError> {
     Ok(ellipsoid)
 }
 
-/// `PRIMEM["name",longitude {,AUTHORITY}]`. The longitude is always
-/// interpreted as degrees (GDAL/ESRI convention).
+/// Longitudes in degrees of the meridians used by non-degree GEOGCSs, as PROJ
+/// lists them.
+static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
+    ("Athens", 23.0 + 42.0 / 60.0 + 58.815 / 3600.0),
+    ("Bern", 7.0 + 26.0 / 60.0 + 22.5 / 3600.0),
+    ("Bogota", -(74.0 + 4.0 / 60.0 + 51.3 / 3600.0)),
+    ("Brussels", 4.0 + 22.0 / 60.0 + 4.71 / 3600.0),
+    ("Ferro", -(17.0 + 40.0 / 60.0)),
+    ("Jakarta", 106.0 + 48.0 / 60.0 + 27.79 / 3600.0),
+    ("Lisbon", -(9.0 + 7.0 / 60.0 + 54.862 / 3600.0)),
+    ("Madrid", -(3.0 + 41.0 / 60.0 + 14.55 / 3600.0)),
+    ("Oslo", 10.0 + 43.0 / 60.0 + 22.5 / 3600.0),
+    ("Paris", 2.33722917),
+    ("Paris RGS", 2.0 + 20.0 / 60.0 + 13.95 / 3600.0),
+    ("Rome", 12.0 + 27.0 / 60.0 + 8.4 / 3600.0),
+    ("Stockholm", 18.0 + 3.0 / 60.0 + 29.8 / 3600.0),
+];
+
+/// The unit of a `PRIMEM` longitude. OGC 01-009 says the GEOGCS angular unit,
+/// but GDAL and ESRI always write degrees. A value that matches the meridian's
+/// known longitude in degrees is therefore degrees; anything else follows the
+/// specification. This is PROJ's rule, applied regardless of letter case and,
+/// for Paris, to units other than grads.
+fn primem_unit(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Unit {
+    let is_degrees = pm.irm_longitude == 0.0
+        || PRIME_MERIDIAN_DEGREES.iter().any(|(name, degrees)| {
+            eq_normalized(name, &pm.name) && (pm.irm_longitude - degrees).abs() < 1e-8
+        });
+    match angle_unit {
+        Some(unit) if !is_degrees => unit.clone(),
+        _ => degree_unit(),
+    }
+}
+
+/// `PRIMEM["name",longitude {,AUTHORITY}]`. The unit is provisionally degrees;
+/// a GEOGCS revises it with [`primem_unit`] once its `UNIT` is known.
 fn parse_primem(p: &mut Parser) -> Result<PrimeMeridian, ParseError> {
     let (_, pm) = p.bracketed(&["PRIMEM"], |p| {
         let name = p.parse_quoted_string()?;
@@ -440,13 +570,14 @@ fn parse_datum(p: &mut Parser, lossy: bool) -> Result<GeodeticReferenceFrame, Pa
                 identifiers.push(parse_authority(p)?);
                 Ok(())
             }
-            "TOWGS84" => lossy_node(p, lossy, "TOWGS84"),
+            "TOWGS84" | "EXTENSION" => lossy_node(p, lossy, kw),
             other => Err(ParseError::UnexpectedKeyword {
                 keyword: other.to_string(),
                 pos: p.pos(),
             }),
         })?;
         let (name, code) = normalize_datum_name(aliases::GEODETIC_DATUM_ALIASES, &raw_name);
+        let name = strip_ensemble_suffix(&name).to_string();
         if identifiers.is_empty()
             && let Some(code) = code
         {
@@ -526,6 +657,9 @@ fn parse_geogcs(p: &mut Parser, lossy: bool) -> Result<Geogcs, ParseError> {
                 pos: p.pos(),
             }),
         })?;
+        if let Some(pm) = &mut datum.prime_meridian {
+            pm.unit = Some(primem_unit(pm, angle_unit.as_ref()));
+        }
         Ok(Geogcs {
             name: normalize_geogcs_name(&raw_name),
             datum,
@@ -546,11 +680,11 @@ fn geographic_cs(geogcs: &Geogcs, pos: usize) -> Result<CoordinateSystem, ParseE
     // three axes are unit-annotated individually rather than via `cs_unit`.
     if let Some(linear_unit) = &geogcs.linear_unit {
         let axes = match geogcs.axes.len() {
-            0 => vec![
-                make_axis("Latitude (lat)", "north", None),
-                make_axis("Longitude (lon)", "east", None),
-                make_axis("Ellipsoidal height (h)", "up", None),
-            ],
+            0 => {
+                let mut axes = default_geographic_axes(&geogcs.identifiers).to_vec();
+                axes.push(make_axis("Ellipsoidal height (h)", "up", None));
+                axes
+            }
             3 => geogcs.axes.clone(),
             _ => {
                 return Err(ParseError::UnsupportedWkt1Node {
@@ -581,10 +715,7 @@ fn geographic_cs(geogcs: &Geogcs, pos: usize) -> Result<CoordinateSystem, ParseE
 
     let axes = axes_or_default(
         geogcs.axes.clone(),
-        [
-            make_axis("Latitude (lat)", "north", None),
-            make_axis("Longitude (lon)", "east", None),
-        ],
+        || default_geographic_axes(&geogcs.identifiers),
         pos,
     )?;
     Ok(CoordinateSystem {
@@ -692,6 +823,48 @@ fn parse_geoccs(p: &mut Parser, lossy: bool) -> Result<GeodCrs, ParseError> {
 // PROJCS
 // ---------------------------------------------------------------------------
 
+/// PROJ's test for the ESRI dialect: a `GCS_` name, or neither `AXIS` nor
+/// `AUTHORITY` anywhere.
+fn looks_like_esri(input: &str) -> bool {
+    input.contains("GEOGCS[\"GCS_") || !(input.contains("AXIS[") || input.contains("AUTHORITY["))
+}
+
+/// CRS names that mean web mercator although the `PROJECTION` says Mercator:
+/// the deprecated ESRI:102113, and the output of GDAL before 1.11.
+static WEB_MERCATOR_NAMES: &[&str] = &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
+
+/// Whether an `EXTENSION["PROJ4",...]` node is the one GDAL attaches to
+/// `Mercator_1SP` to say web mercator, which WKT1 has no name for. This is the
+/// GDAL form of EPSG:3857.
+fn is_web_mercator_extension(node: &str) -> bool {
+    let Some(proj4) = node
+        .split('"')
+        .find(|s| s.trim_start().starts_with("+proj=merc"))
+    else {
+        return false;
+    };
+    let get = |key: &str| {
+        proj4
+            .split_whitespace()
+            .filter_map(|term| term.strip_prefix('+')?.split_once('='))
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| v)
+    };
+    let is = |key: &str, expected: f64| get(key).and_then(|v| v.parse().ok()) == Some(expected);
+    let is_or_absent = |key: &str, expected: f64| get(key).is_none() || is(key, expected);
+
+    get("proj") == Some("merc")
+        && get("nadgrids") == Some("@null")
+        && is("a", 6378137.0)
+        && is("b", 6378137.0)
+        && is("lon_0", 0.0)
+        && is("x_0", 0.0)
+        && is("y_0", 0.0)
+        && is_or_absent("lat_ts", 0.0)
+        && is_or_absent("k", 1.0)
+        && get("units").is_none_or(|u| u == "m")
+}
+
 fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError> {
     let start = p.pos();
     let (_, crs) = p.bracketed(&["PROJCS"], |p| {
@@ -703,6 +876,8 @@ fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError>
         let mut length_unit: Option<Unit> = None;
         let mut axes: Vec<Axis> = Vec::new();
         let mut identifiers = Vec::new();
+        // Position of an EXTENSION node that says web mercator.
+        let mut web_mercator_extension: Option<usize> = None;
 
         p.trailing_items(|p, kw| match kw {
             "PROJECTION" => {
@@ -738,21 +913,24 @@ fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError>
                 identifiers.push(parse_authority(p)?);
                 Ok(())
             }
-            "TOWGS84" | "EXTENSION" | "METADATA" => lossy_node(p, lossy, kw),
+            "EXTENSION" => {
+                let pos = p.pos();
+                if is_web_mercator_extension(p.skip_node()?) {
+                    web_mercator_extension = Some(pos);
+                } else if !lossy {
+                    return Err(ParseError::LossyWkt1Node {
+                        keyword: kw.to_string(),
+                        pos,
+                    });
+                }
+                Ok(())
+            }
+            "TOWGS84" | "METADATA" => lossy_node(p, lossy, kw),
             other => Err(ParseError::UnexpectedKeyword {
                 keyword: other.to_string(),
                 pos: p.pos(),
             }),
         })?;
-
-        let axes = axes_or_default(
-            axes,
-            [
-                make_axis("Easting (E)", "east", None),
-                make_axis("Northing (N)", "north", None),
-            ],
-            start,
-        )?;
 
         let projection_name = projection_name.ok_or(ParseError::MissingWkt1Node {
             keyword: "PROJECTION".to_string(),
@@ -763,14 +941,48 @@ fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError>
         // enclosing CRS supplies the discriminators.
         let context = MethodContext {
             is_sphere: geogcs.datum.ellipsoid.inverse_flattening == 0.0,
-            south_west_oriented: axes
-                .iter()
-                .any(|a| a.direction == "south" || a.direction == "west"),
+            south_west_oriented: if axes.is_empty() {
+                // Only matters to Krovak, which ESRI points south and west
+                // unless the CRS name says otherwise. Matches PROJ.
+                looks_like_esri(p.input()) && !name.contains("_East_North")
+            } else {
+                axes.iter()
+                    .any(|a| a.direction == "south" || a.direction == "west")
+            },
+            pos: start,
         };
-        let resolved = mappings::resolve_method(&projection_name, &raw_params, context)?;
+        // Both spellings of web mercator only apply to a Mercator with nothing
+        // shifted or scaled; otherwise they contradict the parameters.
+        let is_plain_mercator = ["Mercator", "Mercator_1SP", "Mercator_2SP"]
+            .iter()
+            .any(|m| eq_normalized(m, &projection_name))
+            && geogcs.datum.ellipsoid.semi_major_axis == 6378137.0
+            && raw_params
+                .iter()
+                .all(|(n, v)| *v == 0.0 || (eq_normalized(n, "scale_factor") && *v == 1.0));
+        let is_web_mercator = web_mercator_extension.is_some()
+            || WEB_MERCATOR_NAMES.iter().any(|n| eq_normalized(n, &name));
+        let resolved = if is_plain_mercator && is_web_mercator {
+            mappings::web_mercator()
+        } else if let Some(pos) = web_mercator_extension
+            && !lossy
+        {
+            // It contradicts the projection, so it cannot be honored.
+            return Err(ParseError::LossyWkt1Node {
+                keyword: "EXTENSION".to_string(),
+                pos,
+            });
+        } else {
+            mappings::resolve_method(&projection_name, &raw_params, context)?
+        };
 
         let angle_unit = require_unit(geogcs.angle_unit.clone(), "GEOGCS", start)?;
         let linear_unit = require_unit(length_unit, "PROJCS", start)?;
+        let axes = axes_or_default(
+            axes,
+            || default_projected_axes(&resolved, &angle_unit),
+            start,
+        )?;
 
         let parameters = resolved
             .params
@@ -866,6 +1078,9 @@ fn parse_vert_cs(p: &mut Parser, lossy: bool) -> Result<VertCrs, ParseError> {
                             if kw == "AUTHORITY" {
                                 ids.push(parse_authority(p)?);
                                 Ok(())
+                            } else if kw == "EXTENSION" {
+                                // GDAL: EXTENSION["PROJ4_GRIDS",...]
+                                lossy_node(p, lossy, kw)
                             } else if kw.is_empty() {
                                 // The datum-type number (OGC 01-009); read and discard.
                                 p.parse_number()?;
@@ -959,6 +1174,13 @@ fn parse_vert_cs(p: &mut Parser, lossy: bool) -> Result<VertCrs, ParseError> {
             datum_identifiers.push(epsg_identifier(code));
         }
 
+        if axes.len() > 1 {
+            return Err(ParseError::UnsupportedWkt1Node {
+                keyword: "AXIS".to_string(),
+                pos: start,
+            });
+        }
+
         // Axis direction: explicit AXIS node (GDAL), or ESRI's
         // PARAMETER["Direction",±1], defaulting to up.
         let axis = match (axes.into_iter().next(), direction_param) {
@@ -1004,7 +1226,23 @@ fn parse_vert_cs(p: &mut Parser, lossy: bool) -> Result<VertCrs, ParseError> {
 // COMPD_CS
 // ---------------------------------------------------------------------------
 
+/// Check the shape every consumer of a compound CRS relies on: a horizontal
+/// CRS followed by a vertical one.
+fn check_components(components: &[SingleCrs], pos: usize) -> Result<(), ParseError> {
+    match components {
+        [
+            SingleCrs::ProjectedCrs(_) | SingleCrs::GeogCrs(_),
+            SingleCrs::VertCrs(_),
+        ] => Ok(()),
+        _ => Err(ParseError::UnsupportedWkt1Node {
+            keyword: "COMPD_CS".to_string(),
+            pos,
+        }),
+    }
+}
+
 fn parse_compd_cs(p: &mut Parser, lossy: bool) -> Result<CompoundCrs, ParseError> {
+    let start = p.pos();
     let (_, crs) = p.bracketed(&["COMPD_CS"], |p| {
         let name = p.parse_quoted_string()?;
         let mut components = Vec::new();
@@ -1021,6 +1259,7 @@ fn parse_compd_cs(p: &mut Parser, lossy: bool) -> Result<CompoundCrs, ParseError
                 Ok(())
             }
         })?;
+        check_components(&components, start)?;
         Ok(CompoundCrs {
             name,
             components,

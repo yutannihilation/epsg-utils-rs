@@ -2656,7 +2656,6 @@ pub(crate) static GDAL_METHODS: &[MethodMapping] = &[
 ];
 
 pub(crate) static PARAM_UNIT_TYPES: &[(i32, UnitType)] = &[
-    (0, UnitType::Angular),
     (1036, UnitType::Angular),
     (1038, UnitType::Scale),
     (1039, UnitType::Linear),

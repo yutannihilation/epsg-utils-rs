@@ -139,21 +139,35 @@ pub fn parse_wkt2(input: &str) -> Result<Crs, ParseError> {
 /// - [`ParseError::LossyWkt1Node`] -- the input carries information that
 ///   cannot be represented in [`Crs`]: `TOWGS84`, `EXTENSION`, `METADATA`, or
 ///   a non-zero ESRI `Vertical_Shift`. Use [`parse_wkt1_lossy`] to discard
-///   these nodes instead.
+///   these nodes instead. The `EXTENSION` with which GDAL marks web mercator
+///   (EPSG:3857) is understood and is not an error.
 /// - [`ParseError::UnsupportedWkt1Node`] -- a construct this crate does not
-///   model, such as `LOCAL_CS`, `FITTED_CS`, or an unusable axis count.
+///   model, such as `LOCAL_CS`, `FITTED_CS`, an unusable axis count, or a
+///   `COMPD_CS` that is not a horizontal CRS followed by a vertical one.
 /// - [`ParseError::MissingWkt1Node`] -- a required node is absent, notably
-///   `UNIT`, without which coordinate and parameter values are meaningless.
+///   `UNIT`, without which coordinate and parameter values are meaningless,
+///   or a `PARAMETER` that has no safe default (a second standard parallel).
 /// - [`ParseError::UnknownProjectionMethod`] /
 ///   [`ParseError::UnknownParameter`] /
 ///   [`ParseError::UnsupportedParameterValue`] -- the projection could not be
 ///   resolved against the mapping tables.
 /// - the syntax errors shared with [`parse_wkt2`].
 ///
+/// # Axis order
+///
+/// WKT1 may omit `AXIS`, and ESRI always does. Like PROJ, this reads:
+///
+/// - a `GEOGCS` as **longitude, latitude**, unless it has an EPSG or ESRI
+///   `AUTHORITY`, which stands for that authority's own order (latitude first
+///   for nearly every code, including EPSG:4326);
+/// - a `PROJCS` as easting, northing, except for polar, Krovak, and South
+///   Orientated methods, whose axes point elsewhere.
+///
 /// # Deviation from OGC 01-009
 ///
-/// `PRIMEM` longitudes are always interpreted as degrees, matching GDAL/ESRI
-/// practice; a strict 01-009 reader would use the `GEOGCS` angular unit.
+/// OGC 01-009 expresses `PRIMEM` longitudes in the `GEOGCS` angular unit, but
+/// GDAL and ESRI always write degrees. When that unit is not degrees, a
+/// longitude matching the meridian's known value in degrees is read as such.
 pub fn parse_wkt1(input: &str) -> Result<Crs, ParseError> {
     wkt1::parse(input, false)
 }

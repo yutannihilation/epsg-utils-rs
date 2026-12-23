@@ -60,6 +60,11 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// The whole input, regardless of the current position.
+    pub(crate) fn input(&self) -> &'a str {
+        self.input
+    }
+
     /// Current byte offset into the input (for error reporting).
     pub(crate) fn pos(&self) -> usize {
         self.pos

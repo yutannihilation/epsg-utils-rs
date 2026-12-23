@@ -61,6 +61,10 @@ embedded ESRI alias tables; CRS names are kept as written.
 (`TOWGS84`, `EXTENSION`, `METADATA`); use `parse_wkt1_lossy` to discard them
 instead.
 
+When `AXIS` is omitted, as in every ESRI `.prj` file, a `GEOGCS` is read as
+longitude, latitude unless it carries an EPSG or ESRI `AUTHORITY`. This matches
+PROJ.
+
 ### Parse PROJJSON
 
 ```rust
