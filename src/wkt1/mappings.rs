@@ -4,6 +4,9 @@
 //! PROJ). This module selects the right method entry for a parsed
 //! `PROJECTION` + `PARAMETER` set and maps the parameter names to their EPSG
 //! equivalents.
+//!
+//! Parts follow PROJ, Copyright (c) 2018, Even Rouault. See
+//! THIRD-PARTY-LICENSES.txt.
 
 use crate::error::ParseError;
 

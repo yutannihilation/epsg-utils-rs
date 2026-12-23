@@ -5,6 +5,8 @@
 //! `src/iso19111/operation/parammappings.cpp` and
 //! `src/iso19111/operation/esriparammappings.cpp`
 //! at PROJ commit 71eb06bfa597ed1e6d673723fc509e7604fe72af.
+//!
+//! Copyright (c) 2018, 2019, Even Rouault. See THIRD-PARTY-LICENSES.txt.
 
 use super::mappings::{EsriMethodMapping, EsriParamMapping, MethodMapping, ParamMapping, UnitType};
 

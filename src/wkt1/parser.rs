@@ -8,6 +8,9 @@
 //!   they match the degree value of a known meridian (see [`primem_unit`]).
 //! - Missing axes are synthesized the way PROJ does (see
 //!   [`default_geographic_axes`] and [`default_projected_axes`]).
+//!
+//! Parts follow PROJ, Copyright (c) 2018, Even Rouault. See
+//! THIRD-PARTY-LICENSES.txt.
 
 use crate::crs::*;
 use crate::error::ParseError;

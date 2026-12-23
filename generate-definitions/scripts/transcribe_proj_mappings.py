@@ -306,6 +306,8 @@ def main() -> None:
         "//! `src/iso19111/operation/parammappings.cpp` and\n",
         "//! `src/iso19111/operation/esriparammappings.cpp`\n",
         f"//! at PROJ commit {PROJ_COMMIT}.\n",
+        "//!\n",
+        "//! Copyright (c) 2018, 2019, Even Rouault. See THIRD-PARTY-LICENSES.txt.\n",
         "\n",
         "use super::mappings::{EsriMethodMapping, EsriParamMapping, MethodMapping, ParamMapping, UnitType};\n",
         "\n",

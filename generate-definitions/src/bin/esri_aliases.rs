@@ -294,6 +294,9 @@ fn main() {
          //! (PROJ master 71eb06bfa597ed1e6d673723fc509e7604fe72af, {esri_version}),\n\
          //! itself derived from ESRI's projection-engine-db-doc (Apache 2.0).\n\
          //!\n\
+         //! Copyright (c) 2010-2026 Esri; Copyright (c) 2018, 2019, Even Rouault.\n\
+         //! See THIRD-PARTY-LICENSES.txt.\n\
+         //!\n\
          //! Each entry is `(esri_name, official_epsg_name, epsg_code)`,\n\
          //! sorted by `esri_name` for binary search.\n"
     )

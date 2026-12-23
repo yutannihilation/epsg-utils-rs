@@ -105,6 +105,9 @@ The WKT1 parser embeds two kinds of static tables:
   [projection-engine-db-doc](https://github.com/Esri/projection-engine-db-doc)
   (Apache License 2.0).
 
+Their copyright notices and license texts are in
+[THIRD-PARTY-LICENSES.txt](https://github.com/yutannihilation/epsg-utils-rs/blob/main/THIRD-PARTY-LICENSES.txt).
+
 ## References
 
 - OGC WKT2: https://www.ogc.org/standards/wkt-crs/

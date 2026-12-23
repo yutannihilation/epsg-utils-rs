@@ -1,6 +1,8 @@
 -- Vendored subset of PROJ's data/sql/esri.sql (PROJ master 71eb06bfa597ed1e6d673723fc509e7604fe72af),
 -- itself generated from ESRI's projection-engine-db-doc (Apache License 2.0).
 -- Only the rows consumed by generate-definitions/src/bin/esri_aliases.rs are kept.
+-- Copyright (c) 2010-2026 Esri; Copyright (c) 2018, 2019, Even Rouault.
+-- See THIRD-PARTY-LICENSES.txt.
 INSERT INTO "metadata" VALUES('ESRI.VERSION', 'ArcGIS Pro 3.6');
 INSERT INTO "metadata" VALUES('ESRI.DATE', '2025-12-01');
 INSERT INTO alias_name VALUES('unit_of_measure','EPSG','1025','Millimeter','ESRI');

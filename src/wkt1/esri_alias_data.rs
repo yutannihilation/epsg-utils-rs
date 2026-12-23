@@ -5,6 +5,9 @@
 //! (PROJ master 71eb06bfa597ed1e6d673723fc509e7604fe72af, ArcGIS Pro 3.6),
 //! itself derived from ESRI's projection-engine-db-doc (Apache 2.0).
 //!
+//! Copyright (c) 2010-2026 Esri; Copyright (c) 2018, 2019, Even Rouault.
+//! See THIRD-PARTY-LICENSES.txt.
+//!
 //! Each entry is `(esri_name, official_epsg_name, epsg_code)`,
 //! sorted by `esri_name` for binary search.
 
