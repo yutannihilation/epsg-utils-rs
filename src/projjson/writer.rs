@@ -31,7 +31,10 @@ impl ProjectedCrs {
         insert_schema(&mut obj);
         obj.insert("type".into(), json!("ProjectedCRS"));
         obj.insert("name".into(), json!(self.name));
-        obj.insert("base_crs".into(), base_crs_to_json(&self.base_geodetic_crs));
+        obj.insert(
+            "base_crs".into(),
+            base_crs_to_json(&self.base_geodetic_crs, self.coordinate_system.dimension),
+        );
         obj.insert(
             "conversion".into(),
             conversion_to_json(&self.map_projection),
@@ -244,7 +247,8 @@ fn insert_schema(obj: &mut Map<String, Value>) {
 // Base CRS
 // ---------------------------------------------------------------------------
 
-fn base_crs_to_json(base: &BaseGeodeticCrs) -> Value {
+/// `dimension` is the dimension of the projected CRS, which its base CRS shares.
+fn base_crs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
     let mut obj = Map::new();
 
     let crs_type = match base.keyword {
@@ -273,13 +277,72 @@ fn base_crs_to_json(base: &BaseGeodeticCrs) -> Value {
         obj.insert("deformation_models".into(), json!([Value::Object(m)]));
     }
 
-    // base_crs in a ProjectedCRS typically doesn't have its own coordinate_system
-    // in PROJJSON output (it's implied). But if we have ellipsoidal_cs_unit, we could
-    // emit one. For now, omit it as PROJ itself does for projected CRS base_crs.
+    obj.insert(
+        "coordinate_system".into(),
+        base_ellipsoidal_cs_to_json(base, dimension),
+    );
 
     insert_ids(&mut obj, &base.identifiers);
 
     Value::Object(obj)
+}
+
+/// Build the `coordinate_system` of a geodetic base CRS.
+///
+/// WKT2 leaves the axes of a base CRS implicit, but PROJ rejects a PROJJSON
+/// `base_crs` without them. They are latitude, longitude, and, for a 3D CRS,
+/// ellipsoidal height, which holds for every base CRS in the EPSG Dataset. A base
+/// CRS of another authority may differ, but its WKT2 does not say so.
+fn base_ellipsoidal_cs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
+    let angle_unit = match &base.ellipsoidal_cs_unit {
+        Some(unit) => unit_to_json(unit),
+        None if is_grad_base_crs(base) => json!({
+            "type": "AngularUnit",
+            "name": "grad",
+            "conversion_factor": 0.015707963267949,
+            "id": { "authority": "EPSG", "code": 9105 },
+        }),
+        None => json!("degree"),
+    };
+
+    let mut axes = vec![
+        json!({
+            "name": "Geodetic latitude",
+            "abbreviation": "Lat",
+            "direction": "north",
+            "unit": angle_unit,
+        }),
+        json!({
+            "name": "Geodetic longitude",
+            "abbreviation": "Lon",
+            "direction": "east",
+            "unit": angle_unit,
+        }),
+    ];
+    if dimension == 3 {
+        axes.push(json!({
+            "name": "Ellipsoidal height",
+            "abbreviation": "h",
+            "direction": "up",
+            "unit": "metre",
+        }));
+    }
+
+    json!({ "subtype": "ellipsoidal", "axis": axes })
+}
+
+/// Whether the base CRS is one that EPSG defines in grads.
+///
+/// The EPSG WKT2 of a projected CRS omits the unit of its base CRS, so it has to
+/// be known from the code. These are all the geographic CRSs in the EPSG Dataset
+/// whose unit is not degree; all of them use the Paris meridian.
+fn is_grad_base_crs(base: &BaseGeodeticCrs) -> bool {
+    const GRAD_CRS_CODES: [f64; 6] = [4807.0, 4810.0, 4811.0, 4816.0, 4821.0, 4901.0];
+
+    base.identifiers.iter().any(|id| {
+        id.authority_name == "EPSG"
+            && matches!(id.authority_unique_id, AuthorityId::Number(n) if GRAD_CRS_CODES.contains(&n))
+    })
 }
 
 fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
@@ -307,6 +370,22 @@ fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
         insert_ids(&mut m, &model.identifiers);
         obj.insert("deformation_models".into(), json!([Value::Object(m)]));
     }
+
+    // WKT2 leaves the axis implicit, but PROJ rejects a PROJJSON base_crs without
+    // it. This is how PROJ reads a BASEVERTCRS, even if EPSG defines the base CRS
+    // in another unit.
+    obj.insert(
+        "coordinate_system".into(),
+        json!({
+            "subtype": "vertical",
+            "axis": [{
+                "name": "Gravity-related height",
+                "abbreviation": "H",
+                "direction": "up",
+                "unit": "metre",
+            }],
+        }),
+    );
 
     insert_ids(&mut obj, &base.identifiers);
 
@@ -476,11 +555,48 @@ fn parameter_to_json(p: &MapProjectionParameter) -> Value {
     let mut obj = Map::new();
     obj.insert("name".into(), json!(p.name));
     obj.insert("value".into(), json!(p.value));
-    if let Some(ref unit) = p.unit {
-        obj.insert("unit".into(), unit_to_json(unit));
-    }
+    let unit = match &p.unit {
+        Some(unit) => unit_to_json(unit),
+        None => json!(implied_parameter_unit(&p.name)),
+    };
+    obj.insert("unit".into(), unit);
     insert_ids(&mut obj, &p.identifiers);
     Value::Object(obj)
+}
+
+/// The unit of a parameter whose WKT2 `PARAMETER` does not give one.
+///
+/// WKT2:2019 (clause 9.3.4) implies degree, metre, or unity, whatever the units of
+/// the base CRS and the coordinate system are, but PROJ rejects PROJJSON without an
+/// explicit unit. The kind of parameter is recognised by the same words in its name
+/// as in PROJ, plus "zone width", an angle that PROJ misses.
+fn implied_parameter_unit(name: &str) -> &'static str {
+    const ANGLE_WORDS: [&str; 9] = [
+        "latitude",
+        "longitude",
+        "meridian",
+        "parallel",
+        "azimuth",
+        "angle",
+        "heading",
+        "rotation",
+        "zone width",
+    ];
+    const LENGTH_WORDS: [&str; 3] = ["easting", "northing", "height"];
+
+    let name = name.to_ascii_lowercase();
+    let contains_any = |words: &[&str]| words.iter().any(|word| name.contains(word));
+
+    // Scale comes first because of "Scale factor on pseudo standard parallel".
+    if contains_any(&["scale", "scaling factor"]) {
+        "unity"
+    } else if contains_any(&ANGLE_WORDS) {
+        "degree"
+    } else if contains_any(&LENGTH_WORDS) {
+        "metre"
+    } else {
+        "unity"
+    }
 }
 
 // ---------------------------------------------------------------------------
