@@ -3,6 +3,9 @@
 <!-- next-header -->
 ## [Unreleased] (ReleaseDate)
 
+## [v0.0.4] (2026-12-24)
+
+- Update the EPSG Dataset to v13.113 (#14)
 - Fix PROJJSON that PROJ rejected: `base_crs` of projected and derived vertical
   CRSs now has a `coordinate_system`. This applies to both `to_projjson()` and
   `epsg_to_projjson()`.
@@ -23,6 +26,7 @@
 - Initial release
 
 <!-- next-url -->
-[Unreleased]: https://github.com/yutannihilation/epsg-utils-rs/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/yutannihilation/epsg-utils-rs/compare/v0.0.4...HEAD
+[v0.0.4]: https://github.com/yutannihilation/epsg-utils-rs/compare/v0.0.3...v0.0.4
 [v0.0.3]: https://github.com/yutannihilation/epsg-utils-rs/compare/v0.0.2...v0.0.3
 [v0.0.2]: https://github.com/yutannihilation/rusqlite-gpkg/compare/v0.0.1...v0.0.2
