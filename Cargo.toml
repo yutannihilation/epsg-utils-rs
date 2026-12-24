@@ -7,9 +7,9 @@ description = "Parse/convert EPSG code, WKT2, and PROJJSON"
 version = "0.0.3"
 edition = "2024"
 authors = ["Hiroaki Yutani"]
-license = "MIT"
+license = "MIT AND Apache-2.0"
 repository = "https://github.com/yutannihilation/epsg-utils-rs/"
-include = ["src/**", "Cargo.toml", "README.md", "CHANGELOG.md"]
+include = ["src/**", "Cargo.toml", "README.md", "CHANGELOG.md", "THIRD-PARTY-LICENSES.txt"]
 
 [features]
 default = ["wkt2-definitions", "projjson-definitions"]
