@@ -555,11 +555,48 @@ fn parameter_to_json(p: &MapProjectionParameter) -> Value {
     let mut obj = Map::new();
     obj.insert("name".into(), json!(p.name));
     obj.insert("value".into(), json!(p.value));
-    if let Some(ref unit) = p.unit {
-        obj.insert("unit".into(), unit_to_json(unit));
-    }
+    let unit = match &p.unit {
+        Some(unit) => unit_to_json(unit),
+        None => json!(implied_parameter_unit(&p.name)),
+    };
+    obj.insert("unit".into(), unit);
     insert_ids(&mut obj, &p.identifiers);
     Value::Object(obj)
+}
+
+/// The unit of a parameter whose WKT2 `PARAMETER` does not give one.
+///
+/// WKT2:2019 (clause 9.3.4) implies degree, metre, or unity, whatever the units of
+/// the base CRS and the coordinate system are, but PROJ rejects PROJJSON without an
+/// explicit unit. The kind of parameter is recognised by the same words in its name
+/// as in PROJ, plus "zone width", an angle that PROJ misses.
+fn implied_parameter_unit(name: &str) -> &'static str {
+    const ANGLE_WORDS: [&str; 9] = [
+        "latitude",
+        "longitude",
+        "meridian",
+        "parallel",
+        "azimuth",
+        "angle",
+        "heading",
+        "rotation",
+        "zone width",
+    ];
+    const LENGTH_WORDS: [&str; 3] = ["easting", "northing", "height"];
+
+    let name = name.to_ascii_lowercase();
+    let contains_any = |words: &[&str]| words.iter().any(|word| name.contains(word));
+
+    // Scale comes first because of "Scale factor on pseudo standard parallel".
+    if contains_any(&["scale", "scaling factor"]) {
+        "unity"
+    } else if contains_any(&ANGLE_WORDS) {
+        "degree"
+    } else if contains_any(&LENGTH_WORDS) {
+        "metre"
+    } else {
+        "unity"
+    }
 }
 
 // ---------------------------------------------------------------------------
