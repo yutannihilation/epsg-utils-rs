@@ -89,9 +89,9 @@
 //!
 //! # EPSG Dataset
 //!
-//! The definitions in this crate are based on the EPSG Dataset v12.054, and
-//! cover 99.5% (7365/7396) of the EPSG codes (engineering CRS and derived
-//! projected CRS are not supported).
+//! The definitions in this crate are based on the EPSG Dataset v13.113, and
+//! include 9,429 CRS definitions (engineering CRS and derived projected CRS are
+//! not supported).
 //!
 //! The EPSG Dataset is owned by the [International Association of Oil & Gas
 //! Producers (IOGP)](https://www.iogp.org/). The source definitions included
