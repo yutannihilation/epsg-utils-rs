@@ -864,7 +864,8 @@ fn looks_like_esri(input: &str) -> bool {
 
 /// CRS names that mean web mercator although the `PROJECTION` says Mercator:
 /// the deprecated ESRI:102113, and the output of GDAL before 1.11.
-static WEB_MERCATOR_NAMES: &[&str] = &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
+pub(crate) static WEB_MERCATOR_NAMES: &[&str] =
+    &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
 
 /// Whether an `EXTENSION["PROJ4",...]` node is the one GDAL attaches to
 /// `Mercator_1SP` to say web mercator, which WKT1 has no name for. This is the

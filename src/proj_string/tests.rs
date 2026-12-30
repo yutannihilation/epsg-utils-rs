@@ -242,6 +242,98 @@ fn from_wkt1_esri_web_mercator() {
     );
 }
 
+/// A projected CRS named like ESRI:102113 is web mercator, whatever sphere or
+/// ellipsoid its Mercator is on, as PROJ reads it.
+#[test]
+fn web_mercator_by_the_name_of_the_crs() {
+    const WEB_MERCATOR: &str = "+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs +type=crs";
+    let variant_a = |longitude: f64, scale: f64| {
+        format!(
+            r#"METHOD["Mercator (variant A)",ID["EPSG",9804]],
+                PARAMETER["Latitude of natural origin",0],
+                PARAMETER["Longitude of natural origin",{longitude}],
+                PARAMETER["Scale factor at natural origin",{scale}],
+                PARAMETER["False easting",0],
+                PARAMETER["False northing",0]"#
+        )
+    };
+    let variant_b = r#"METHOD["Mercator (variant B)",ID["EPSG",9805]],
+        PARAMETER["Latitude of 1st standard parallel",0],
+        PARAMETER["Longitude of natural origin",0],
+        PARAMETER["False easting",0],
+        PARAMETER["False northing",0]"#;
+    let wgs84 = r#"ELLIPSOID["WGS 84",6378137,298.257223563]"#;
+    let sphere = r#"ELLIPSOID["Popular Visualisation Sphere",6378137,0]"#;
+    let named = |name: &str, ellipsoid: &str, primem: &str, conversion: &str| {
+        proj(&format!(
+            r#"PROJCRS["{name}",
+                BASEGEOGCRS["b",DATUM["d",{ellipsoid}]{primem}],
+                CONVERSION["c",{conversion}],
+                CS[Cartesian,2],AXIS["(E)",east],AXIS["(N)",north],
+                LENGTHUNIT["metre",1]]"#
+        ))
+    };
+
+    // ESRI:102113 as PROJ writes it in WKT2
+    assert_eq!(
+        named("WGS_1984_Web_Mercator", sphere, "", variant_b),
+        WEB_MERCATOR
+    );
+    // Names are compared as PROJ compares them.
+    for name in [
+        "WGS_1984_Web_Mercator",
+        "WGS_84_Pseudo_Mercator",
+        "WGS 84 / Pseudo-Mercator",
+        "wgs 1984 web mercator",
+    ] {
+        assert_eq!(
+            named(name, wgs84, "", &variant_a(0.0, 1.0)),
+            WEB_MERCATOR,
+            "{name}"
+        );
+    }
+
+    // Another name, and the Mercator is what it says.
+    let mercator =
+        "+proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +ellps=WGS84 +units=m +no_defs +type=crs";
+    assert_eq!(
+        named(
+            "WGS_1984_Web_Mercator_Auxiliary_Sphere",
+            wgs84,
+            "",
+            &variant_a(0.0, 1.0)
+        ),
+        mercator
+    );
+    // The name does not override a definition that contradicts it.
+    assert_eq!(
+        named("WGS_1984_Web_Mercator", wgs84, "", &variant_a(10.0, 1.0)),
+        mercator.replace("+lon_0=0", "+lon_0=10")
+    );
+    assert_eq!(
+        named("WGS_1984_Web_Mercator", wgs84, "", &variant_a(0.0, 0.9)),
+        mercator.replace("+k=1", "+k=0.9")
+    );
+    assert_eq!(
+        named(
+            "WGS_1984_Web_Mercator",
+            wgs84,
+            r#",PRIMEM["Foo",10]"#,
+            &variant_a(0.0, 1.0)
+        ),
+        mercator.replace("+ellps=WGS84", "+ellps=WGS84 +pm=10")
+    );
+    assert_eq!(
+        named(
+            "WGS_1984_Web_Mercator",
+            r#"ELLIPSOID["a sphere",6371000,0]"#,
+            "",
+            &variant_a(0.0, 1.0)
+        ),
+        "+proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +R=6371000 +units=m +no_defs +type=crs"
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Names and units that are left implicit
 // ---------------------------------------------------------------------------
