@@ -71,12 +71,12 @@ fn main() {
     // The store keeps the codes ascending, as differences.
     entries.sort_by_key(|(code, _)| *code);
     assert!(
-        entries.windows(2).all(|pair| pair[0].0 < pair[1].0)
+        entries.is_sorted_by(|a, b| a.0 < b.0)
             && entries.first().is_none_or(|(code, _)| *code >= 0),
         "EPSG codes must be unique and not negative"
     );
 
-    let (data, stats) = encode(&entries);
+    let data = encode(&entries);
     // Zopfli writes an ordinary DEFLATE stream, about 6% smaller than flate2's
     // best. More iterations than this do not make it smaller.
     let options = zopfli::Options {
@@ -104,12 +104,9 @@ fn main() {
     println!("{skipped} files skipped");
     println!(
         "Generated {OUTPUT}: {} definitions, {text} bytes of WKT2 -> {} bytes in the store \
-         ({} atoms, {} shared nodes, {} nodes written in place) -> {} bytes deflated",
+         -> {} bytes deflated",
         entries.len(),
         data.len(),
-        stats.atoms,
-        stats.shared,
-        stats.inline,
         deflated.len(),
     );
 }
@@ -222,12 +219,6 @@ impl Tree {
 // Encoding
 // ---------------------------------------------------------------------------
 
-struct Stats {
-    atoms: usize,
-    shared: usize,
-    inline: usize,
-}
-
 /// Keys sorted so that the most used come first (and get the shortest
 /// varints). Keys that are used equally often are sorted, which keeps the
 /// output reproducible and, for atoms, puts similar text side by side: that
@@ -239,7 +230,7 @@ fn by_use<K: Ord>(uses: impl Iterator<Item = (usize, K)>) -> Vec<K> {
 }
 
 /// Encode the definitions (sorted by code) as an uncompressed store.
-fn encode(entries: &[(i32, String)]) -> (Vec<u8>, Stats) {
+fn encode(entries: &[(i32, String)]) -> Vec<u8> {
     let mut tree = Tree::default();
     let roots: Vec<usize> = entries.iter().map(|(_, wkt)| tree.add(wkt)).collect();
 
@@ -293,12 +284,13 @@ fn encode(entries: &[(i32, String)]) -> (Vec<u8>, Stats) {
     out.extend(atoms.iter().flat_map(|atom| atom.bytes()));
     out.extend(records.iter().flatten());
 
-    let stats = Stats {
-        atoms: atoms.len(),
-        shared: shared.len(),
-        inline: tree.nodes.len() - shared.len() - roots.len(),
-    };
-    (out, stats)
+    println!(
+        "{} atoms, {} shared nodes, {} nodes written in place",
+        atoms.len(),
+        shared.len(),
+        tree.nodes.len() - shared.len() - roots.len(),
+    );
+    out
 }
 
 struct Encoder<'a> {

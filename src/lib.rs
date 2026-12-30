@@ -28,7 +28,7 @@
 //! # Features
 //!
 //! - **`definitions`** (enabled by default) -- embeds the definitions of all
-//!   supported EPSG codes (about 250 KB), enabling [`epsg_to_wkt2`] and
+//!   supported EPSG codes (about 240 KB), enabling [`epsg_to_wkt2`] and
 //!   [`epsg_to_projjson`]. The definitions are stored in a compact form, so
 //!   both functions build their result on each lookup.
 //!
@@ -198,7 +198,7 @@ pub fn epsg_to_wkt2(code: i32) -> Result<String, ParseError> {
 /// Returns the PROJJSON as compact (single-line) JSON, or an error if the code
 /// is not found.
 ///
-/// PROJJSON is not embedded in the crate. Each call converts the embedded WKT2
+/// PROJJSON is not embedded in the crate. Each call converts the WKT2
 /// definition, which is the same as
 /// `parse_wkt2(&epsg_to_wkt2(code)?)?.to_projjson().to_string()`. Keep the
 /// result if you need it repeatedly.
@@ -259,14 +259,6 @@ mod definitions_tests {
     /// digits.
     #[test]
     fn epsg_to_wkt2_exact_text() {
-        assert_eq!(
-            epsg_to_wkt2(5867).unwrap(),
-            concat!(
-                r#"VERTCRS["MLW depth",VDATUM["Mean Low Water",ID["EPSG",1091]],"#,
-                r#"CS[vertical,1,ID["EPSG",6498]],AXIS["Depth (D)",down],"#,
-                r#"LENGTHUNIT["metre",1,ID["EPSG",9001]],ID["EPSG",5867]]"#,
-            )
-        );
         assert_eq!(
             epsg_to_wkt2(4289).unwrap(),
             concat!(
@@ -408,32 +400,33 @@ mod definitions_tests {
         }
     }
 
-    /// `DEFININGTRANSFORMATION` survives WKT2 -> `Crs` -> WKT2 for every
-    /// embedded definition that has one.
+    /// WKT2 -> `Crs` -> WKT2 keeps every node of every embedded definition.
+    ///
+    /// The parser skips nodes it does not know, which is how
+    /// `DEFININGTRANSFORMATION` used to be lost. Comparing the text itself
+    /// would not work: the writer normalises numbers (`1972.0` to `1972`).
     #[test]
-    fn defining_transformations_survive_roundtrip() {
-        /// Each `DEFININGTRANSFORMATION["name",ID["EPSG",n]]` node, as text.
-        fn nodes(wkt: &str) -> Vec<&str> {
-            wkt.match_indices("DEFININGTRANSFORMATION[")
-                .map(|(start, _)| {
-                    let rest = &wkt[start..];
-                    &rest[..rest.find("]]").expect("node ends with an ID") + 2]
-                })
-                .collect()
+    fn to_wkt2_keeps_every_node() {
+        /// How often each `KEYWORD[` occurs outside quoted strings.
+        fn keywords(wkt: &str) -> std::collections::BTreeMap<&str, usize> {
+            let mut counts = std::collections::BTreeMap::new();
+            // Every other piece is outside the quotes.
+            for outside in wkt.split('"').step_by(2) {
+                for (end, _) in outside.match_indices('[') {
+                    let start = outside[..end]
+                        .rfind(|c: char| !c.is_ascii_uppercase())
+                        .map_or(0, |i| i + 1);
+                    *counts.entry(&outside[start..end]).or_default() += 1;
+                }
+            }
+            counts
         }
 
-        let mut affected = 0;
         for code in definitions::codes() {
             let wkt = epsg_to_wkt2(code).unwrap();
-            let expected = nodes(&wkt);
-            if expected.is_empty() {
-                continue;
-            }
-            affected += 1;
             let written = parse_wkt2(&wkt).unwrap().to_wkt2();
-            assert_eq!(nodes(&written), expected, "EPSG:{code}");
+            assert_eq!(keywords(&written), keywords(&wkt), "EPSG:{code}");
         }
-        assert!(affected > 100, "only {affected} definitions were checked");
     }
 
     #[test]

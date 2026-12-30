@@ -1,9 +1,9 @@
 //! Reader for the deduplicated store of EPSG definitions.
 //!
-//! The EPSG definitions repeat the same subtrees over and over: about a
-//! million WKT2 nodes collapse to about 70,000 distinct ones (for example,
-//! 9,000 `ELLIPSOID` nodes are 44 distinct ones). The store keeps each distinct
-//! piece once and rebuilds the WKT2 text of a CRS on lookup.
+//! The EPSG definitions repeat the same subtrees over and over: the same few
+//! dozen `ELLIPSOID`, `LENGTHUNIT` and `CS` nodes appear in thousands of them.
+//! The store keeps each distinct piece once and rebuilds the WKT2 text of a
+//! CRS on lookup.
 //!
 //! This file is also compiled into `generate-definitions`, which uses it to
 //! check the file it writes. It must depend on nothing but `std` and `flate2`.
@@ -84,7 +84,7 @@ pub(crate) struct Store {
     atom_starts: Vec<u32>,
     /// All node records, concatenated.
     nodes: Vec<u8>,
-    /// Where each node record starts in `nodes`.
+    /// Where each node record starts in `nodes`, plus the end of the last one.
     node_starts: Vec<u32>,
     /// Number of shared nodes. The root of `codes[i]` is node
     /// `shared_count + i`.
@@ -148,7 +148,9 @@ impl Store {
     /// store.
     pub(crate) fn wkt2(&self, code: i32) -> Option<String> {
         let index = self.codes.binary_search(&code).ok()?;
-        let mut wkt = String::new();
+        // Enough for 95% of the definitions without growing; most are about
+        // 1 KB.
+        let mut wkt = String::with_capacity(1536);
         self.write_record(&mut wkt, self.shared_count + index);
         Some(wkt)
     }
@@ -178,7 +180,11 @@ impl Store {
                     out.push('"');
                 }
                 RAW => out.push_str(self.atom(value)),
-                EPSG_ID => write!(out, "ID[\"EPSG\",{value}]").expect("writing to a String"),
+                EPSG_ID => {
+                    out.push_str("ID[\"EPSG\",");
+                    write!(out, "{value}").expect("writing to a String");
+                    out.push(']');
+                }
                 INLINE => self.write_node(out, reader, value),
                 tag => panic!("unknown argument tag {tag}"),
             }
@@ -254,34 +260,37 @@ mod tests {
     /// case is covered by `varint_spans_bytes`.
     fn tiny_store() -> Store {
         let atoms = ["GEOGCRS", "CS", "AXIS", "north", "2", "a b", "", "é"];
-        // Atom indices.
-        const GEOGCRS: u8 = 0;
-        const CS: u8 = 1;
-        const AXIS: u8 = 2;
-        const NORTH: u8 = 3;
-        const TWO: u8 = 4;
-        const A_B: u8 = 5;
-        const EMPTY: u8 = 6;
-        const E_ACUTE: u8 = 7;
+        let atom = |text| atoms.iter().position(|atom| *atom == text).unwrap() as u8;
         let arg = |value: u8, tag: usize| value << TAG_BITS | tag as u8;
 
         let nodes: [&[u8]; 3] = [
             // Shared node 0: AXIS["a b",north]
-            &[AXIS, 2, arg(A_B, QUOTED), arg(NORTH, RAW)],
+            &[
+                atom("AXIS"),
+                2,
+                arg(atom("a b"), QUOTED),
+                arg(atom("north"), RAW),
+            ],
             // Root of 10: GEOGCRS["é",CS[2,AXIS[...]],AXIS[...],ID["EPSG",10]]
             &[
-                GEOGCRS,
+                atom("GEOGCRS"),
                 4,
-                arg(E_ACUTE, QUOTED),
-                arg(CS, INLINE),
+                arg(atom("é"), QUOTED),
+                arg(atom("CS"), INLINE),
                 2,
-                arg(TWO, RAW),
+                arg(atom("2"), RAW),
                 arg(0, SHARED),
                 arg(0, SHARED),
                 arg(10, EPSG_ID),
             ],
             // Root of 12: GEOGCRS["",CS[]]
-            &[GEOGCRS, 2, arg(EMPTY, QUOTED), arg(CS, INLINE), 0],
+            &[
+                atom("GEOGCRS"),
+                2,
+                arg(atom(""), QUOTED),
+                arg(atom("CS"), INLINE),
+                0,
+            ],
         ];
 
         let mut data = vec![2, atoms.len() as u8, 1];

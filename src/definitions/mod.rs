@@ -5,8 +5,8 @@
 //! <https://epsg.org/download-dataset.html>.
 //!
 //! `epsg.bin` is written by `generate-definitions`. It is inflated as a whole
-//! on the first lookup (about 1 MB, kept for the life of the process); each
-//! lookup then builds the WKT2 text from it. See [`store`] for the format.
+//! on the first lookup and kept for the life of the process; each lookup then
+//! builds the WKT2 text from it. See [`store`] for the format.
 
 mod store;
 

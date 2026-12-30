@@ -47,7 +47,7 @@
   64; a lookup then takes about 1 µs, and the text it returns is no longer kept
   in memory for the life of the process (#21).
 - `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
-  is no longer embedded in the crate; it is converted from the embedded WKT2
+  is no longer embedded in the crate; it is converted from the WKT2
   definition on each call, with the same output as before. This removes about
   700 KB of embedded data (#17).
 - The `wkt2-definitions` and `projjson-definitions` features are merged into a

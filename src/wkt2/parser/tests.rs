@@ -1,7 +1,5 @@
 use super::*;
-use crate::crs::{
-    AuthorityId, BaseGeodeticCrsKeyword, Crs, CsType, Datum, RangeMeaning, UnitKeyword,
-};
+use crate::crs::{AuthorityId, BaseGeodeticCrsKeyword, CsType, Datum, RangeMeaning, UnitKeyword};
 
 #[test]
 fn parse_static_geogcrs() {
@@ -227,9 +225,7 @@ fn parse_defining_transformations() {
         DEFININGTRANSFORMATION["ITRF97 to NAD83(CORS96) (1)"],
         ID["EPSG",6781]]"#;
 
-    let Crs::GeodCrs(crs) = Parser::new(wkt).parse_crs().unwrap() else {
-        panic!("expected a GEODCRS");
-    };
+    let crs = Parser::new(wkt).parse_geod_crs().unwrap();
 
     let [first, second] = crs.defining_transformations.as_slice() else {
         panic!("expected two defining transformations");

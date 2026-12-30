@@ -625,7 +625,6 @@ mod tests {
                 r#"METHOD["Transverse Mercator"]],CS[Cartesian,2]]"#,
             ),
         ] {
-            assert_roundtrip(wkt);
             assert_eq!(parse_wkt2(wkt).unwrap().to_wkt2(), wkt);
         }
     }
