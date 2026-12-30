@@ -28,7 +28,7 @@
 //! # Features
 //!
 //! - **`definitions`** (enabled by default) -- embeds the definitions of all
-//!   supported EPSG codes (about 240 KB), enabling [`epsg_to_wkt2`] and
+//!   supported EPSG codes (about 170 KB), enabling [`epsg_to_wkt2`] and
 //!   [`epsg_to_projjson`]. The definitions are stored in a compact form, so
 //!   both functions build their result on each lookup.
 //!

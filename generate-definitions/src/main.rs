@@ -9,7 +9,7 @@
 //!
 //! The format of the file is documented in `src/definitions/store.rs`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::num::NonZeroU64;
 use std::path::Path;
@@ -18,7 +18,9 @@ use std::path::Path;
 #[path = "../../src/definitions/store.rs"]
 mod store;
 
-use store::{EPSG_ID, INLINE, QUOTED, RAW, SHARED, Store, TAG_BITS};
+use store::{
+    ATOM_END, EPSG_ID, INLINE, NEXT_QUOTED, NEXT_RAW, OWN_ID, QUOTED, RAW, SHARED, Store, TAG_BITS,
+};
 
 const INPUT_DIR: &str = "data-raw/EPSG-v13_113-WKT";
 const OUTPUT: &str = "src/definitions/epsg.bin";
@@ -221,8 +223,7 @@ impl Tree {
 
 /// Keys sorted so that the most used come first (and get the shortest
 /// varints). Keys that are used equally often are sorted, which keeps the
-/// output reproducible and, for atoms, puts similar text side by side: that
-/// compresses about 2% better than the order of first use.
+/// output reproducible.
 fn by_use<K: Ord>(uses: impl Iterator<Item = (usize, K)>) -> Vec<K> {
     let mut uses: Vec<_> = uses.collect();
     uses.sort_by(|(a_uses, a), (b_uses, b)| b_uses.cmp(a_uses).then_with(|| a.cmp(b)));
@@ -234,12 +235,15 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
     let mut tree = Tree::default();
     let roots: Vec<usize> = entries.iter().map(|(_, wkt)| tree.add(wkt)).collect();
 
-    // A node that is used more than once gets its own record. Each distinct
-    // node is written once, so its arguments are counted once.
+    // A node that is used more than once gets its own record, and so does
+    // every root. Each distinct node is written once, so its arguments are
+    // counted once.
     let mut node_uses = vec![0usize; tree.nodes.len()];
     let mut atom_uses: HashMap<&str, usize> = HashMap::new();
     for node in &tree.nodes {
-        *atom_uses.entry(&node.keyword).or_default() += 1;
+        // A keyword is always referred to by index, so it never counts as an
+        // atom that is used once.
+        *atom_uses.entry(&node.keyword).or_default() += 2;
         for arg in &node.args {
             match arg {
                 Arg::Node(id) => node_uses[*id] += 1,
@@ -248,45 +252,60 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
             }
         }
     }
-    let shared: Vec<usize> = by_use(node_uses.into_iter().zip(0..).filter(|(uses, _)| *uses > 1));
-    let atoms = by_use(atom_uses.into_iter().map(|(text, uses)| (uses, text)));
+    let is_root: HashSet<usize> = roots.iter().copied().collect();
+    let shared: Vec<usize> = by_use(
+        (node_uses.iter().copied().zip(0..))
+            .filter(|(uses, id)| *uses > 1 && !is_root.contains(id)),
+    );
+    let indexed = by_use(
+        (atom_uses.into_iter())
+            .filter(|(_, uses)| *uses > 1)
+            .map(|(text, uses)| (uses, text)),
+    );
 
-    let encoder = Encoder {
+    let mut encoder = Encoder {
         tree: &tree,
-        shared_index: shared.iter().copied().zip(0..).collect(),
-        atom_index: atoms.iter().copied().zip(0..).collect(),
+        record_index: (shared.iter().chain(&roots).copied().zip(0..)).collect(),
+        atom_index: indexed.iter().copied().zip(0..).collect(),
+        used_once: Vec::new(),
     };
-    let records: Vec<Vec<u8>> = (shared.iter().chain(&roots))
-        .map(|id| {
-            let node = &tree.nodes[*id];
-            let mut record = Vec::new();
-            write_varint(&mut record, encoder.atom_index[node.keyword.as_str()]);
-            encoder.write_args(&mut record, node);
-            record
-        })
-        .collect();
+    // A node may only refer to the code of its definition if it is part of
+    // no other: a root that no other definition contains.
+    let own_codes = (shared.iter().map(|_| None)).chain(
+        (entries.iter().zip(&roots))
+            .map(|((code, _), root)| (node_uses[*root] == 0).then_some(*code as u32)),
+    );
+    let mut records = Vec::new();
+    for (id, own_code) in shared.iter().chain(&roots).zip(own_codes) {
+        let node = &tree.nodes[*id];
+        write_varint(&mut records, encoder.atom_index[node.keyword.as_str()]);
+        encoder.write_args(&mut records, node, own_code);
+    }
+
+    let mut atoms = Vec::new();
+    for atom in indexed.iter().chain(&encoder.used_once) {
+        assert!(!atom.bytes().any(|byte| byte == ATOM_END), "{atom:?}");
+        atoms.extend(atom.bytes());
+        atoms.push(ATOM_END);
+    }
 
     let mut out = Vec::new();
     write_varint(&mut out, entries.len());
-    write_varint(&mut out, atoms.len());
+    write_varint(&mut out, indexed.len());
     write_varint(&mut out, shared.len());
+    write_varint(&mut out, atoms.len());
     let mut previous = 0;
     for (code, _) in entries {
         write_varint(&mut out, (code - previous) as usize);
         previous = *code;
     }
-    for atom in &atoms {
-        write_varint(&mut out, atom.len());
-    }
-    for record in &records {
-        write_varint(&mut out, record.len());
-    }
-    out.extend(atoms.iter().flat_map(|atom| atom.bytes()));
-    out.extend(records.iter().flatten());
+    out.extend(atoms);
+    out.extend(records);
 
     println!(
-        "{} atoms, {} shared nodes, {} nodes written in place",
-        atoms.len(),
+        "{} indexed atoms, {} atoms used once, {} shared nodes, {} nodes written in place",
+        indexed.len(),
+        encoder.used_once.len(),
         shared.len(),
         tree.nodes.len() - shared.len() - roots.len(),
     );
@@ -295,28 +314,46 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
 
 struct Encoder<'a> {
     tree: &'a Tree,
-    /// Index in [`Tree::nodes`] -> index of its record.
-    shared_index: HashMap<usize, usize>,
+    /// Index in [`Tree::nodes`] -> index of its record, for the nodes that
+    /// have one.
+    record_index: HashMap<usize, usize>,
+    /// The atoms that are referred to by index.
     atom_index: HashMap<&'a str, usize>,
+    /// The other atoms, in the order in which they were written.
+    used_once: Vec<&'a str>,
 }
 
-impl Encoder<'_> {
-    /// Write `arg_count` and the arguments of `node`.
-    fn write_args(&self, out: &mut Vec<u8>, node: &Node) {
+impl<'a> Encoder<'a> {
+    /// Write `arg_count` and the arguments of `node`. `own_code` is the EPSG
+    /// code of the definition, if `node` belongs to only one.
+    fn write_args(&mut self, out: &mut Vec<u8>, node: &'a Node, own_code: Option<u32>) {
+        let tree = self.tree;
         write_varint(out, node.args.len());
         for arg in &node.args {
             match arg {
-                Arg::Node(id) => match self.shared_index.get(id) {
+                Arg::Node(id) => match self.record_index.get(id) {
                     Some(record) => write_arg(out, *record, SHARED),
                     None => {
-                        let child = &self.tree.nodes[*id];
+                        let child = &tree.nodes[*id];
                         write_arg(out, self.atom_index[child.keyword.as_str()], INLINE);
-                        self.write_args(out, child);
+                        self.write_args(out, child, own_code);
                     }
                 },
-                Arg::Quoted(text) => write_arg(out, self.atom_index[text.as_str()], QUOTED),
-                Arg::Raw(text) => write_arg(out, self.atom_index[text.as_str()], RAW),
+                Arg::Quoted(text) => self.write_atom(out, text, QUOTED, NEXT_QUOTED),
+                Arg::Raw(text) => self.write_atom(out, text, RAW, NEXT_RAW),
+                Arg::EpsgId(code) if own_code == Some(*code) => write_arg(out, 0, OWN_ID),
                 Arg::EpsgId(code) => write_arg(out, *code as usize, EPSG_ID),
+            }
+        }
+    }
+
+    /// Write an atom by its index, or as the next atom that is used once.
+    fn write_atom(&mut self, out: &mut Vec<u8>, text: &'a str, indexed: usize, next: usize) {
+        match self.atom_index.get(text) {
+            Some(index) => write_arg(out, *index, indexed),
+            None => {
+                self.used_once.push(text);
+                write_arg(out, 0, next);
             }
         }
     }
