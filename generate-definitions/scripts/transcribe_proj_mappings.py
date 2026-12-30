@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Transcribe PROJ's WKT1 method/parameter mapping tables to Rust.
+"""Transcribe PROJ's method/parameter mapping tables to Rust.
 
-Generates ../../src/wkt1/mappings_data.rs from three PROJ source files (MIT):
-  - src/iso19111/operation/parammappings.cpp      (GDAL WKT1 names)
+Generates two files from three PROJ source files (MIT):
+  - src/iso19111/operation/parammappings.cpp      (GDAL WKT1 and PROJ names)
   - src/iso19111/operation/esriparammappings.cpp  (ESRI WKT1 names)
   - src/proj_constants.h                          (EPSG name/code constants)
+
+  ../../src/wkt1/mappings_data.rs         WKT1 name -> EPSG name
+  ../../src/proj_string/mappings_data.rs  EPSG name -> PROJ string name
 
 Usage:
   python3 transcribe_proj_mappings.py <path-to-PROJ-checkout>
@@ -149,14 +152,18 @@ UNIT_TYPES = {
 }
 
 
-def transcribe_gdal(src: str, consts: dict[str, str], out: list[str]) -> None:
-    # Local WKT1_* string constants defined at the top of parammappings.cpp.
+def transcribe_gdal(
+    src: str, consts: dict[str, str], out: list[str], out_proj: list[str]
+) -> None:
+    # Local string constants defined at the top of parammappings.cpp: the
+    # WKT1_* names and the PROJ parameter names (lat_0, lon_0, ...).
     local = {
         m.group(1): m.group(2)
-        for m in re.finditer(r'const char \*(WKT1_\w+) = "([^"]+)";', src)
+        for m in re.finditer(r'const char \*(\w+) = "([^"]+)";', src)
     }
 
-    # Named ParamMapping constants: name -> (epsg_name, epsg_code, wkt1_name, unit_type)
+    # Named ParamMapping constants:
+    # name -> (epsg_name, epsg_code, wkt1_name, unit_type, proj_name)
     params = {}
     for m in re.finditer(
         r"(?:static )?const ParamMapping (\w+) = \{([^;]+)\};", src, re.S
@@ -166,7 +173,8 @@ def transcribe_gdal(src: str, consts: dict[str, str], out: list[str]) -> None:
         epsg_code = resolve(f[1], consts, local)
         wkt1_name = resolve(f[2], consts, local)
         unit = UNIT_TYPES[f[3]]
-        params[m.group(1)] = (epsg_name, int(epsg_code), wkt1_name, unit)
+        proj_name = resolve(f[4], consts, local)
+        params[m.group(1)] = (epsg_name, int(epsg_code), wkt1_name, unit, proj_name)
 
     # Param list arrays: `static const ParamMapping *const listname[] = {...}`
     lists = {}
@@ -185,18 +193,45 @@ def transcribe_gdal(src: str, consts: dict[str, str], out: list[str]) -> None:
     out.append(
         "pub(crate) static GDAL_METHODS: &[MethodMapping] = &[\n"
     )
+    # EPSG name -> PROJ string name. PROJ uses the first entry matching a
+    # method, so only the first of the entries sharing a name and code is
+    # kept (they differ in their WKT1 name only). Methods without a PROJ
+    # equivalent are kept, to tell them apart from unknown methods.
+    n_proj = 0
+    seen_proj = set()
+    out_proj.append("pub(crate) static PROJ_METHODS: &[ProjMethodMapping] = &[\n")
     for entry in split_entries(methods_body):
         f = split_fields(re.sub(r"\s+", " ", entry))
         epsg_name = resolve(f[0], consts, local)
         epsg_code = int(resolve(f[1], consts, local))
         wkt1_name = resolve(f[2], consts, local)
+        proj_main = resolve(f[3], consts, local)
+        proj_aux = resolve(f[4], consts, local)
         param_list = f[5]
+        plist = lists.get(param_list, [])
+
+        if (epsg_name, epsg_code) not in seen_proj:
+            seen_proj.add((epsg_name, epsg_code))
+            rows = []
+            for pname in plist:
+                en, ec, wn, unit, pn = params[pname]
+                if pn is None:
+                    continue  # no PROJ string equivalent
+                rows.append(
+                    f"        ProjParamMapping {{ epsg_name: {rs_str(en)}, epsg_code: {ec}, unit_type: UnitType::{unit}, proj_name: {rs_str(pn)} }},"
+                )
+            out_proj.append(
+                f"    ProjMethodMapping {{ epsg_name: {rs_str(epsg_name)}, epsg_code: {epsg_code}, proj_name: {rs_str(proj_main or '')}, proj_aux: {rs_str(proj_aux or '')}, params: &[\n"
+                + "\n".join(rows)
+                + "\n    ] },\n"
+            )
+            n_proj += 1
+
         if wkt1_name is None:
             continue  # not representable in WKT1
-        plist = lists.get(param_list, [])
         rows = []
         for pname in plist:
-            en, ec, wn, unit = params[pname]
+            en, ec, wn, unit, _ = params[pname]
             if wn is None:
                 # Parameter has no WKT1 name; it cannot appear in WKT1 input.
                 continue
@@ -210,11 +245,13 @@ def transcribe_gdal(src: str, consts: dict[str, str], out: list[str]) -> None:
         )
         n += 1
     out.append("];\n\n")
+    out_proj.append("];\n")
     print(f"GDAL methods: {n}")
+    print(f"PROJ methods: {n_proj}")
 
     # EPSG parameter code -> unit type (for ESRI entries, which lack unit info).
     code_units = {}
-    for en, ec, wn, unit in params.values():
+    for en, ec, wn, unit, _ in params.values():
         if ec == 0:
             continue  # "no code": shared by unrelated parameters
         code_units.setdefault(ec, unit)
@@ -312,12 +349,32 @@ def main() -> None:
         "use super::mappings::{EsriMethodMapping, EsriParamMapping, MethodMapping, ParamMapping, UnitType};\n",
         "\n",
     ]
-    transcribe_gdal(gdal_src, consts, out)
+    out_proj = [
+        "//! EPSG method/parameter name to PROJ string name mapping table.\n",
+        "//! GENERATED FILE -- DO NOT EDIT.\n",
+        "//!\n",
+        "//! Transcribed from PROJ (MIT License) by\n",
+        "//! `generate-definitions/scripts/transcribe_proj_mappings.py` from\n",
+        "//! `src/iso19111/operation/parammappings.cpp`\n",
+        f"//! at PROJ commit {PROJ_COMMIT}.\n",
+        "//!\n",
+        "//! Copyright (c) 2018, Even Rouault. See THIRD-PARTY-LICENSES.txt.\n",
+        "\n",
+        "use super::mappings::{ProjMethodMapping, ProjParamMapping};\n",
+        "use crate::wkt1::mappings::UnitType;\n",
+        "\n",
+    ]
+    transcribe_gdal(gdal_src, consts, out, out_proj)
     transcribe_esri(esri_src, consts, out)
 
-    dest = Path(__file__).resolve().parents[2] / "src/wkt1/mappings_data.rs"
-    dest.write_text("".join(out))
-    print(f"wrote {dest}")
+    src_dir = Path(__file__).resolve().parents[2] / "src"
+    for dest, lines in [
+        (src_dir / "wkt1/mappings_data.rs", out),
+        (src_dir / "proj_string/mappings_data.rs", out_proj),
+    ]:
+        dest.write_text("".join(lines))
+        print(f"wrote {dest}")
+    print("now run `cargo fmt`")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ This crate provides three main capabilities:
 
 1. **EPSG lookup** -- look up the WKT2 or PROJJSON representation of a CRS by its EPSG code.
 2. **Parsing** -- parse OGC WKT2 strings, WKT1 strings (GDAL and ESRI dialects), or PROJJSON strings into structured Rust types.
-3. **Conversion** -- convert between WKT2 and PROJJSON (and from WKT1 to either).
+3. **Conversion** -- convert between WKT2 and PROJJSON (and from WKT1 to either), or write a PROJ string from any of them.
 
 ## Examples
 
@@ -84,6 +84,35 @@ let projjson_value = crs.to_projjson();
 let wkt2 = crs.to_wkt2();
 ```
 
+### Write a PROJ string
+
+For software that takes PROJ strings, such as
+[proj4rs](https://crates.io/crates/proj4rs) or proj4js.
+
+```rust
+let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
+
+assert_eq!(
+    crs.to_proj_string().unwrap(),
+    "+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs +type=crs"
+);
+```
+
+The string is what PROJ writes for the same CRS (`projinfo -o PROJ`). A PROJ
+string holds less than WKT2 or PROJJSON:
+
+- **No datum shift.** Only WGS 84, NAD27, and NAD83 are named (`+datum=`).
+  Any other datum is reduced to its ellipsoid (`+ellps=GRS80`), with no
+  `+towgs84` or `+nadgrids`, because a CRS definition does not say how to get
+  to WGS 84. Transforming between two such strings changes the projection
+  only and treats the datums as the same.
+- **No axis order.** Coordinates are easting, northing (or longitude,
+  latitude in degrees), whatever order the CRS defines.
+- **Not every CRS.** `to_proj_string()` returns an error for a vertical CRS on
+  its own and for projection methods that PROJ has no `+proj=` for. Of the
+  9,429 embedded EPSG definitions, 8,997 have a PROJ string; nearly all the
+  rest are vertical CRSs.
+
 ## EPSG Dataset
 
 The definitions in this crate are based on the EPSG Dataset v13.113, and
@@ -94,12 +123,14 @@ The EPSG Dataset is owned by the [International Association of Oil & Gas
 Producers (IOGP)](https://www.iogp.org/). The source definitions included in
 this crate were downloaded from <https://epsg.org/download-dataset.html>.
 
-## WKT1 name mappings
+## Tables and rules from PROJ
 
-The WKT1 parser embeds two kinds of static tables:
+The WKT1 parser and the PROJ string writer embed two kinds of static tables:
 
-- Projection method / parameter name mappings transcribed from
-  [PROJ](https://github.com/OSGeo/PROJ) (MIT License).
+- Projection method / parameter name mappings, and the ellipsoids, units, and
+  prime meridians that PROJ strings name, transcribed from
+  [PROJ](https://github.com/OSGeo/PROJ) (MIT License). The PROJ string writer
+  also follows PROJ's rules for writing them.
 - ESRI object-name aliases (datum, ellipsoid, unit names) extracted from
   PROJ's `esri.sql`, which is derived from ESRI's
   [projection-engine-db-doc](https://github.com/Esri/projection-engine-db-doc)

@@ -13,7 +13,19 @@ Used in:
   rules for reading WKT1, following src/iso19111/io.cpp
 - generate-definitions/data-raw/esri.sql and src/wkt1/esri_alias_data.rs:
   derived from data/sql/esri.sql (see also the next section)
+- src/proj_string/mappings_data.rs: projection method and parameter names,
+  converted to Rust from src/iso19111/operation/parammappings.cpp and
+  src/proj_constants.h
+- src/proj_string/mappings.rs: ellipsoids, linear units, prime meridians, and
+  datums, converted to Rust from src/ellps.cpp, src/units.cpp, and
+  src/datums.cpp; the rule for comparing names, following
+  src/iso19111/metadata.cpp
+- src/proj_string/writer.rs: rules for writing a PROJ string, following
+  src/iso19111/operation/conversion.cpp, src/iso19111/crs.cpp,
+  src/iso19111/datum.cpp, src/iso19111/common.cpp, src/iso19111/io.cpp, and
+  src/iso19111/internal.cpp
 
+Copyright (c) 2000, Frank Warmerdam
 Copyright (c) 2018, Even Rouault <even dot rouault at spatialys dot com>
 Copyright (c) 2019, Even Rouault <even dot rouault at spatialys dot com>
 

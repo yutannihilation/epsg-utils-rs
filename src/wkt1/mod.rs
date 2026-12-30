@@ -6,7 +6,7 @@ pub(crate) mod mappings;
 pub(crate) mod mappings_data;
 mod parser;
 
-pub(crate) use parser::parse;
+pub(crate) use parser::{PRIME_MERIDIAN_DEGREES, parse};
 
 #[cfg(test)]
 mod tests;

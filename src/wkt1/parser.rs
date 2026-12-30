@@ -513,7 +513,7 @@ fn parse_spheroid(p: &mut Parser) -> Result<Ellipsoid, ParseError> {
 
 /// Longitudes in degrees of the meridians used by non-degree GEOGCSs, as PROJ
 /// lists them.
-static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
+pub(crate) static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
     ("Athens", 23.0 + 42.0 / 60.0 + 58.815 / 3600.0),
     ("Bern", 7.0 + 26.0 / 60.0 + 22.5 / 3600.0),
     ("Bogota", -(74.0 + 4.0 / 60.0 + 51.3 / 3600.0)),
