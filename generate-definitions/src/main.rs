@@ -235,15 +235,13 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
     let mut tree = Tree::default();
     let roots: Vec<usize> = entries.iter().map(|(_, wkt)| tree.add(wkt)).collect();
 
-    // A node that is used more than once gets its own record, and so does
-    // every root. Each distinct node is written once, so its arguments are
-    // counted once.
+    // Each distinct node is written once, so its arguments are counted once.
     let mut node_uses = vec![0usize; tree.nodes.len()];
     let mut atom_uses: HashMap<&str, usize> = HashMap::new();
+    let mut keywords: HashSet<&str> = HashSet::new();
     for node in &tree.nodes {
-        // A keyword is always referred to by index, so it never counts as an
-        // atom that is used once.
-        *atom_uses.entry(&node.keyword).or_default() += 2;
+        keywords.insert(&node.keyword);
+        *atom_uses.entry(&node.keyword).or_default() += 1;
         for arg in &node.args {
             match arg {
                 Arg::Node(id) => node_uses[*id] += 1,
@@ -252,14 +250,16 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
             }
         }
     }
+    // A node that is used more than once gets its own record. Every root has
+    // one anyway, after those.
     let is_root: HashSet<usize> = roots.iter().copied().collect();
     let shared: Vec<usize> = by_use(
-        (node_uses.iter().copied().zip(0..))
-            .filter(|(uses, id)| *uses > 1 && !is_root.contains(id)),
+        (node_uses.into_iter().zip(0..)).filter(|(uses, id)| *uses > 1 && !is_root.contains(id)),
     );
+    // A keyword is always referred to by index, even if it is used once.
     let indexed = by_use(
         (atom_uses.into_iter())
-            .filter(|(_, uses)| *uses > 1)
+            .filter(|(text, uses)| *uses > 1 || keywords.contains(text))
             .map(|(text, uses)| (uses, text)),
     );
 
@@ -268,23 +268,18 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
         record_index: (shared.iter().chain(&roots).copied().zip(0..)).collect(),
         atom_index: indexed.iter().copied().zip(0..).collect(),
         used_once: Vec::new(),
+        records: Vec::new(),
     };
-    // A node may only refer to the code of its definition if it is part of
-    // no other: a root that no other definition contains.
-    let own_codes = (shared.iter().map(|_| None)).chain(
-        (entries.iter().zip(&roots))
-            .map(|((code, _), root)| (node_uses[*root] == 0).then_some(*code as u32)),
-    );
-    let mut records = Vec::new();
-    for (id, own_code) in shared.iter().chain(&roots).zip(own_codes) {
-        let node = &tree.nodes[*id];
-        write_varint(&mut records, encoder.atom_index[node.keyword.as_str()]);
-        encoder.write_args(&mut records, node, own_code);
+    for id in &shared {
+        encoder.write_record(*id, None);
+    }
+    for ((code, _), root) in entries.iter().zip(&roots) {
+        encoder.write_record(*root, Some(*code as u32));
     }
 
     let mut atoms = Vec::new();
     for atom in indexed.iter().chain(&encoder.used_once) {
-        assert!(!atom.bytes().any(|byte| byte == ATOM_END), "{atom:?}");
+        assert!(!atom.as_bytes().contains(&ATOM_END), "{atom:?}");
         atoms.extend(atom.bytes());
         atoms.push(ATOM_END);
     }
@@ -300,7 +295,7 @@ fn encode(entries: &[(i32, String)]) -> Vec<u8> {
         previous = *code;
     }
     out.extend(atoms);
-    out.extend(records);
+    out.extend(&encoder.records);
 
     println!(
         "{} indexed atoms, {} atoms used once, {} shared nodes, {} nodes written in place",
@@ -321,39 +316,51 @@ struct Encoder<'a> {
     atom_index: HashMap<&'a str, usize>,
     /// The other atoms, in the order in which they were written.
     used_once: Vec<&'a str>,
+    /// The node records written so far.
+    records: Vec<u8>,
 }
 
 impl<'a> Encoder<'a> {
-    /// Write `arg_count` and the arguments of `node`. `own_code` is the EPSG
-    /// code of the definition, if `node` belongs to only one.
-    fn write_args(&mut self, out: &mut Vec<u8>, node: &'a Node, own_code: Option<u32>) {
+    /// Write the record of a node. `own_code` is the EPSG code of the
+    /// definition, if the node is its root.
+    fn write_record(&mut self, id: usize, own_code: Option<u32>) {
+        let node = &self.tree.nodes[id];
+        write_varint(&mut self.records, self.atom_index[node.keyword.as_str()]);
+        self.write_args(node, own_code);
+    }
+
+    /// Write `arg_count` and the arguments of `node`.
+    fn write_args(&mut self, node: &'a Node, own_code: Option<u32>) {
         let tree = self.tree;
-        write_varint(out, node.args.len());
+        write_varint(&mut self.records, node.args.len());
         for arg in &node.args {
             match arg {
                 Arg::Node(id) => match self.record_index.get(id) {
-                    Some(record) => write_arg(out, *record, SHARED),
+                    Some(record) => write_arg(&mut self.records, *record, SHARED),
                     None => {
                         let child = &tree.nodes[*id];
-                        write_arg(out, self.atom_index[child.keyword.as_str()], INLINE);
-                        self.write_args(out, child, own_code);
+                        let keyword = self.atom_index[child.keyword.as_str()];
+                        write_arg(&mut self.records, keyword, INLINE);
+                        self.write_args(child, own_code);
                     }
                 },
-                Arg::Quoted(text) => self.write_atom(out, text, QUOTED, NEXT_QUOTED),
-                Arg::Raw(text) => self.write_atom(out, text, RAW, NEXT_RAW),
-                Arg::EpsgId(code) if own_code == Some(*code) => write_arg(out, 0, OWN_ID),
-                Arg::EpsgId(code) => write_arg(out, *code as usize, EPSG_ID),
+                Arg::Quoted(text) => self.write_atom(text, QUOTED, NEXT_QUOTED),
+                Arg::Raw(text) => self.write_atom(text, RAW, NEXT_RAW),
+                Arg::EpsgId(code) if own_code == Some(*code) => {
+                    write_arg(&mut self.records, 0, OWN_ID)
+                }
+                Arg::EpsgId(code) => write_arg(&mut self.records, *code as usize, EPSG_ID),
             }
         }
     }
 
     /// Write an atom by its index, or as the next atom that is used once.
-    fn write_atom(&mut self, out: &mut Vec<u8>, text: &'a str, indexed: usize, next: usize) {
+    fn write_atom(&mut self, text: &'a str, indexed: usize, next: usize) {
         match self.atom_index.get(text) {
-            Some(index) => write_arg(out, *index, indexed),
+            Some(index) => write_arg(&mut self.records, *index, indexed),
             None => {
                 self.used_once.push(text);
-                write_arg(out, 0, next);
+                write_arg(&mut self.records, 0, next);
             }
         }
     }

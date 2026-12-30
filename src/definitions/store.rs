@@ -22,7 +22,7 @@
 //!               of each code from the previous one (codes are ascending)
 //! atoms         the atoms (UTF-8), each followed by a line feed: first the
 //!               indexed_count atoms that node records refer to by index,
-//!               then the atoms that are used once, in the order of their use
+//!               then the atoms that are used once
 //! nodes         the node records, concatenated: the shared nodes, then one
 //!               root node per EPSG code, in the order of the codes
 //! ```
@@ -61,13 +61,13 @@
 //! | [`NEXT_RAW`]    | 0                   | `atom`, the next atom that is    |
 //! |                 |                     | used once                        |
 //! | [`OWN_ID`]      | 0                   | `ID["EPSG",code]` with the code  |
-//! |                 |                     | that is looked up                |
+//! |                 |                     | of the root node it is in        |
 //!
 //! A node that is used only once is written [`INLINE`] in its parent. A node
 //! that is used more than once gets a record of its own and is referred to as
 //! [`SHARED`]; so is a root node that is part of another definition (a
-//! `VERTCRS` in a `COMPOUNDCRS`). [`OWN_ID`] only appears in root nodes that
-//! are part of no other definition.
+//! `VERTCRS` in a `COMPOUNDCRS`). [`OWN_ID`] only appears in the records of
+//! root nodes.
 //!
 //! Neither the atoms nor the node records come with a table of their
 //! positions: [`Store::new`] finds them by reading both sections once.
@@ -79,6 +79,7 @@ use flate2::read::DeflateDecoder;
 
 /// Number of low bits of an argument that hold its tag.
 pub(crate) const TAG_BITS: u32 = 3;
+const TAG_MASK: usize = (1 << TAG_BITS) - 1;
 /// Argument tag: a node that has its own record.
 pub(crate) const SHARED: usize = 0;
 /// Argument tag: an atom written in double quotes.
@@ -93,7 +94,7 @@ pub(crate) const INLINE: usize = 4;
 pub(crate) const NEXT_QUOTED: usize = 5;
 /// Argument tag: the next atom that is used once, written as is.
 pub(crate) const NEXT_RAW: usize = 6;
-/// Argument tag: `ID["EPSG",code]` with the code that is looked up.
+/// Argument tag: `ID["EPSG",code]` with the code of the root node it is in.
 pub(crate) const OWN_ID: usize = 7;
 
 /// What follows each atom in the store. No atom contains it.
@@ -159,8 +160,7 @@ impl Store {
         data.shrink_to_fit();
         let atoms = String::from_utf8(data).expect("atoms are UTF-8");
 
-        let ends = atoms.bytes().zip(1..).filter(|(byte, _)| *byte == ATOM_END);
-        let atom_starts = std::iter::once(0).chain(ends.map(|(_, end)| end)).collect();
+        let atom_starts = atom_starts(atoms.as_bytes());
 
         // The records follow one another, and so do the atoms they take.
         let mut reader = Reader::new(
@@ -203,20 +203,20 @@ impl Store {
         // Enough for 95% of the definitions without growing; most are about
         // 1 KB.
         let mut wkt = String::with_capacity(1536);
-        self.write_record(&mut wkt, self.shared_count + index, code);
+        self.write_record(&mut wkt, self.shared_count + index);
         Some(wkt)
     }
 
-    /// Write the node that has its own record at `index`, as part of the
-    /// definition of `code`.
-    fn write_record(&self, out: &mut String, index: usize, code: i32) {
+    /// Write the node that has its own record at `index`.
+    fn write_record(&self, out: &mut String, index: usize) {
         let mut reader = Reader::new(&self.nodes, self.records[index]);
         let keyword = reader.varint();
-        self.write_node(out, &mut reader, keyword, code);
+        self.write_node(out, &mut reader, keyword, index);
     }
 
-    /// Write a node whose `arg_count` is next in `reader`.
-    fn write_node(&self, out: &mut String, reader: &mut Reader, keyword: usize, code: i32) {
+    /// Write a node of the record at `record`, whose `arg_count` is next in
+    /// `reader`.
+    fn write_node(&self, out: &mut String, reader: &mut Reader, keyword: usize, record: usize) {
         out.push_str(self.atom(keyword));
         out.push('[');
         for i in 0..reader.varint() {
@@ -226,14 +226,14 @@ impl Store {
             let arg = reader.varint();
             let value = arg >> TAG_BITS;
             match arg & TAG_MASK {
-                SHARED => self.write_record(out, value, code),
+                SHARED => self.write_record(out, value),
                 QUOTED => self.write_quoted(out, value),
                 RAW => out.push_str(self.atom(value)),
                 EPSG_ID => write_epsg_id(out, value),
-                INLINE => self.write_node(out, reader, value, code),
+                INLINE => self.write_node(out, reader, value, record),
                 NEXT_QUOTED => self.write_quoted(out, reader.take_atom()),
                 NEXT_RAW => out.push_str(self.atom(reader.take_atom())),
-                OWN_ID => write_epsg_id(out, code),
+                OWN_ID => write_epsg_id(out, self.codes[record - self.shared_count]),
                 _ => unreachable!("a tag has {TAG_BITS} bits"),
             }
         }
@@ -253,13 +253,38 @@ impl Store {
     }
 }
 
+/// Where each atom starts in `atoms`, plus the end of `atoms`.
+fn atom_starts(atoms: &[u8]) -> Vec<u32> {
+    let mut starts = vec![0];
+    // 32 bytes at a time: the comparisons are vectorized, which makes this
+    // several times faster than looking at one byte after the other.
+    let (chunks, rest) = atoms.as_chunks::<32>();
+    let mut chunk_start = 0;
+    for chunk in chunks {
+        let mut ends = 0u32;
+        for (i, byte) in chunk.iter().enumerate() {
+            ends |= u32::from(*byte == ATOM_END) << i;
+        }
+        while ends != 0 {
+            starts.push(chunk_start + ends.trailing_zeros() + 1);
+            ends &= ends - 1;
+        }
+        chunk_start += 32;
+    }
+    let rest = rest.iter().zip(chunk_start + 1..);
+    starts.extend(
+        rest.filter(|(byte, _)| **byte == ATOM_END)
+            .map(|(_, end)| end),
+    );
+    starts.shrink_to_fit();
+    starts
+}
+
 fn write_epsg_id(out: &mut String, code: impl std::fmt::Display) {
     out.push_str("ID[\"EPSG\",");
     write!(out, "{code}").expect("writing to a String");
     out.push(']');
 }
-
-const TAG_MASK: usize = (1 << TAG_BITS) - 1;
 
 /// Reads varints at a [`Cursor`].
 struct Reader<'a> {
@@ -294,12 +319,17 @@ impl<'a> Reader<'a> {
         atom as usize
     }
 
-    /// Skip `arg_count` and the arguments of a node.
+    /// Skip `arg_count` and the arguments of a node, with the nodes written
+    /// in place in it.
     fn skip_args(&mut self) {
-        for _ in 0..self.varint() {
+        let mut left = self.varint();
+        while left > 0 {
+            left -= 1;
             match self.varint() & TAG_MASK {
-                INLINE => self.skip_args(),
-                NEXT_QUOTED | NEXT_RAW => self.cursor.next_atom += 1,
+                INLINE => left += self.varint(),
+                NEXT_QUOTED | NEXT_RAW => {
+                    self.take_atom();
+                }
                 _ => {}
             }
         }
@@ -341,17 +371,19 @@ mod tests {
                 arg(atom("north"), RAW),
                 arg(0, NEXT_QUOTED),
             ],
-            // Root of 10:
-            // GEOGCRS["ten",CS[1.5,AXIS[...]],AXIS[...],ID["EPSG",10],ID["EPSG",4]]
+            // Root of 10 (node 1), which contains the root of 12 (node 2):
+            // GEOGCRS["ten",CS[1.5,AXIS[...]],AXIS[...],GEOGCRS[...],
+            //     ID["EPSG",10],ID["EPSG",4]]
             &[
                 atom("GEOGCRS"),
-                5,
+                6,
                 arg(0, NEXT_QUOTED),
                 arg(atom("CS"), INLINE),
                 2,
                 arg(0, NEXT_RAW),
                 arg(0, SHARED),
                 arg(0, SHARED),
+                arg(2, SHARED),
                 arg(0, OWN_ID),
                 arg(4, EPSG_ID),
             ],
@@ -384,7 +416,10 @@ mod tests {
         assert_eq!(store.wkt2(12).unwrap(), r#"GEOGCRS["",CS[],ID["EPSG",12]]"#);
         assert_eq!(
             store.wkt2(10).unwrap(),
-            r#"GEOGCRS["ten",CS[1.5,AXIS["a b",north,"é"]],AXIS["a b",north,"é"],ID["EPSG",10],ID["EPSG",4]]"#
+            concat!(
+                r#"GEOGCRS["ten",CS[1.5,AXIS["a b",north,"é"]],AXIS["a b",north,"é"],"#,
+                r#"GEOGCRS["",CS[],ID["EPSG",12]],ID["EPSG",10],ID["EPSG",4]]"#
+            )
         );
     }
 
