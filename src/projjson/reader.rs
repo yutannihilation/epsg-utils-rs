@@ -122,7 +122,14 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
         dynamic
     };
 
-    let ellipsoidal_cs_unit = None; // Not typically present in PROJJSON base_crs
+    // BaseGeodeticCrs keeps only the angle unit, which both horizontal axes share.
+    let ellipsoidal_cs_unit = v
+        .get("coordinate_system")
+        .map(parse_coordinate_system)
+        .transpose()?
+        .filter(|cs| cs.cs_type == CsType::Ellipsoidal)
+        .and_then(|cs| cs.axes.into_iter().next())
+        .and_then(|axis| axis.unit);
     let identifiers = parse_ids(v)?;
 
     Ok(BaseGeodeticCrs {

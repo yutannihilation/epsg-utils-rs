@@ -122,6 +122,30 @@ mod tests {
     }
 
     #[test]
+    fn implied_parameter_units() {
+        // Neither the unit of the base CRS nor that of the CS applies.
+        let j = parse_to_projjson(
+            r#"PROJCRS["test",
+                BASEGEOGCRS["x",
+                    DATUM["d", ELLIPSOID["e",6378137,298.257]],
+                    ANGLEUNIT["grad",0.015707963267949]],
+                CONVERSION["y", METHOD["m"],
+                    PARAMETER["Latitude of natural origin",1],
+                    PARAMETER["Scale factor at natural origin",0.9996],
+                    PARAMETER["False easting",500000]],
+                CS[Cartesian,2],
+                AXIS["(E)",east],
+                AXIS["(N)",north],
+                LENGTHUNIT["US survey foot",0.304800609601219]]"#,
+        );
+
+        let params = j["conversion"]["parameters"].as_array().unwrap();
+        assert_eq!(params[0]["unit"], "degree");
+        assert_eq!(params[1]["unit"], "unity");
+        assert_eq!(params[2]["unit"], "metre");
+    }
+
+    #[test]
     fn axis_name_abbreviation_split() {
         let j = parse_to_projjson(
             r#"PROJCRS["test",
@@ -153,6 +177,69 @@ mod tests {
         let axes = j["coordinate_system"]["axis"].as_array().unwrap();
         assert_eq!(axes[0]["name"], "easting");
         assert_eq!(axes[0]["abbreviation"], "");
+    }
+
+    #[test]
+    fn base_crs_coordinate_system_default_unit() {
+        let j = parse_to_projjson(
+            r#"PROJCRS["test",
+                BASEGEOGCRS["x", DATUM["d", ELLIPSOID["e",6378137,298.257]]],
+                CONVERSION["y", METHOD["m"]],
+                CS[Cartesian,2]]"#,
+        );
+
+        assert_eq!(
+            j["base_crs"]["coordinate_system"],
+            serde_json::json!({
+                "subtype": "ellipsoidal",
+                "axis": [
+                    {
+                        "name": "Geodetic latitude",
+                        "abbreviation": "Lat",
+                        "direction": "north",
+                        "unit": "degree"
+                    },
+                    {
+                        "name": "Geodetic longitude",
+                        "abbreviation": "Lon",
+                        "direction": "east",
+                        "unit": "degree"
+                    }
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn base_crs_coordinate_system_explicit_unit() {
+        let j = parse_to_projjson(
+            r#"PROJCRS["test",
+                BASEGEOGCRS["x",
+                    DATUM["d", ELLIPSOID["e",6378137,298.257]],
+                    ANGLEUNIT["grad",0.015707963267949]],
+                CONVERSION["y", METHOD["m"]],
+                CS[Cartesian,2]]"#,
+        );
+
+        let axes = j["base_crs"]["coordinate_system"]["axis"]
+            .as_array()
+            .unwrap();
+        assert_eq!(axes.len(), 2);
+        for axis in axes {
+            assert_eq!(axis["unit"]["type"], "AngularUnit");
+            assert_eq!(axis["unit"]["name"], "grad");
+            assert_eq!(axis["unit"]["conversion_factor"], 0.015707963267949);
+        }
+
+        // The unit survives reading the PROJJSON back.
+        let reparsed = crate::parse_projjson(&j.to_string()).unwrap();
+        let unit = reparsed
+            .base_geodetic_crs
+            .ellipsoidal_cs_unit
+            .as_ref()
+            .unwrap();
+        assert_eq!(unit.name, "grad");
+        assert_eq!(reparsed.to_projjson(), j);
     }
 
     #[test]
