@@ -732,4 +732,176 @@ mod tests {
         assert_eq!(crs.identifiers.len(), 1);
         assert_eq!(crs.identifiers[0].authority_name, "EPSG");
     }
+
+    const GRAD_JSON: &str =
+        r#"{"type":"AngularUnit","name":"grad","conversion_factor":0.0157079632679489}"#;
+
+    /// PROJJSON of a projected CRS whose base CRS has axes in `axis_unit` and
+    /// the prime meridian "Foo" at `longitude`, both written as JSON.
+    fn projjson_with_prime_meridian(axis_unit: &str, longitude: &str) -> String {
+        format!(
+            r#"{{
+                "type": "ProjectedCRS",
+                "name": "test",
+                "base_crs": {{
+                    "type": "GeographicCRS",
+                    "name": "x",
+                    "datum": {{
+                        "type": "GeodeticReferenceFrame",
+                        "name": "d",
+                        "ellipsoid": {{
+                            "name": "e",
+                            "semi_major_axis": 6378137,
+                            "inverse_flattening": 298.257
+                        }},
+                        "prime_meridian": {{ "name": "Foo", "longitude": {longitude} }}
+                    }},
+                    "coordinate_system": {{
+                        "subtype": "ellipsoidal",
+                        "axis": [
+                            {{ "name": "Geodetic latitude", "abbreviation": "Lat", "direction": "north", "unit": {axis_unit} }},
+                            {{ "name": "Geodetic longitude", "abbreviation": "Lon", "direction": "east", "unit": {axis_unit} }}
+                        ]
+                    }}
+                }},
+                "conversion": {{ "name": "y", "method": {{ "name": "m" }} }},
+                "coordinate_system": {{
+                    "subtype": "Cartesian",
+                    "axis": [
+                        {{ "name": "Easting", "abbreviation": "E", "direction": "east", "unit": "metre" }},
+                        {{ "name": "Northing", "abbreviation": "N", "direction": "north", "unit": "metre" }}
+                    ]
+                }}
+            }}"#
+        )
+    }
+
+    /// The `PRIMEM` node and the PROJJSON longitude written for a PROJJSON input.
+    fn reparsed_prime_meridian(json: &str) -> (String, serde_json::Value) {
+        let crs = crate::parse_projjson(json).unwrap();
+        let wkt = crs.to_string();
+        let start = wkt.find("PRIMEM[").unwrap();
+        let end = start + wkt[start..].find(",CONVERSION[").unwrap();
+        let longitude =
+            crs.to_projjson()["base_crs"]["datum"]["prime_meridian"]["longitude"].take();
+        (wkt[start..end].to_string(), longitude)
+    }
+
+    /// A bare longitude is in degrees even if the axes of the CRS are not.
+    #[test]
+    fn parse_projjson_bare_prime_meridian_in_grad_crs() {
+        let (wkt, longitude) =
+            reparsed_prime_meridian(&projjson_with_prime_meridian(GRAD_JSON, "10"));
+        assert_eq!(
+            wkt,
+            r#"PRIMEM["Foo",10,ANGLEUNIT["degree",0.0174532925199433]],ANGLEUNIT["grad",0.0157079632679489]]"#
+        );
+        assert_eq!(
+            longitude,
+            serde_json::json!({ "value": 10.0, "unit": "degree" })
+        );
+
+        // It is the same CRS as with the degree spelled out.
+        assert_eq!(
+            crate::parse_projjson(&projjson_with_prime_meridian(GRAD_JSON, "10")).unwrap(),
+            crate::parse_projjson(&projjson_with_prime_meridian(
+                GRAD_JSON,
+                r#"{"value":10,"unit":"degree"}"#
+            ))
+            .unwrap()
+        );
+
+        // A longitude in grads is left as it is.
+        let in_grads = format!(r#"{{"value":10,"unit":{GRAD_JSON}}}"#);
+        let (wkt, longitude) =
+            reparsed_prime_meridian(&projjson_with_prime_meridian(GRAD_JSON, &in_grads));
+        assert_eq!(
+            wkt,
+            r#"PRIMEM["Foo",10,ANGLEUNIT["grad",0.0157079632679489]],ANGLEUNIT["grad",0.0157079632679489]]"#
+        );
+        assert_eq!(longitude["unit"]["name"], "grad");
+    }
+
+    /// Where no unit is needed, none is added.
+    #[test]
+    fn parse_projjson_bare_prime_meridian_stays_bare() {
+        // The axes are in degrees.
+        let (wkt, longitude) =
+            reparsed_prime_meridian(&projjson_with_prime_meridian(r#""degree""#, "10"));
+        assert_eq!(
+            wkt,
+            r#"PRIMEM["Foo",10],ANGLEUNIT["degree",0.0174532925199433]]"#
+        );
+        assert_eq!(longitude, 10.0);
+
+        // Zero is the same in any unit.
+        let (wkt, longitude) =
+            reparsed_prime_meridian(&projjson_with_prime_meridian(GRAD_JSON, "0"));
+        assert_eq!(
+            wkt,
+            r#"PRIMEM["Foo",0],ANGLEUNIT["grad",0.0157079632679489]]"#
+        );
+        assert_eq!(longitude, 0.0);
+    }
+
+    /// A WKT2 `PRIMEM` without a unit is in the unit of the axes, which PROJJSON
+    /// has to name unless it is the degree.
+    #[test]
+    fn prime_meridian_in_unit_of_axes() {
+        let projected = |primem: &str, base_unit: &str| {
+            let j = parse_to_projjson(&format!(
+                r#"PROJCRS["test",
+                    BASEGEOGCRS["x",
+                        DATUM["d",ELLIPSOID["e",6378137,298.257]],
+                        {primem}{base_unit}],
+                    CONVERSION["y", METHOD["m"]],
+                    CS[Cartesian,2]]"#
+            ));
+            j["base_crs"]["datum"]["prime_meridian"]["longitude"].clone()
+        };
+        let geographic = |primem: &str, unit: &str| {
+            let j = parse_to_projjson(&format!(
+                r#"GEOGCRS["x",
+                    DATUM["d",ELLIPSOID["e",6378137,298.257]],
+                    {primem},
+                    CS[ellipsoidal,2],
+                    AXIS["latitude",north],
+                    AXIS["longitude",east],
+                    {unit}]"#
+            ));
+            j["datum"]["prime_meridian"]["longitude"].clone()
+        };
+        let grad = r#"ANGLEUNIT["grad",0.0157079632679489]"#;
+        let degree = r#"ANGLEUNIT["degree",0.0174532925199433]"#;
+        let grad_json: serde_json::Value = serde_json::from_str(GRAD_JSON).unwrap();
+        let in_grads = serde_json::json!({ "value": 10.0, "unit": grad_json });
+
+        assert_eq!(
+            projected(r#"PRIMEM["Foo",10]"#, &format!(",{grad}")),
+            in_grads
+        );
+        assert_eq!(geographic(r#"PRIMEM["Foo",10]"#, grad), in_grads);
+
+        // In degrees: the axes are, the base CRS has no unit, or the meridian says so.
+        assert_eq!(
+            projected(r#"PRIMEM["Foo",10]"#, &format!(",{degree}")),
+            10.0
+        );
+        assert_eq!(projected(r#"PRIMEM["Foo",10]"#, ""), 10.0);
+        assert_eq!(geographic(r#"PRIMEM["Foo",10]"#, degree), 10.0);
+        assert_eq!(
+            projected(
+                &format!(r#"PRIMEM["Foo",10,{degree}]"#),
+                &format!(",{grad}")
+            ),
+            serde_json::json!({ "value": 10.0, "unit": "degree" })
+        );
+
+        // Zero is the same in any unit.
+        assert_eq!(
+            projected(r#"PRIMEM["Greenwich",0]"#, &format!(",{grad}")),
+            0.0
+        );
+        assert_eq!(geographic(r#"PRIMEM["Greenwich",0]"#, grad), 0.0);
+    }
 }

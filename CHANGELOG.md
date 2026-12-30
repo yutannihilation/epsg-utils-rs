@@ -37,6 +37,19 @@
   single `definitions` feature (enabled by default), which enables both
   `epsg_to_wkt2()` and `epsg_to_projjson()`.
 
+### Bug fixes
+
+- `parse_projjson()` now reads a prime meridian longitude given as a bare
+  number as degrees, which is what it is in PROJJSON. It was taken to be in the
+  unit of the axes of the base CRS, so a meridian other than Greenwich in a CRS
+  in grads came out wrong: `to_wkt2()` wrote `"longitude": 10` as
+  `PRIMEM["Foo",10]`, which is 10 grads. The parsed `PrimeMeridian` now has the
+  degree as its `unit` in that case, and `to_wkt2()` writes it. Nothing changes
+  for a CRS in degrees.
+- `to_projjson()` now writes the unit of a prime meridian whose WKT2 `PRIMEM`
+  has none, if the axes of the CRS are not in degrees. Such a longitude is in
+  the unit of the axes, but was written as a bare number, which is degrees.
+
 ### Other changes
 
 - The embedded EPSG definitions take about 110 KB less space, with the same
