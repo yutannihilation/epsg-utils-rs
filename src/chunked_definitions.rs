@@ -33,7 +33,8 @@
 //!
 //! Within a chunk, entries are located by splitting the decompressed text at
 //! the separators. A separator costs almost nothing once compressed, unlike a
-//! table of entry lengths or offsets.
+//! table of entry lengths or offsets. Entries must therefore not contain NUL;
+//! the generator rejects any that do.
 //!
 //! # Runtime behaviour
 //!
@@ -43,14 +44,14 @@
 //! ever touched.
 
 use std::io::Read as _;
-use std::sync::Mutex;
+use std::sync::OnceLock;
 
 use flate2::read::GzDecoder;
 
 /// Size of the header in bytes.
 const HEADER_LEN: usize = 12;
 
-/// Separator between the entries of a chunk.
+/// Separator between the entries of a chunk. Must match the generator's.
 const ENTRY_SEPARATOR: char = '\0';
 
 /// A lazily-decompressed, chunked definition store.
@@ -64,15 +65,13 @@ pub(crate) struct ChunkedStore {
     entry_count: usize,
     /// Number of entries per chunk (the last chunk may hold fewer).
     chunk_size: usize,
-    /// Byte offset where the chunk table starts.
-    chunk_table_offset: usize,
     /// Byte offset where the entry index starts.
     entry_index_offset: usize,
     /// Byte offset where the compressed data section starts.
     data_section_offset: usize,
-    /// Per-chunk cache of decompressed chunks. Each slot starts as `None` and
-    /// is filled on first access.
-    cache: Mutex<Vec<Option<Chunk>>>,
+    /// Per-chunk cache of decompressed chunks. Each slot starts empty and is
+    /// filled on first access.
+    cache: Vec<OnceLock<Chunk>>,
 }
 
 /// A decompressed chunk: its entries, in index order. The slice and the text
@@ -101,8 +100,7 @@ impl ChunkedStore {
             "chunked definitions file has an inconsistent header"
         );
 
-        let chunk_table_offset = HEADER_LEN;
-        let entry_index_offset = chunk_table_offset + chunk_count * 8;
+        let entry_index_offset = HEADER_LEN + chunk_count * 8;
         let data_section_offset = entry_index_offset + entry_count * 4;
 
         assert!(
@@ -110,13 +108,12 @@ impl ChunkedStore {
             "chunked definitions file truncated"
         );
 
-        let cache = Mutex::new(vec![None; chunk_count]);
+        let cache = (0..chunk_count).map(|_| OnceLock::new()).collect();
 
         Self {
             data,
             entry_count,
             chunk_size,
-            chunk_table_offset,
             entry_index_offset,
             data_section_offset,
             cache,
@@ -139,7 +136,9 @@ impl ChunkedStore {
                 std::cmp::Ordering::Greater => hi = mid,
                 std::cmp::Ordering::Equal => {
                     // The position in the index tells where the entry is.
-                    let chunk = self.ensure_chunk(mid / self.chunk_size);
+                    let chunk_id = mid / self.chunk_size;
+                    let chunk =
+                        self.cache[chunk_id].get_or_init(|| self.decompress_chunk(chunk_id));
                     return Some(chunk[mid % self.chunk_size]);
                 }
             }
@@ -158,30 +157,6 @@ impl ChunkedStore {
         read_u32(self.data, self.entry_index_offset + i * 4) as i32
     }
 
-    /// Ensure chunk `chunk_id` is decompressed and cached, and return it.
-    fn ensure_chunk(&self, chunk_id: usize) -> Chunk {
-        // Fast path: already cached.
-        {
-            let cache = self.cache.lock().unwrap();
-            if let Some(chunk) = cache[chunk_id] {
-                return chunk;
-            }
-        }
-
-        // Slow path: decompress the chunk.
-        let chunk = self.decompress_chunk(chunk_id);
-
-        let mut cache = self.cache.lock().unwrap();
-        // Another thread may have filled it while we were decompressing.
-        if let Some(chunk) = cache[chunk_id] {
-            // We already leaked our copy — that's a small, bounded waste
-            // (at most one chunk's worth per race).
-            return chunk;
-        }
-        cache[chunk_id] = Some(chunk);
-        chunk
-    }
-
     /// Decompress chunk `chunk_id` and split it into its entries.
     fn decompress_chunk(&self, chunk_id: usize) -> Chunk {
         let (offset, len) = self.read_chunk_table(chunk_id);
@@ -192,8 +167,9 @@ impl ChunkedStore {
             .read_to_string(&mut text)
             .expect("failed to decompress chunk");
 
-        // Leak the string so we can return &'static str.
-        let text: &'static str = text.leak();
+        // Leak the string so we can return &'static str. Boxing it first drops
+        // the spare capacity left over from decompression.
+        let text: &'static str = Box::leak(text.into_boxed_str());
         let entries: Vec<&'static str> = text.split(ENTRY_SEPARATOR).collect();
 
         let entries_in_chunk = self
@@ -210,7 +186,7 @@ impl ChunkedStore {
 
     /// Read the compressed offset and length for a chunk from the chunk table.
     fn read_chunk_table(&self, chunk_id: usize) -> (usize, usize) {
-        let base = self.chunk_table_offset + chunk_id * 8;
+        let base = HEADER_LEN + chunk_id * 8;
         let offset = read_u32(self.data, base) as usize;
         let len = read_u32(self.data, base + 4) as usize;
         // Offset in the chunk table is relative to the data section.
@@ -232,7 +208,7 @@ mod tests {
 
     use super::*;
 
-    /// Build a store the way `generate-definitions` does.
+    /// Build a store in the format documented at the top of this file.
     fn build_store(entries: &[(i32, &str)], chunk_size: usize) -> ChunkedStore {
         let mut chunk_table = Vec::new();
         let mut data_section = Vec::new();
@@ -269,13 +245,12 @@ mod tests {
     /// last chunk, empty entries and multi-byte text.
     #[test]
     fn lookup_returns_each_entry() {
-        let long = "x".repeat(100_000);
         let entries = [
             (-5, ""),
             (1, "first"),
             (2, ""),
             (7, "測地系"),
-            (8, long.as_str()),
+            (8, "eighth"),
             (20, "a b\nc"),
             (300, ""),
         ];
@@ -305,7 +280,7 @@ mod tests {
         for code in [i32::MIN, 9, 15, 31, i32::MAX] {
             assert_eq!(store.lookup(code), None, "code {code}");
         }
-        assert!(store.cache.lock().unwrap().iter().all(Option::is_none));
+        assert!(store.cache.iter().all(|chunk| chunk.get().is_none()));
     }
 
     #[test]

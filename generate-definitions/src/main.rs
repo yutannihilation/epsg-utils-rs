@@ -14,7 +14,7 @@ use flate2::write::GzEncoder;
 const CHUNK_SIZE: usize = 64;
 
 /// Separator between the entries of a chunk. NUL cannot appear in WKT.
-const ENTRY_SEPARATOR: char = '\0';
+const ENTRY_SEPARATOR: &str = "\0";
 
 fn main() {
     let wkt_dir = Path::new("data-raw/EPSG-v13_113-WKT");
@@ -81,37 +81,43 @@ fn main() {
 ///                  entries of the chunk, separated by NUL
 /// ```
 ///
-/// `entries` must be sorted by code.
+/// # Panics
+///
+/// Panics if `entries` is not sorted by code without duplicates, or if an entry
+/// contains the entry separator.
 fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
-    let chunks: Vec<&[(i32, String)]> = entries.chunks(CHUNK_SIZE).collect();
-    let chunk_count = chunks.len() as u32;
-    let entry_count = entries.len() as u32;
+    assert!(
+        entries.windows(2).all(|pair| pair[0].0 < pair[1].0),
+        "entries must be sorted by code, without duplicates"
+    );
+    for (code, text) in entries {
+        assert!(
+            !text.contains(ENTRY_SEPARATOR),
+            "EPSG:{code} contains the entry separator"
+        );
+    }
 
     // --- Compress each chunk independently ---
-    let mut compressed_chunks: Vec<Vec<u8>> = Vec::with_capacity(chunks.len());
+    let mut compressed_chunks: Vec<Vec<u8>> = Vec::new();
     let mut total_uncompressed = 0usize;
 
-    for chunk in &chunks {
+    for chunk in entries.chunks(CHUNK_SIZE) {
         // Join the entries with a separator, so that the reader can locate an
-        // entry by its position in the chunk. This compresses far better than
-        // storing the length of each entry.
-        let mut payload = String::new();
-        for (i, (code, text)) in chunk.iter().enumerate() {
-            assert!(
-                !text.contains(ENTRY_SEPARATOR),
-                "EPSG:{code} contains the entry separator"
-            );
-            if i > 0 {
-                payload.push(ENTRY_SEPARATOR);
-            }
-            payload.push_str(text);
-        }
+        // entry by its position in the chunk.
+        let payload = chunk
+            .iter()
+            .map(|(_, text)| text.as_str())
+            .collect::<Vec<_>>()
+            .join(ENTRY_SEPARATOR);
         total_uncompressed += payload.len();
 
         let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
         encoder.write_all(payload.as_bytes()).unwrap();
         compressed_chunks.push(encoder.finish().unwrap());
     }
+
+    let chunk_count = compressed_chunks.len() as u32;
+    let entry_count = entries.len() as u32;
 
     // --- Assemble the binary file ---
     let mut out = Vec::new();
@@ -140,14 +146,12 @@ fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
         out.extend_from_slice(compressed);
     }
 
-    let total_compressed: usize = compressed_chunks.iter().map(Vec::len).sum();
-
     fs::write(path, &out).unwrap();
     println!(
         "Generated {path} ({entry_count} entries in {chunk_count} chunks, \
          uncompressed {total_uncompressed} -> file {} bytes, \
-         data section {total_compressed} bytes, {:.0}% reduction)",
+         data section {data_offset} bytes, {:.0}% reduction)",
         out.len(),
-        (1.0 - total_compressed as f64 / total_uncompressed as f64) * 100.0
+        (1.0 - data_offset as f64 / total_uncompressed as f64) * 100.0
     );
 }

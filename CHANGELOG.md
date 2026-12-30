@@ -40,8 +40,7 @@
 ### Other changes
 
 - The embedded EPSG definitions take about 110 KB less space, with the same
-  content and no API change: the lookup index now stores only the EPSG code of
-  each entry (#18).
+  content and no API change (#18).
 
 ## [v0.0.4] (2026-12-24)
 
