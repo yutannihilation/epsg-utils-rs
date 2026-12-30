@@ -33,8 +33,9 @@ fn main() {
 
     println!("Found {} CRS files", files.len());
 
-    // Parse all CRS files into (code, wkt, projjson) triples.
-    let mut entries: Vec<(i32, String, String)> = Vec::new();
+    // Collect the CRS files this crate can parse as (code, wkt) pairs.
+    // PROJJSON is not stored: `epsg_to_projjson()` converts the WKT2 at runtime.
+    let mut entries: Vec<(i32, String)> = Vec::new();
     let mut skipped = 0u32;
 
     for filename in &files {
@@ -43,17 +44,11 @@ fn main() {
             .unwrap_or_else(|e| panic!("Failed to read {}: {e}", path.display()));
         let wkt = wkt.trim().to_string();
 
-        let crs = match epsg_utils::parse_wkt2(&wkt) {
-            Ok(crs) => crs,
-            Err(e) => {
-                eprintln!("  WARN: skipping {} (parse error: {e})", filename);
-                skipped += 1;
-                continue;
-            }
-        };
-
-        let projjson = serde_json::to_string(&crs.to_projjson())
-            .unwrap_or_else(|e| panic!("Failed to serialize {}: {e}", path.display()));
+        if let Err(e) = epsg_utils::parse_wkt2(&wkt) {
+            eprintln!("  WARN: skipping {} (parse error: {e})", filename);
+            skipped += 1;
+            continue;
+        }
 
         let code: i32 = filename
             .strip_prefix("EPSG-CRS-")
@@ -61,11 +56,11 @@ fn main() {
             .and_then(|s| s.parse().ok())
             .unwrap_or_else(|| panic!("Cannot extract EPSG code from {filename}"));
 
-        entries.push((code, wkt, projjson));
+        entries.push((code, wkt));
     }
 
     // Sort by code so the entry index supports binary search at runtime.
-    entries.sort_by_key(|(code, _, _)| *code);
+    entries.sort_by_key(|(code, _)| *code);
 
     let count = entries.len();
 
@@ -73,14 +68,7 @@ fn main() {
         "src/wkt2_definitions.bin",
         &entries
             .iter()
-            .map(|(c, w, _)| (*c, w.as_str()))
-            .collect::<Vec<_>>(),
-    );
-    write_chunked_bin(
-        "src/projjson_definitions.bin",
-        &entries
-            .iter()
-            .map(|(c, _, j)| (*c, j.as_str()))
+            .map(|(c, w)| (*c, w.as_str()))
             .collect::<Vec<_>>(),
     );
 

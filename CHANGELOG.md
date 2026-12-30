@@ -28,7 +28,14 @@
 - `ParseError` has six new variants (emitted only by the WKT1 parser). The
   enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
   need new arms even if you never call `parse_wkt1()`; code using a `_` arm
-  or `Display` is unaffected. No other existing API changed.
+  or `Display` is unaffected.
+- `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
+  is no longer embedded in the crate; it is converted from the embedded WKT2
+  definition on each call, with the same output as before. This removes about
+  700 KB of embedded data (#17).
+- The `wkt2-definitions` and `projjson-definitions` features are merged into a
+  single `definitions` feature (enabled by default), which enables both
+  `epsg_to_wkt2()` and `epsg_to_projjson()`.
 
 ## [v0.0.4] (2026-12-24)
 

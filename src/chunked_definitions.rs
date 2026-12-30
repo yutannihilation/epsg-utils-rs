@@ -45,8 +45,8 @@ use flate2::read::GzDecoder;
 
 /// A lazily-decompressed, chunked definition store.
 ///
-/// Constructed once per definition type (WKT2 / PROJJSON) and stored in a
-/// `LazyLock`. The raw bytes come from `include_bytes!`.
+/// Constructed once and stored in a `LazyLock`. The raw bytes come from
+/// `include_bytes!`.
 pub(crate) struct ChunkedStore {
     /// The full `.bin` file contents (embedded at compile time).
     data: &'static [u8],

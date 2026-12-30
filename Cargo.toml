@@ -12,9 +12,8 @@ repository = "https://github.com/yutannihilation/epsg-utils-rs/"
 include = ["src/**", "Cargo.toml", "README.md", "CHANGELOG.md", "THIRD-PARTY-LICENSES.txt"]
 
 [features]
-default = ["wkt2-definitions", "projjson-definitions"]
-wkt2-definitions = ["dep:flate2"]
-projjson-definitions = ["dep:flate2"]
+default = ["definitions"]
+definitions = ["dep:flate2"]
 
 [dependencies]
 flate2 = { version = "1.1.9", optional = true }
