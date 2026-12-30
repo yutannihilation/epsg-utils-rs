@@ -18,10 +18,10 @@ This crate provides three main capabilities:
 ```rust
 // Both lookups require the "definitions" feature, which is enabled by default.
 
-// Get WKT2 representation
+// Get WKT2 representation (built from the embedded definitions on each call)
 let wkt = epsg_utils::epsg_to_wkt2(6678).unwrap();
 
-// Get PROJJSON representation (converted from the embedded WKT2 on each call)
+// Get PROJJSON representation (converted from the WKT2 on each call)
 let projjson = epsg_utils::epsg_to_projjson(6678).unwrap();
 ```
 

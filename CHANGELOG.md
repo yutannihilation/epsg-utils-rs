@@ -38,6 +38,14 @@
   enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
   need new arms even if you never call `parse_wkt1()`; code using a `_` arm
   or `Display` is unaffected.
+- `epsg_to_wkt2()` now returns `String` instead of `&'static str`. The
+  definitions are no longer embedded as compressed text but as a deduplicated
+  tree (each distinct WKT2 node is stored once), and the WKT2 string is built
+  from it on each call, with the same output as before. This shrinks the
+  embedded data from 617 KB to 241 KB. The first lookup now inflates all
+  definitions at once (about 3 ms and 1 MB of memory) instead of one chunk of
+  64; a lookup then takes about 1 µs, and the text it returns is no longer kept
+  in memory for the life of the process (#21).
 - `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
   is no longer embedded in the crate; it is converted from the embedded WKT2
   definition on each call, with the same output as before. This removes about

@@ -7,3 +7,4 @@ default-run = "generate-definitions"
 [dependencies]
 epsg-utils = { path = ".." }
 flate2 = "1.1.9"
+zopfli = "0.8"
