@@ -223,18 +223,6 @@ fn normalize_geogcs_name(name: &str) -> String {
 // Small constructors
 // ---------------------------------------------------------------------------
 
-/// Radians per degree, to the precision EPSG publishes.
-const DEGREE: f64 = 0.0174532925199433;
-
-fn degree_unit() -> Unit {
-    Unit {
-        keyword: UnitKeyword::AngleUnit,
-        name: "degree".to_string(),
-        conversion_factor: Some(DEGREE),
-        identifiers: vec![],
-    }
-}
-
 fn scale_unity_unit() -> Unit {
     Unit {
         keyword: UnitKeyword::ScaleUnit,
@@ -326,7 +314,7 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
     let along = |name: &str, direction: &str, meridian: f64| Axis {
         meridian: Some(Meridian {
             value: meridian,
-            unit: degree_unit(),
+            unit: Unit::degree(),
         }),
         ..make_axis(name, direction, None)
     };
@@ -511,23 +499,68 @@ fn parse_spheroid(p: &mut Parser) -> Result<Ellipsoid, ParseError> {
     Ok(ellipsoid)
 }
 
-/// Longitudes in degrees of the meridians used by non-degree GEOGCSs, as PROJ
-/// lists them.
-static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
-    ("Athens", 23.0 + 42.0 / 60.0 + 58.815 / 3600.0),
-    ("Bern", 7.0 + 26.0 / 60.0 + 22.5 / 3600.0),
-    ("Bogota", -(74.0 + 4.0 / 60.0 + 51.3 / 3600.0)),
-    ("Brussels", 4.0 + 22.0 / 60.0 + 4.71 / 3600.0),
-    ("Ferro", -(17.0 + 40.0 / 60.0)),
-    ("Jakarta", 106.0 + 48.0 / 60.0 + 27.79 / 3600.0),
-    ("Lisbon", -(9.0 + 7.0 / 60.0 + 54.862 / 3600.0)),
-    ("Madrid", -(3.0 + 41.0 / 60.0 + 14.55 / 3600.0)),
-    ("Oslo", 10.0 + 43.0 / 60.0 + 22.5 / 3600.0),
-    ("Paris", 2.33722917),
-    ("Paris RGS", 2.0 + 20.0 / 60.0 + 13.95 / 3600.0),
-    ("Rome", 12.0 + 27.0 / 60.0 + 8.4 / 3600.0),
-    ("Stockholm", 18.0 + 3.0 / 60.0 + 29.8 / 3600.0),
+/// The meridians that PROJ knows by name, in degrees, minutes, and seconds.
+static PRIME_MERIDIANS_DMS: &[(&str, f64, f64, f64)] = &[
+    ("Athens", 23.0, 42.0, 58.815),
+    ("Bern", 7.0, 26.0, 22.5),
+    ("Bogota", -74.0, 4.0, 51.3),
+    ("Brussels", 4.0, 22.0, 4.71),
+    ("Ferro", -17.0, 40.0, 0.0),
+    ("Jakarta", 106.0, 48.0, 27.79),
+    ("Lisbon", -9.0, 7.0, 54.862),
+    ("Madrid", -3.0, 41.0, 14.55),
+    ("Oslo", 10.0, 43.0, 22.5),
+    ("Paris RGS", 2.0, 20.0, 13.95),
+    ("Rome", 12.0, 27.0, 8.4),
+    ("Stockholm", 18.0, 3.0, 29.8),
 ];
+
+/// Paris in degrees, as GDAL and ESRI round it.
+const PARIS_DEGREES: f64 = 2.33722917;
+
+/// The meridian of [`PRIME_MERIDIANS_DMS`] that `pm` is by its name, as its
+/// longitude in decimal degrees and in sexagesimal DMS (`DD.MMSSsss`).
+fn named_prime_meridian(pm: &PrimeMeridian) -> Option<(f64, f64)> {
+    PRIME_MERIDIANS_DMS
+        .iter()
+        .find(|(name, ..)| eq_normalized(name, &pm.name))
+        .map(|&(_, degrees, minutes, seconds)| {
+            let sign = degrees.signum();
+            let degrees = degrees.abs();
+            (
+                sign * (degrees + minutes / 60.0 + seconds / 3600.0),
+                sign * (degrees + minutes / 100.0 + seconds / 10000.0),
+            )
+        })
+}
+
+/// The longitude in degrees of a meridian used by non-degree GEOGCSs, if `pm`
+/// is one with its longitude written in degrees.
+pub(crate) fn known_prime_meridian_degrees(pm: &PrimeMeridian) -> Option<f64> {
+    let degrees = if eq_normalized("Paris", &pm.name) {
+        PARIS_DEGREES
+    } else {
+        named_prime_meridian(pm)?.0
+    };
+    ((pm.irm_longitude - degrees).abs() < 1e-8).then_some(degrees)
+}
+
+/// The longitude in degrees of a meridian whose longitude is written in
+/// sexagesimal DMS (`DD.MMSSsss`, EPSG:9110), as epsg.org has exported WKT2.
+/// PROJ reads such a value for what it is, whatever unit it comes with.
+pub(crate) fn sexagesimal_prime_meridian_degrees(pm: &PrimeMeridian) -> Option<f64> {
+    let (degrees, sexagesimal) = named_prime_meridian(pm)?;
+    ((pm.irm_longitude - sexagesimal).abs() < 1e-8).then_some(degrees)
+}
+
+/// The EPSG code of the geodetic datum that ESRI (`D_WGS_1984`) or GDAL
+/// (`WGS_1984`) names so.
+pub(crate) fn esri_geodetic_datum_code(name: &str) -> Option<i32> {
+    let table = aliases::GEODETIC_DATUM_ALIASES;
+    alias_lookup(table, name)
+        .or_else(|| alias_lookup(table, &format!("D_{name}")))
+        .map(|(_, code)| code)
+}
 
 /// The unit of a `PRIMEM` longitude. OGC 01-009 says the GEOGCS angular unit,
 /// but GDAL and ESRI always write degrees. A value that matches the meridian's
@@ -535,13 +568,10 @@ static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
 /// specification. This is PROJ's rule, applied regardless of letter case and,
 /// for Paris, to units other than grads.
 fn primem_unit(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Unit {
-    let is_degrees = pm.irm_longitude == 0.0
-        || PRIME_MERIDIAN_DEGREES.iter().any(|(name, degrees)| {
-            eq_normalized(name, &pm.name) && (pm.irm_longitude - degrees).abs() < 1e-8
-        });
+    let is_degrees = pm.irm_longitude == 0.0 || known_prime_meridian_degrees(pm).is_some();
     match angle_unit {
         Some(unit) if !is_degrees => unit.clone(),
-        _ => degree_unit(),
+        _ => Unit::degree(),
     }
 }
 
@@ -555,7 +585,7 @@ fn parse_primem(p: &mut Parser) -> Result<PrimeMeridian, ParseError> {
         Ok(PrimeMeridian {
             name,
             irm_longitude,
-            unit: Some(degree_unit()),
+            unit: Some(Unit::degree()),
             identifiers,
         })
     })?;
@@ -834,7 +864,8 @@ fn looks_like_esri(input: &str) -> bool {
 
 /// CRS names that mean web mercator although the `PROJECTION` says Mercator:
 /// the deprecated ESRI:102113, and the output of GDAL before 1.11.
-static WEB_MERCATOR_NAMES: &[&str] = &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
+pub(crate) static WEB_MERCATOR_NAMES: &[&str] =
+    &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
 
 /// Whether an `EXTENSION["PROJ4",...]` node is the one GDAL attaches to
 /// `Mercator_1SP` to say web mercator, which WKT1 has no name for. This is the

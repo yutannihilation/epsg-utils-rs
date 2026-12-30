@@ -8,8 +8,9 @@
 //!    the GDAL or ESRI dialect ([`parse_wkt1`], [`parse_wkt1_lossy`]), or
 //!    PROJJSON strings ([`parse_projjson`]) into structured Rust types.
 //! 3. **Conversion** -- convert between WKT2 and PROJJSON using
-//!    [`Crs::to_wkt2`] and [`Crs::to_projjson`]. Parsed WKT1 uses the same
-//!    [`Crs`] types, so WKT1 -> WKT2 / PROJJSON conversion works the same way.
+//!    [`Crs::to_wkt2`] and [`Crs::to_projjson`], or write a PROJ string with
+//!    [`Crs::to_proj_string`]. Parsed WKT1 uses the same [`Crs`] types, so
+//!    WKT1 -> WKT2 / PROJJSON / PROJ string conversion works the same way.
 //!
 //! # Crate structure
 //!
@@ -84,6 +85,24 @@
 //! # }
 //! ```
 //!
+//! ## Write a PROJ string
+//!
+//! For software that takes PROJ strings, such as proj4rs or proj4js. A PROJ
+//! string holds less than WKT2 or PROJJSON, so read what
+//! [`Crs::to_proj_string`] leaves out before relying on it.
+//!
+//! ```
+//! # #[cfg(feature = "definitions")]
+//! # {
+//! let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
+//!
+//! assert_eq!(
+//!     crs.to_proj_string().unwrap(),
+//!     "+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs +type=crs"
+//! );
+//! # }
+//! ```
+//!
 //! # EPSG Dataset
 //!
 //! The definitions in this crate are based on the EPSG Dataset v13.113, and
@@ -98,6 +117,7 @@
 mod chunked_definitions;
 pub mod crs;
 mod error;
+mod proj_string;
 mod projjson;
 mod wkt1;
 mod wkt2;
@@ -105,7 +125,7 @@ mod wkt2;
 mod wkt2_definitions;
 
 pub use crs::{CompoundCrs, Crs, GeodCrs, GeogCrs, ProjectedCrs, VertCrs};
-pub use error::ParseError;
+pub use error::{ParseError, ProjStringError};
 
 /// Parse a WKT2 string into a [`Crs`].
 pub fn parse_wkt2(input: &str) -> Result<Crs, ParseError> {
