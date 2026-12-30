@@ -9,15 +9,15 @@
 
 use crate::crs::*;
 use crate::error::ProjStringError;
-use crate::wkt1::mappings::UnitType;
+use crate::wkt1::mappings::{MethodMapping, UnitType};
 use crate::wkt1::{
     WEB_MERCATOR_NAMES, esri_geodetic_datum_code, known_prime_meridian_degrees,
     sexagesimal_prime_meridian_degrees,
 };
 
 use super::mappings::{
-    DATUMS, ELLIPSOIDS, LINEAR_UNITS, PRIME_MERIDIANS, ProjMethodMapping, Shape, US_FOOT,
-    epsg_code, equivalent_name, equivalent_parameters, find_method, method_code, param_code,
+    DATUMS, ELLIPSOIDS, LINEAR_UNITS, PRIME_MERIDIANS, Shape, US_FOOT, epsg_code, equivalent_name,
+    equivalent_parameters, find_method, method_code, param_code,
 };
 
 const DEG_TO_RAD: f64 = std::f64::consts::PI / 180.0;
@@ -980,7 +980,8 @@ fn write_conversion(
         out.number("lat_0", if parallel >= 0.0 { 90.0 } else { -90.0 });
     }
 
-    for param in mapping.params {
+    // A parameter without a key has no place in a PROJ string.
+    for param in mapping.params.iter().filter(|p| !p.proj_name.is_empty()) {
         let value = match conversion.param(param.epsg_name, param.epsg_code) {
             Some(p) if param.unit_type == UnitType::Angular => to_degrees(p),
             Some(p) if param.unit_type == UnitType::Linear => to_metres(p),
@@ -1009,7 +1010,7 @@ fn write_conversion(
 
 /// Write the flag that a method always carries, if it has one.
 fn write_aux(
-    mapping: &ProjMethodMapping,
+    mapping: &MethodMapping,
     datum: &DatumInfo,
     cs: &CoordinateSystem,
     out: &mut ProjString,

@@ -516,6 +516,17 @@ fn unknown_projection_method() {
     }
 }
 
+/// The method table also holds methods that WKT1 has no name for, which an
+/// empty name must not select.
+#[test]
+fn empty_projection_method() {
+    let input = r#"PROJCS["X",GEOGCS["Y",DATUM["Z",SPHEROID["S",6378137,298.3]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]],PROJECTION[""],PARAMETER["false_easting",0],UNIT["metre",1]]"#;
+    match parse_wkt1(input) {
+        Err(ParseError::UnknownProjectionMethod { name }) => assert_eq!(name, ""),
+        other => panic!("expected UnknownProjectionMethod, got {other:?}"),
+    }
+}
+
 #[test]
 fn unknown_parameter() {
     let input = r#"PROJCS["X",GEOGCS["Y",DATUM["Z",SPHEROID["S",6378137,298.3]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["banana",1],UNIT["metre",1]]"#;

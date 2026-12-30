@@ -1,7 +1,7 @@
 //! Lookup tables for writing PROJ strings.
 //!
-//! The method/parameter table lives in [`super::mappings_data`] (transcribed
-//! from PROJ). The small lists of names that PROJ knows by heart (ellipsoids,
+//! The method/parameter table is the one the WKT1 reader uses,
+//! [`crate::wkt1::mappings_data`] (transcribed from PROJ). The small lists of names that PROJ knows by heart (ellipsoids,
 //! linear units, prime meridians) are transcribed here from PROJ's
 //! `src/ellps.cpp`, `src/units.cpp`, and `src/datums.cpp`.
 //!
@@ -9,30 +9,10 @@
 //! 2018, Even Rouault. See THIRD-PARTY-LICENSES.txt.
 
 use crate::crs::{AuthorityId, Identifier};
-use crate::wkt1::mappings::UnitType;
-use crate::wkt1::mappings_data::{EPSG_METHOD_NAME_CODES, EPSG_PARAM_NAME_CODES};
-
-use super::mappings_data::PROJ_METHODS;
-
-pub(crate) struct ProjParamMapping {
-    pub epsg_name: &'static str,
-    /// 0 when the parameter has no EPSG code.
-    pub epsg_code: i32,
-    pub unit_type: UnitType,
-    pub proj_name: &'static str,
-}
-
-pub(crate) struct ProjMethodMapping {
-    pub epsg_name: &'static str,
-    /// 0 when the method has no EPSG code.
-    pub epsg_code: i32,
-    /// The `+proj=` name. Empty when PROJ has no equivalent projection.
-    pub proj_name: &'static str,
-    /// An extra `key=value` or flag that the method always implies. Empty
-    /// when there is none.
-    pub proj_aux: &'static str,
-    pub params: &'static [ProjParamMapping],
-}
+use crate::wkt1::mappings::MethodMapping;
+use crate::wkt1::mappings_data::{
+    EPSG_METHOD_NAME_CODES, EPSG_PARAM_NAME_CODES, PROJECTION_METHODS,
+};
 
 /// PROJ's rule for comparing names: case, spaces, and punctuation do not
 /// count, and a year may be written with or without its century (`1984` is
@@ -168,9 +148,10 @@ pub(crate) fn equivalent_parameters(a: &str, b: &str) -> bool {
         .any(|group| has(group, a) && has(group, b))
 }
 
-/// The table entry for a method, by EPSG code or else by name.
-pub(crate) fn find_method(name: &str, code: i32) -> Option<&'static ProjMethodMapping> {
-    PROJ_METHODS
+/// The table entry for a method, by EPSG code or else by name. Entries that
+/// share both differ only in their WKT1 name, so the first one will do.
+pub(crate) fn find_method(name: &str, code: i32) -> Option<&'static MethodMapping> {
+    PROJECTION_METHODS
         .iter()
         .find(|m| (code != 0 && m.epsg_code == code) || equivalent_name(m.epsg_name, name))
 }
