@@ -5,7 +5,7 @@
 
 use serde_json::{Map, Value, json};
 
-use super::{ellipsoidal_angle_unit, same_in_degrees};
+use super::same_in_degrees;
 use crate::crs::*;
 
 // ---------------------------------------------------------------------------
@@ -67,7 +67,7 @@ impl GeogCrs {
             &mut obj,
             &self.datum,
             self.dynamic.as_ref(),
-            ellipsoidal_angle_unit(&self.coordinate_system),
+            self.coordinate_system.prime_meridian_unit(),
         );
 
         if let Some(ref dynamic) = self.dynamic
@@ -106,7 +106,7 @@ impl GeodCrs {
             &mut obj,
             &self.datum,
             self.dynamic.as_ref(),
-            ellipsoidal_angle_unit(&self.coordinate_system),
+            self.coordinate_system.prime_meridian_unit(),
         );
 
         if let Some(ref dynamic) = self.dynamic
@@ -255,8 +255,8 @@ fn base_crs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
     obj.insert("type".into(), json!(crs_type));
     obj.insert("name".into(), json!(base.name));
 
-    // The angle unit is the one the base CRS gives. Without it a prime meridian
-    // that has no unit is in degrees, even if the axes are written in grads below.
+    // Without a unit of the base CRS, a prime meridian that has none is in
+    // degrees, even if the axes are written in grads below.
     insert_datum(
         &mut obj,
         &base.datum,
@@ -395,7 +395,8 @@ fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
 
 /// Insert the datum of a geodetic CRS as `datum` or `datum_ensemble`.
 ///
-/// `angle_unit` is the unit that the CRS gives for its ellipsoidal axes, if any.
+/// `angle_unit` is the unit of a prime meridian that gives none, unless that is
+/// the degree.
 fn insert_datum(
     obj: &mut Map<String, Value>,
     datum: &Datum,
@@ -524,10 +525,10 @@ fn ellipsoid_to_json(e: &Ellipsoid) -> Value {
     Value::Object(obj)
 }
 
-/// A `PrimeMeridian` without a unit is in `angle_unit`, the unit of the
-/// ellipsoidal axes of its CRS, or in degrees if there are none. PROJJSON gives
-/// a bare longitude in degrees whatever the axes, so the unit of the axes is
-/// named where the two differ.
+/// A `PrimeMeridian` without a unit is in `angle_unit`, the angle unit that its
+/// CRS gives for all its axes, or in degrees if there is none. PROJJSON gives a
+/// bare longitude in degrees whatever the CRS, so that unit is named where the
+/// two differ.
 fn prime_meridian_to_json(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Value {
     let implied_unit = angle_unit.filter(|unit| !same_in_degrees(pm.irm_longitude, unit));
     let unit = pm.unit.as_ref().or(implied_unit);

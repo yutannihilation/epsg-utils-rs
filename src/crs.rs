@@ -327,6 +327,21 @@ pub struct CoordinateSystem {
     pub cs_unit: Option<Unit>,
 }
 
+impl CoordinateSystem {
+    /// The unit of a prime meridian that gives none, for a CRS with this
+    /// coordinate system; `None` is the degree. It is the angle unit shared by
+    /// all axes, and not one that each axis has of its own, which is how PROJ
+    /// reads WKT2.
+    pub(crate) fn prime_meridian_unit(&self) -> Option<&Unit> {
+        self.cs_unit.as_ref().filter(|unit| match unit.keyword {
+            UnitKeyword::AngleUnit => true,
+            // The old keyword does not say what it measures.
+            UnitKeyword::Unit => matches!(self.cs_type, CsType::Ellipsoidal | CsType::Spherical),
+            _ => false,
+        })
+    }
+}
+
 /// The type of a coordinate system.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CsType {
@@ -542,8 +557,10 @@ pub struct PrimeMeridian {
     /// The longitude of this meridian measured from the international reference meridian,
     /// positive eastward.
     pub irm_longitude: f64,
-    /// The angle unit for the longitude value. If absent, the value is in the CRS's
-    /// angular unit (if available), otherwise in decimal degrees.
+    /// The angle unit for the longitude value. If absent, the value is in the angle
+    /// unit that the CRS gives for all its axes (`cs_unit`, or `ellipsoidal_cs_unit`
+    /// of a base CRS) if there is one, otherwise in decimal degrees. A unit that
+    /// each axis has of its own does not count, which is how PROJ reads WKT2.
     pub unit: Option<Unit>,
     /// Identifiers for this prime meridian.
     pub identifiers: Vec<Identifier>,

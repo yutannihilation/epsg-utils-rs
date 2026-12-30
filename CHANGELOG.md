@@ -47,8 +47,10 @@
   degree as its `unit` in that case, and `to_wkt2()` writes it. Nothing changes
   for a CRS in degrees.
 - `to_projjson()` now writes the unit of a prime meridian whose WKT2 `PRIMEM`
-  has none, if the axes of the CRS are not in degrees. Such a longitude is in
-  the unit of the axes, but was written as a bare number, which is degrees.
+  has none, if the CRS gives an angle unit other than the degree for all its
+  axes (after the `AXIS` nodes, or in `BASEGEOGCRS`). Such a longitude is in
+  that unit, but was written as a bare number, which is degrees. A unit on each
+  `AXIS` is not used for this, as in PROJ.
 - `parse_projjson()` now takes the angle unit of a `base_crs` from its latitude
   and longitude axes. It took the unit of the first axis, which is a length if
   the height comes first.
