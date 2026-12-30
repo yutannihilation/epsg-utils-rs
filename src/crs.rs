@@ -50,6 +50,9 @@ pub struct GeogCrs {
     pub datum: Datum,
     /// The coordinate system describing axes, their directions, and units.
     pub coordinate_system: CoordinateSystem,
+    /// Zero or more transformations that define this CRS (see
+    /// [`DefiningTransformation`]).
+    pub defining_transformations: Vec<DefiningTransformation>,
     /// Zero or more scope-extent pairings describing the applicability of this CRS.
     pub usages: Vec<Usage>,
     /// Zero or more external identifiers referencing this CRS.
@@ -87,6 +90,9 @@ pub struct GeodCrs {
     pub datum: Datum,
     /// The coordinate system describing axes, their directions, and units.
     pub coordinate_system: CoordinateSystem,
+    /// Zero or more transformations that define this CRS (see
+    /// [`DefiningTransformation`]).
+    pub defining_transformations: Vec<DefiningTransformation>,
     /// Zero or more scope-extent pairings describing the applicability of this CRS.
     pub usages: Vec<Usage>,
     /// Zero or more external identifiers referencing this CRS.
@@ -473,6 +479,9 @@ pub struct BaseGeodeticCrs {
     pub datum: Datum,
     /// An optional ellipsoidal coordinate system unit for the base CRS.
     pub ellipsoidal_cs_unit: Option<Unit>,
+    /// Zero or more transformations that define this base CRS (see
+    /// [`DefiningTransformation`]).
+    pub defining_transformations: Vec<DefiningTransformation>,
     /// Identifiers for this base CRS.
     pub identifiers: Vec<Identifier>,
 }
@@ -498,6 +507,24 @@ pub struct DeformationModel {
     /// The name of the deformation model.
     pub name: String,
     /// Identifiers for this deformation model.
+    pub identifiers: Vec<Identifier>,
+}
+
+/// A reference to a transformation that defines a geodetic CRS.
+///
+/// Some CRSs are not realized by their own datum but are defined as the result
+/// of applying a transformation to another CRS (for example EPSG:4289
+/// "Amersfoort", defined by "Amersfoort to ETRS89-NLD \[AGRS2010\] (9)").
+///
+/// This exists only in WKT2. PROJJSON (schema v0.7) and WKT1 have no
+/// counterpart, so converting to those formats drops it.
+///
+/// WKT2 keyword: `DEFININGTRANSFORMATION`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DefiningTransformation {
+    /// The name of the transformation.
+    pub name: String,
+    /// Identifiers for this transformation.
     pub identifiers: Vec<Identifier>,
 }
 

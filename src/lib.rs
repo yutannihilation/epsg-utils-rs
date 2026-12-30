@@ -376,6 +376,34 @@ mod definitions_tests {
         }
     }
 
+    /// `DEFININGTRANSFORMATION` survives WKT2 -> `Crs` -> WKT2 for every
+    /// embedded definition that has one.
+    #[test]
+    fn defining_transformations_survive_roundtrip() {
+        /// Each `DEFININGTRANSFORMATION["name",ID["EPSG",n]]` node, as text.
+        fn nodes(wkt: &str) -> Vec<&str> {
+            wkt.match_indices("DEFININGTRANSFORMATION[")
+                .map(|(start, _)| {
+                    let rest = &wkt[start..];
+                    &rest[..rest.find("]]").expect("node ends with an ID") + 2]
+                })
+                .collect()
+        }
+
+        let mut affected = 0;
+        for code in wkt2_definitions::codes() {
+            let wkt = epsg_to_wkt2(code).unwrap();
+            let expected = nodes(wkt);
+            if expected.is_empty() {
+                continue;
+            }
+            affected += 1;
+            let written = parse_wkt2(wkt).unwrap().to_wkt2();
+            assert_eq!(nodes(&written), expected, "EPSG:{code}");
+        }
+        assert!(affected > 100, "only {affected} definitions were checked");
+    }
+
     #[test]
     fn epsg_to_projjson_unknown() {
         assert!(matches!(

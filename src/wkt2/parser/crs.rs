@@ -1,7 +1,7 @@
 use crate::crs::{
     BaseGeodeticCrs, BaseGeodeticCrsKeyword, BaseVertCrs, CompoundCrs, CoordinateSystem, Crs,
-    Datum, GeodCrs, GeogCrs, GeoidModel, MapProjection, ProjectedCrs, SingleCrs, VertCrs,
-    VertCrsSource, VerticalDatum, VerticalReferenceFrame,
+    Datum, DefiningTransformation, GeodCrs, GeogCrs, GeoidModel, MapProjection, ProjectedCrs,
+    SingleCrs, VertCrs, VertCrsSource, VerticalDatum, VerticalReferenceFrame,
 };
 use crate::error::ParseError;
 
@@ -181,6 +181,7 @@ impl<'a> Parser<'a> {
 
         let mut axes = Vec::new();
         let mut cs_unit = None;
+        let mut defining_transformations = Vec::new();
         let mut usages = Vec::new();
         let mut identifiers = Vec::new();
         let mut remark = None;
@@ -192,6 +193,10 @@ impl<'a> Parser<'a> {
             }
             kw if Self::is_unit_keyword(kw) => {
                 cs_unit = Some(p.parse_unit()?);
+                Ok(())
+            }
+            "DEFININGTRANSFORMATION" => {
+                defining_transformations.push(p.parse_defining_transformation()?);
                 Ok(())
             }
             "USAGE" => {
@@ -227,6 +232,7 @@ impl<'a> Parser<'a> {
             dynamic,
             datum,
             coordinate_system,
+            defining_transformations,
             usages,
             identifiers,
             remark,
@@ -292,6 +298,7 @@ impl<'a> Parser<'a> {
 
         let mut axes = Vec::new();
         let mut cs_unit = None;
+        let mut defining_transformations = Vec::new();
         let mut usages = Vec::new();
         let mut identifiers = Vec::new();
         let mut remark = None;
@@ -303,6 +310,10 @@ impl<'a> Parser<'a> {
             }
             kw if Self::is_unit_keyword(kw) => {
                 cs_unit = Some(p.parse_unit()?);
+                Ok(())
+            }
+            "DEFININGTRANSFORMATION" => {
+                defining_transformations.push(p.parse_defining_transformation()?);
                 Ok(())
             }
             "USAGE" => {
@@ -338,6 +349,7 @@ impl<'a> Parser<'a> {
             dynamic,
             datum,
             coordinate_system,
+            defining_transformations,
             usages,
             identifiers,
             remark,
@@ -725,6 +737,7 @@ impl<'a> Parser<'a> {
         };
 
         let mut ellipsoidal_cs_unit = None;
+        let mut defining_transformations = Vec::new();
         let mut identifiers = Vec::new();
 
         self.trailing_items(|p, kw| match kw {
@@ -738,6 +751,10 @@ impl<'a> Parser<'a> {
             }
             kw if Self::is_unit_keyword(kw) => {
                 ellipsoidal_cs_unit = Some(p.parse_unit()?);
+                Ok(())
+            }
+            "DEFININGTRANSFORMATION" => {
+                defining_transformations.push(p.parse_defining_transformation()?);
                 Ok(())
             }
             "ID" => {
@@ -758,7 +775,18 @@ impl<'a> Parser<'a> {
             dynamic,
             datum,
             ellipsoidal_cs_unit,
+            defining_transformations,
             identifiers,
         })
+    }
+
+    /// Parse `DEFININGTRANSFORMATION["name",ID[...]]`.
+    fn parse_defining_transformation(&mut self) -> Result<DefiningTransformation, ParseError> {
+        let (_, transformation) = self.bracketed(&["DEFININGTRANSFORMATION"], |p| {
+            let name = p.parse_quoted_string()?;
+            let identifiers = p.trailing_identifiers()?;
+            Ok(DefiningTransformation { name, identifiers })
+        })?;
+        Ok(transformation)
     }
 }

@@ -65,6 +65,7 @@ impl Display for GeogCrs {
         }
 
         write!(f, ",{}", self.coordinate_system)?;
+        write_comma_items(f, &self.defining_transformations)?;
         write_comma_items(f, &self.usages)?;
         write_comma_items(f, &self.identifiers)?;
         if let Some(ref remark) = self.remark {
@@ -101,6 +102,7 @@ impl Display for GeodCrs {
         }
 
         write!(f, ",{}", self.coordinate_system)?;
+        write_comma_items(f, &self.defining_transformations)?;
         write_comma_items(f, &self.usages)?;
         write_comma_items(f, &self.identifiers)?;
         if let Some(ref remark) = self.remark {
@@ -287,6 +289,16 @@ impl Display for BaseGeodeticCrs {
         if let Some(ref unit) = self.ellipsoidal_cs_unit {
             write!(f, ",{unit}")?;
         }
+        write_comma_items(f, &self.defining_transformations)?;
+        write_comma_items(f, &self.identifiers)?;
+        f.write_char(']')
+    }
+}
+
+impl Display for DefiningTransformation {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str("DEFININGTRANSFORMATION[")?;
+        write_quoted(f, &self.name)?;
         write_comma_items(f, &self.identifiers)?;
         f.write_char(']')
     }

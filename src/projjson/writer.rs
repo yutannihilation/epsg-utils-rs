@@ -13,6 +13,9 @@ use crate::crs::*;
 
 impl Crs {
     /// Serialize this CRS to a PROJJSON `serde_json::Value`.
+    ///
+    /// [`DefiningTransformation`]s are not written: PROJJSON (schema v0.7) has
+    /// no counterpart for them.
     pub fn to_projjson(&self) -> Value {
         match self {
             Crs::ProjectedCrs(crs) => crs.to_projjson(),

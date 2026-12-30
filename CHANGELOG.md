@@ -23,8 +23,17 @@
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
 
+### Bug fixes
+
+- `parse_wkt2()` no longer drops `DEFININGTRANSFORMATION`, so `to_wkt2()`
+  keeps it. 162 of the embedded EPSG definitions have one (e.g. EPSG:2932).
+  PROJJSON and WKT1 have no counterpart, so it is still dropped there (#20).
+
 ### Breaking changes
 
+- `GeogCrs`, `GeodCrs` and `BaseGeodeticCrs` have a new public field,
+  `defining_transformations`. Code that builds these structs with a struct
+  literal needs to set it (an empty `Vec` keeps the old behaviour).
 - `ParseError` has six new variants (emitted only by the WKT1 parser). The
   enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
   need new arms even if you never call `parse_wkt1()`; code using a `_` arm

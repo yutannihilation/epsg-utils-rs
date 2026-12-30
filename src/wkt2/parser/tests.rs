@@ -1,5 +1,7 @@
 use super::*;
-use crate::crs::{AuthorityId, BaseGeodeticCrsKeyword, CsType, Datum, RangeMeaning, UnitKeyword};
+use crate::crs::{
+    AuthorityId, BaseGeodeticCrsKeyword, Crs, CsType, Datum, RangeMeaning, UnitKeyword,
+};
 
 #[test]
 fn parse_static_geogcrs() {
@@ -212,6 +214,55 @@ fn parse_dynamic_with_deformation_model() {
     let model = dynamic.deformation_model.as_ref().unwrap();
     assert_eq!(model.name, "NAD83(CSRS)v6 velocity grid");
     assert!(model.identifiers.is_empty());
+}
+
+#[test]
+fn parse_defining_transformations() {
+    // EPSG:6781 (abridged): several transformations, between the CS and the ID.
+    let wkt = r#"GEODCRS["NAD83(CORS96)",
+        DATUM["NAD83 (Continuously Operating Reference Station 1996)",
+            ELLIPSOID["GRS 1980",6378137,298.257222101]],
+        CS[Cartesian,3],
+        DEFININGTRANSFORMATION["ITRF96 to NAD83(CORS96) (1)",ID["EPSG",6864]],
+        DEFININGTRANSFORMATION["ITRF97 to NAD83(CORS96) (1)"],
+        ID["EPSG",6781]]"#;
+
+    let Crs::GeodCrs(crs) = Parser::new(wkt).parse_crs().unwrap() else {
+        panic!("expected a GEODCRS");
+    };
+
+    let [first, second] = crs.defining_transformations.as_slice() else {
+        panic!("expected two defining transformations");
+    };
+    assert_eq!(first.name, "ITRF96 to NAD83(CORS96) (1)");
+    assert_eq!(first.identifiers.len(), 1);
+    assert_eq!(first.identifiers[0].authority_name, "EPSG");
+    assert_eq!(second.name, "ITRF97 to NAD83(CORS96) (1)");
+    assert!(second.identifiers.is_empty());
+    assert_eq!(crs.to_epsg(), Some(6781));
+}
+
+#[test]
+fn parse_defining_transformation_in_base_crs() {
+    // EPSG:2932 (abridged): the name contains brackets in other definitions,
+    // so use one here too.
+    let wkt = r#"PROJCRS["test",
+        BASEGEOGCRS["Amersfoort",
+            DATUM["Amersfoort", ELLIPSOID["Bessel 1841",6377397.155,299.1528128]],
+            DEFININGTRANSFORMATION["Amersfoort to ETRS89-NLD [AGRS2010] (9)",ID["EPSG",11481]],
+            ID["EPSG",4289]],
+        CONVERSION["y", METHOD["m"]],
+        CS[Cartesian, 2]]"#;
+
+    let result = Parser::new(wkt).parse_projected_crs().unwrap();
+
+    let base = &result.base_geodetic_crs;
+    assert_eq!(base.defining_transformations.len(), 1);
+    assert_eq!(
+        base.defining_transformations[0].name,
+        "Amersfoort to ETRS89-NLD [AGRS2010] (9)"
+    );
+    assert_eq!(base.identifiers.len(), 1);
 }
 
 #[test]

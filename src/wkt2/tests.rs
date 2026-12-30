@@ -594,4 +594,39 @@ mod tests {
                 ID["EPSG",8888]]"#,
         );
     }
+
+    #[test]
+    fn roundtrip_defining_transformation() {
+        // The writer must reproduce these byte for byte: this is how EPSG
+        // publishes them (EPSG:4289 and EPSG:2932, abridged).
+        for wkt in [
+            concat!(
+                r#"GEOGCRS["Amersfoort",DATUM["Amersfoort","#,
+                r#"ELLIPSOID["Bessel 1841",6377397.155,299.1528128]],"#,
+                r#"CS[ellipsoidal,2],AXIS["Geodetic latitude (Lat)",north],"#,
+                r#"AXIS["Geodetic longitude (Lon)",east],"#,
+                r#"ANGLEUNIT["degree",0.0174532925199433],"#,
+                r#"DEFININGTRANSFORMATION["Amersfoort to ETRS89-NLD [AGRS2010] (9)","#,
+                r#"ID["EPSG",11481]],ID["EPSG",4289]]"#,
+            ),
+            concat!(
+                r#"GEODCRS["NAD83(CORS96)",DATUM["NAD83","#,
+                r#"ELLIPSOID["GRS 1980",6378137,298.257222101]],CS[Cartesian,3],"#,
+                r#"DEFININGTRANSFORMATION["ITRF96 to NAD83(CORS96) (1)",ID["EPSG",6864]],"#,
+                r#"DEFININGTRANSFORMATION["ITRF97 to NAD83(CORS96) (1)",ID["EPSG",6865]],"#,
+                r#"ID["EPSG",6781]]"#,
+            ),
+            concat!(
+                r#"PROJCRS["QND95 / Qatar National Grid",BASEGEOGCRS["QND95","#,
+                r#"DATUM["Qatar National Datum 1995","#,
+                r#"ELLIPSOID["International 1924",6378388,297]],"#,
+                r#"DEFININGTRANSFORMATION["QND95 to WGS 84 (1)",ID["EPSG",1840]],"#,
+                r#"ID["EPSG",4614]],CONVERSION["Qatar National Grid","#,
+                r#"METHOD["Transverse Mercator"]],CS[Cartesian,2]]"#,
+            ),
+        ] {
+            assert_roundtrip(wkt);
+            assert_eq!(parse_wkt2(wkt).unwrap().to_wkt2(), wkt);
+        }
+    }
 }
