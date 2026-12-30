@@ -19,18 +19,28 @@ fn proj_error(wkt: &str) -> ProjStringError {
     parse_wkt2(wkt).unwrap().to_proj_string().unwrap_err()
 }
 
-/// A projected CRS on GRS 1980 in metres with the given `CONVERSION` body
-/// and axes.
-fn projected(conversion: &str, axes: &str) -> String {
+fn proj_wkt1(wkt: &str) -> String {
+    parse_wkt1(wkt).unwrap().to_proj_string().unwrap()
+}
+
+/// A datum that has no name in PROJ strings, on an ellipsoid that has.
+const GRS80: &str = r#"DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]]"#;
+const EAST_NORTH: &str = r#"AXIS["(E)",east],AXIS["(N)",north]"#;
+const METRE: &str = r#"LENGTHUNIT["metre",1]"#;
+
+/// A projected CRS with the given `CONVERSION` body.
+fn projected_with(datum: &str, conversion: &str, axes: &str, unit: &str) -> String {
     format!(
-        r#"PROJCRS["test",
-            BASEGEOGCRS["base",DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]]],
+        r#"PROJCRS["test",BASEGEOGCRS["base",{datum}],
             CONVERSION["conversion",{conversion}],
-            CS[Cartesian,2],{axes},LENGTHUNIT["metre",1]]"#
+            CS[Cartesian,2],{axes},{unit}]"#
     )
 }
 
-const EAST_NORTH: &str = r#"AXIS["(E)",east],AXIS["(N)",north]"#;
+/// A projected CRS on GRS 1980 in metres.
+fn projected(conversion: &str, axes: &str) -> String {
+    projected_with(GRS80, conversion, axes, METRE)
+}
 
 // ---------------------------------------------------------------------------
 // Number formatting
@@ -201,36 +211,33 @@ fn from_projjson() {
 
 #[test]
 fn from_wkt1_gdal() {
-    let crs = parse_wkt1(
+    let proj = proj_wkt1(
         r#"PROJCS["NTF (Paris) / Lambert Nord France",GEOGCS["NTF (Paris)",DATUM["Nouvelle_Triangulation_Francaise_Paris",SPHEROID["Clarke 1880 (IGN)",6378249.2,293.466021293627,AUTHORITY["EPSG","7011"]],AUTHORITY["EPSG","6807"]],PRIMEM["Paris",2.33722917,AUTHORITY["EPSG","8903"]],UNIT["grad",0.0157079632679489,AUTHORITY["EPSG","9105"]],AUTHORITY["EPSG","4807"]],PROJECTION["Lambert_Conformal_Conic_1SP"],PARAMETER["latitude_of_origin",55],PARAMETER["central_meridian",0],PARAMETER["scale_factor",0.999877341],PARAMETER["false_easting",600000],PARAMETER["false_northing",200000],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","27561"]]"#,
-    )
-    .unwrap();
+    );
     assert_eq!(
-        crs.to_proj_string().unwrap(),
+        proj,
         "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +units=m +no_defs +type=crs"
     );
 }
 
 #[test]
 fn from_wkt1_esri() {
-    let crs = parse_wkt1(
+    let proj = proj_wkt1(
         r#"PROJCS["NAD_1983_StatePlane_California_VI_FIPS_0406_Feet",GEOGCS["GCS_North_American_1983",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Conformal_Conic"],PARAMETER["False_Easting",6561666.667],PARAMETER["False_Northing",1640416.667],PARAMETER["Central_Meridian",-116.25],PARAMETER["Standard_Parallel_1",33.8833333333333],PARAMETER["Standard_Parallel_2",32.7833333333333],PARAMETER["Latitude_Of_Origin",32.1666666666667],UNIT["US survey foot",0.304800609601219]]"#,
-    )
-    .unwrap();
+    );
     assert_eq!(
-        crs.to_proj_string().unwrap(),
+        proj,
         "+proj=lcc +lat_0=32.1666666666667 +lon_0=-116.25 +lat_1=33.8833333333333 +lat_2=32.7833333333333 +x_0=2000000.0001016 +y_0=500000.0001016 +datum=NAD83 +units=us-ft +no_defs +type=crs"
     );
 }
 
 #[test]
 fn from_wkt1_esri_web_mercator() {
-    let crs = parse_wkt1(
+    let proj = proj_wkt1(
         r#"PROJCS["WGS_1984_Web_Mercator_Auxiliary_Sphere",GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Mercator_Auxiliary_Sphere"],PARAMETER["False_Easting",0.0],PARAMETER["False_Northing",0.0],PARAMETER["Central_Meridian",0.0],PARAMETER["Standard_Parallel_1",0.0],PARAMETER["Auxiliary_Sphere_Type",0.0],UNIT["Meter",1.0]]"#,
-    )
-    .unwrap();
+    );
     assert_eq!(
-        crs.to_proj_string().unwrap(),
+        proj,
         "+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs +type=crs"
     );
 }
@@ -371,11 +378,7 @@ fn ellipsoid_is_named_or_spelled_out() {
 
 #[test]
 fn prime_meridian_is_named_or_given_in_degrees() {
-    let pm = |pm: &str| {
-        proj(&geographic(&format!(
-            r#"DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]],{pm}"#
-        )))
-    };
+    let pm = |pm: &str| proj(&geographic(&format!("{GRS80},{pm}")));
     assert_eq!(
         pm(r#"PRIMEM["Greenwich",0]"#),
         "+proj=longlat +ellps=GRS80 +no_defs +type=crs"
@@ -397,13 +400,12 @@ fn prime_meridian_is_named_or_given_in_degrees() {
 #[test]
 fn linear_unit_is_named_or_given_in_metres() {
     let unit = |unit: &str| {
-        let wkt = format!(
-            r#"PROJCRS["test",
-                BASEGEOGCRS["base",DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]]],
-                CONVERSION["conversion",METHOD["Equal Earth",ID["EPSG",1078]]],
-                CS[Cartesian,2],AXIS["(E)",east],AXIS["(N)",north],{unit}]"#
-        );
-        proj(&wkt)
+        proj(&projected_with(
+            GRS80,
+            r#"METHOD["Equal Earth",ID["EPSG",1078]]"#,
+            EAST_NORTH,
+            unit,
+        ))
     };
     let expected = |unit: &str| {
         format!("+proj=eqearth +lon_0=0 +x_0=0 +y_0=0 +ellps=GRS80 {unit} +no_defs +type=crs")
@@ -496,7 +498,7 @@ fn krovak_north_orientated_needs_the_built_in_angles() {
         proj_error(&wkt),
         ProjStringError::UnsupportedParameterValue {
             method: "Krovak (North Orientated)".to_string(),
-            parameter: "Latitude of pseudo standard parallel".to_string(),
+            name: "Latitude of pseudo standard parallel".to_string(),
             value: 78.0,
         }
     );
@@ -525,7 +527,7 @@ fn transverse_mercator_south_orientated_has_no_false_origin() {
         proj_error(&tmso(500000.0)),
         ProjStringError::UnsupportedParameterValue {
             method: "Transverse Mercator (South Orientated)".to_string(),
-            parameter: "False easting".to_string(),
+            name: "False easting".to_string(),
             value: 500000.0,
         }
     );
@@ -565,7 +567,7 @@ fn mercator_variant_a_needs_the_equator() {
         proj_error(&wkt),
         ProjStringError::UnsupportedParameterValue {
             method: "Mercator (variant A)".to_string(),
-            parameter: "Latitude of natural origin".to_string(),
+            name: "Latitude of natural origin".to_string(),
             value: 10.0,
         }
     );
@@ -578,12 +580,11 @@ fn mercator_variant_a_needs_the_equator() {
 #[test]
 fn spherical_formulas_are_not_forced_on_a_sphere() {
     let laea = |ellipsoid: &str| {
-        proj(&format!(
-            r#"PROJCRS["test",
-                BASEGEOGCRS["base",DATUM["Some datum",ELLIPSOID[{ellipsoid}]]],
-                CONVERSION["conversion",
-                    METHOD["Lambert Azimuthal Equal Area (Spherical)",ID["EPSG",1027]]],
-                CS[Cartesian,2],AXIS["(E)",east],AXIS["(N)",north],LENGTHUNIT["metre",1]]"#
+        proj(&projected_with(
+            &format!(r#"DATUM["Some datum",ELLIPSOID[{ellipsoid}]]"#),
+            r#"METHOD["Lambert Azimuthal Equal Area (Spherical)",ID["EPSG",1027]]"#,
+            EAST_NORTH,
+            METRE,
         ))
     };
     assert_eq!(
@@ -654,7 +655,7 @@ fn vertical_crs_alone() {
 fn geocentric_crs_must_be_in_metres() {
     let geocentric = |unit: &str| {
         format!(
-            r#"GEODCRS["test",DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]],
+            r#"GEODCRS["test",{GRS80},
                 CS[Cartesian,3],AXIS["(X)",geocentricX],AXIS["(Y)",geocentricY],
                 AXIS["(Z)",geocentricZ],{unit}]"#
         )
@@ -685,10 +686,7 @@ fn every_crs_type_has_the_method() {
             .starts_with("+proj=moll ")
     );
 
-    let Crs::GeogCrs(geographic) = parse_wkt2(&geographic(
-        r#"DATUM["Some datum",ELLIPSOID["GRS 1980",6378137,298.257222101]]"#,
-    ))
-    .unwrap() else {
+    let Crs::GeogCrs(geographic) = parse_wkt2(&geographic(GRS80)).unwrap() else {
         panic!("expected GeogCrs");
     };
     assert_eq!(

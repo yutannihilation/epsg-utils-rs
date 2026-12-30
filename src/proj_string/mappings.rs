@@ -38,10 +38,15 @@ pub(crate) struct ProjMethodMapping {
 /// count, and a year may be written with or without its century (`1984` is
 /// `84`).
 pub(crate) fn equivalent_name(a: &str, b: &str) -> bool {
-    fn canonical(s: &str) -> Vec<u8> {
-        let bytes = s.as_bytes();
-        let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
-        let mut i = 0;
+    canonical(a).eq(canonical(b))
+}
+
+/// What counts of a name in [`equivalent_name`].
+fn canonical(name: &str) -> impl Iterator<Item = u8> + '_ {
+    let bytes = name.as_bytes();
+    let mut i = 0;
+    let mut last: Option<u8> = None;
+    std::iter::from_fn(move || {
         while i < bytes.len() {
             let c = bytes[i].to_ascii_lowercase();
             if matches!(
@@ -53,7 +58,7 @@ pub(crate) fn equivalent_name(a: &str, b: &str) -> bool {
             }
             // "19dd" is "dd"
             if c == b'1'
-                && out.last().is_some_and(|last| !last.is_ascii_digit())
+                && last.is_some_and(|last| !last.is_ascii_digit())
                 && bytes.get(i + 1) == Some(&b'9')
                 && bytes.get(i + 2).is_some_and(u8::is_ascii_digit)
                 && bytes.get(i + 3).is_some_and(u8::is_ascii_digit)
@@ -61,12 +66,12 @@ pub(crate) fn equivalent_name(a: &str, b: &str) -> bool {
                 i += 2;
                 continue;
             }
-            out.push(c);
             i += 1;
+            last = Some(c);
+            return Some(c);
         }
-        out
-    }
-    canonical(a) == canonical(b)
+        None
+    })
 }
 
 /// The EPSG code among `identifiers`, or 0.
@@ -82,28 +87,26 @@ pub(crate) fn epsg_code(identifiers: &[Identifier]) -> i32 {
         .unwrap_or(0)
 }
 
-fn code_from_name(table: &[(&str, i32)], name: &str) -> i32 {
-    table
-        .iter()
-        .find(|(n, _)| equivalent_name(n, name))
-        .map_or(0, |(_, code)| *code)
+/// The EPSG code that `identifiers` give, or else the one that `name` stands
+/// for in `table`. 0 when neither tells.
+fn code(table: &[(&str, i32)], name: &str, identifiers: &[Identifier]) -> i32 {
+    match epsg_code(identifiers) {
+        0 => table
+            .iter()
+            .find(|(n, _)| equivalent_name(n, name))
+            .map_or(0, |(_, code)| *code),
+        code => code,
+    }
 }
 
-/// The EPSG code of a method: its identifier, or else what its name stands
-/// for. 0 when neither tells.
+/// The EPSG code of a method, or 0.
 pub(crate) fn method_code(name: &str, identifiers: &[Identifier]) -> i32 {
-    match epsg_code(identifiers) {
-        0 => code_from_name(EPSG_METHOD_NAME_CODES, name),
-        code => code,
-    }
+    code(EPSG_METHOD_NAME_CODES, name, identifiers)
 }
 
-/// The EPSG code of a parameter, like [`method_code`].
+/// The EPSG code of a parameter, or 0.
 pub(crate) fn param_code(name: &str, identifiers: &[Identifier]) -> i32 {
-    match epsg_code(identifiers) {
-        0 => code_from_name(EPSG_PARAM_NAME_CODES, name),
-        code => code,
-    }
+    code(EPSG_PARAM_NAME_CODES, name, identifiers)
 }
 
 /// The table entry for a method, by EPSG code or else by name.
@@ -178,6 +181,9 @@ pub(crate) static ELLIPSOIDS: &[(&str, f64, Shape)] = &[
     ("sphere", 6370997.0, Shape::SemiMinorAxis(6370997.0)),
 ];
 
+/// The US survey foot in metres, as PROJ computes it.
+pub(crate) const US_FOOT: f64 = 12.0 / 39.37;
+
 /// The linear units that `+units=` and `+vunits=` know: `(id, metres)`.
 pub(crate) static LINEAR_UNITS: &[(&str, f64)] = &[
     ("km", 1000.0),
@@ -194,7 +200,7 @@ pub(crate) static LINEAR_UNITS: &[(&str, f64)] = &[
     ("ch", 20.1168),
     ("link", 0.201168),
     ("us-in", 100.0 / 3937.0),
-    ("us-ft", 1200.0 / 3937.0),
+    ("us-ft", US_FOOT),
     ("us-yd", 3600.0 / 3937.0),
     ("us-ch", 79200.0 / 3937.0),
     ("us-mi", 6336000.0 / 3937.0),

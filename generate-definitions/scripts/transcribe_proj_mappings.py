@@ -197,7 +197,6 @@ def transcribe_gdal(
     # method, so only the first of the entries sharing a name and code is
     # kept (they differ in their WKT1 name only). Methods without a PROJ
     # equivalent are kept, to tell them apart from unknown methods.
-    n_proj = 0
     seen_proj = set()
     out_proj.append("pub(crate) static PROJ_METHODS: &[ProjMethodMapping] = &[\n")
     for entry in split_entries(methods_body):
@@ -225,7 +224,6 @@ def transcribe_gdal(
                 + "\n".join(rows)
                 + "\n    ] },\n"
             )
-            n_proj += 1
 
         if wkt1_name is None:
             continue  # not representable in WKT1
@@ -247,7 +245,7 @@ def transcribe_gdal(
     out.append("];\n\n")
     out_proj.append("];\n")
     print(f"GDAL methods: {n}")
-    print(f"PROJ methods: {n_proj}")
+    print(f"PROJ methods: {len(seen_proj)}")
 
     # EPSG parameter code -> unit type (for ESRI entries, which lack unit info).
     code_units = {}

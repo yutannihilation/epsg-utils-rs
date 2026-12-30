@@ -164,7 +164,7 @@ pub enum ProjStringError {
         /// The name of the method.
         method: String,
         /// The EPSG name of the parameter.
-        parameter: String,
+        name: String,
         /// The value, in degrees, metres, or as a plain number.
         value: f64,
     },
@@ -187,12 +187,12 @@ impl std::fmt::Display for ProjStringError {
             }
             ProjStringError::UnsupportedParameterValue {
                 method,
-                parameter,
+                name,
                 value,
             } => {
                 write!(
                     f,
-                    "value {value} of parameter '{parameter}' of projection method '{method}' cannot be written as a PROJ string"
+                    "value {value} of parameter '{name}' of projection method '{method}' cannot be written as a PROJ string"
                 )
             }
             ProjStringError::UnsupportedUnit { name } => {

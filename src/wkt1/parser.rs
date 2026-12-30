@@ -513,7 +513,7 @@ fn parse_spheroid(p: &mut Parser) -> Result<Ellipsoid, ParseError> {
 
 /// Longitudes in degrees of the meridians used by non-degree GEOGCSs, as PROJ
 /// lists them.
-pub(crate) static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
+static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
     ("Athens", 23.0 + 42.0 / 60.0 + 58.815 / 3600.0),
     ("Bern", 7.0 + 26.0 / 60.0 + 22.5 / 3600.0),
     ("Bogota", -(74.0 + 4.0 / 60.0 + 51.3 / 3600.0)),
@@ -529,16 +529,24 @@ pub(crate) static PRIME_MERIDIAN_DEGREES: &[(&str, f64)] = &[
     ("Stockholm", 18.0 + 3.0 / 60.0 + 29.8 / 3600.0),
 ];
 
+/// The longitude in degrees of a meridian in [`PRIME_MERIDIAN_DEGREES`], if
+/// `pm` is that meridian with its longitude written in degrees.
+pub(crate) fn known_prime_meridian_degrees(pm: &PrimeMeridian) -> Option<f64> {
+    PRIME_MERIDIAN_DEGREES
+        .iter()
+        .find(|(name, degrees)| {
+            eq_normalized(name, &pm.name) && (pm.irm_longitude - degrees).abs() < 1e-8
+        })
+        .map(|(_, degrees)| *degrees)
+}
+
 /// The unit of a `PRIMEM` longitude. OGC 01-009 says the GEOGCS angular unit,
 /// but GDAL and ESRI always write degrees. A value that matches the meridian's
 /// known longitude in degrees is therefore degrees; anything else follows the
 /// specification. This is PROJ's rule, applied regardless of letter case and,
 /// for Paris, to units other than grads.
 fn primem_unit(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Unit {
-    let is_degrees = pm.irm_longitude == 0.0
-        || PRIME_MERIDIAN_DEGREES.iter().any(|(name, degrees)| {
-            eq_normalized(name, &pm.name) && (pm.irm_longitude - degrees).abs() < 1e-8
-        });
+    let is_degrees = pm.irm_longitude == 0.0 || known_prime_meridian_degrees(pm).is_some();
     match angle_unit {
         Some(unit) if !is_degrees => unit.clone(),
         _ => degree_unit(),

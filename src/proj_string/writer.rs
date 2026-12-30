@@ -4,23 +4,22 @@
 //! is a port of `Conversion::_exportToPROJString()`, the
 //! `_exportToPROJString()` of the CRS classes, and the helpers around them.
 //! The one thing written differently is the scale factor: see
-//! [`ProjString::number`].
+//! [`ProjString::push`].
 //!
 //! Parts follow PROJ, Copyright (c) 2018, Even Rouault. See
 //! THIRD-PARTY-LICENSES.txt.
 
 use crate::crs::*;
 use crate::error::ProjStringError;
-use crate::wkt1::PRIME_MERIDIAN_DEGREES;
+use crate::wkt1::known_prime_meridian_degrees;
 use crate::wkt1::mappings::UnitType;
 
 use super::mappings::{
-    DATUMS, ELLIPSOIDS, LINEAR_UNITS, PRIME_MERIDIANS, ProjMethodMapping, Shape, epsg_code,
-    equivalent_name, find_method, method_code, param_code,
+    DATUMS, ELLIPSOIDS, LINEAR_UNITS, PRIME_MERIDIANS, ProjMethodMapping, Shape, US_FOOT,
+    epsg_code, equivalent_name, find_method, method_code, param_code,
 };
 
 const DEG_TO_RAD: f64 = std::f64::consts::PI / 180.0;
-const US_FOOT: f64 = 12.0 / 39.37;
 
 // EPSG method codes
 const TRANSVERSE_MERCATOR: i32 = 9807;
@@ -201,21 +200,32 @@ struct ProjString {
 }
 
 impl ProjString {
-    fn flag(&mut self, key: &str) {
-        self.params.push((key.to_string(), None));
-    }
-
-    fn text(&mut self, key: &str, value: &str) {
-        self.params.push((key.to_string(), Some(value.to_string())));
-    }
-
     /// The scale factor is always `+k`, also where PROJ writes `+k_0`. PROJ
     /// and proj4js read either; proj4rs reads only `+k`, and takes the scale
     /// for 1 when it finds `+k_0`.
-    fn number(&mut self, key: &str, value: f64) {
+    fn push(&mut self, key: &str, value: Option<String>) {
         let key = if key == "k_0" { "k" } else { key };
-        self.params
-            .push((key.to_string(), Some(format_number(value))));
+        self.params.push((key.to_string(), value));
+    }
+
+    fn flag(&mut self, key: &str) {
+        self.push(key, None);
+    }
+
+    fn text(&mut self, key: &str, value: &str) {
+        self.push(key, Some(value.to_string()));
+    }
+
+    fn number(&mut self, key: &str, value: f64) {
+        self.push(key, Some(format_number(value)));
+    }
+
+    /// Add `key=value` or `key` as PROJ's own tables and names spell it.
+    fn token(&mut self, token: &str) {
+        match token.split_once('=') {
+            Some((key, value)) => self.text(key, value),
+            None => self.flag(token),
+        }
     }
 
     fn has(&self, key: &str) -> bool {
@@ -229,15 +239,19 @@ impl ProjString {
         if !self.has("type") {
             self.text("type", "crs");
         }
-        let params: Vec<String> = self
-            .params
-            .into_iter()
-            .map(|(key, value)| match value {
-                Some(value) => format!("+{key}={value}"),
-                None => format!("+{key}"),
-            })
-            .collect();
-        params.join(" ")
+        let mut out = String::new();
+        for (key, value) in &self.params {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push('+');
+            out.push_str(key);
+            if let Some(value) = value {
+                out.push('=');
+                out.push_str(value);
+            }
+        }
+        out
     }
 }
 
@@ -349,11 +363,19 @@ fn unit_name(unit: Option<&Unit>) -> String {
     unit.map(|u| u.name.clone()).unwrap_or_default()
 }
 
+/// Write a linear unit by the name PROJ knows it under, or else by its size.
+fn write_linear_unit(out: &mut ProjString, name_key: &str, metres_key: &str, factor: f64) {
+    match proj_linear_unit(factor) {
+        Some(id) => out.text(name_key, id),
+        None => out.number(metres_key, factor),
+    }
+}
+
 /// The name under which `+units=` knows a linear unit.
 fn proj_linear_unit(factor: f64) -> Option<&'static str> {
     LINEAR_UNITS
         .iter()
-        .find(|(_, metres)| (metres - factor).abs() < 1e-10 * factor)
+        .find(|(_, metres)| same_factor(factor, *metres))
         .map(|(id, _)| *id)
 }
 
@@ -427,13 +449,11 @@ impl<'a> DatumInfo<'a> {
         ELLIPSOIDS
             .iter()
             .find(|(_, ref_a, shape)| {
-                (a - ref_a).abs() < 1e-10 * ref_a
+                same_factor(*ref_a, a)
                     && match *shape {
-                        Shape::SemiMinorAxis(ref_b) => {
-                            (self.semi_minor_axis() - ref_b).abs() < 1e-10 * ref_b
-                        }
+                        Shape::SemiMinorAxis(ref_b) => same_factor(ref_b, self.semi_minor_axis()),
                         Shape::InverseFlattening(ref_rf) => {
-                            (self.ellipsoid.inverse_flattening - ref_rf).abs() < 1e-10 * ref_rf
+                            same_factor(ref_rf, self.ellipsoid.inverse_flattening)
                         }
                     }
             })
@@ -447,10 +467,8 @@ impl<'a> DatumInfo<'a> {
         };
         // A longitude that matches the meridian's definition is exactly that,
         // however many digits were written.
-        if let Some((_, degrees)) = PRIME_MERIDIAN_DEGREES.iter().find(|(name, degrees)| {
-            equivalent_name(name, &pm.name) && (pm.irm_longitude - degrees).abs() < 1e-8
-        }) {
-            return *degrees;
+        if let Some(degrees) = known_prime_meridian_degrees(pm) {
+            return degrees;
         }
         let unit = pm.unit.as_ref().or(self.angle_unit);
         pm.irm_longitude * angular_factor(unit) / DEG_TO_RAD
@@ -559,10 +577,7 @@ fn write_vertical(crs: &VertCrs, out: &mut ProjString) -> Result<(), ProjStringE
         });
     }
     let factor = linear_factor(first_axis_unit(&crs.coordinate_system));
-    match proj_linear_unit(factor) {
-        Some(id) => out.text("vunits", id),
-        None => out.number("vto_meter", factor),
-    }
+    write_linear_unit(out, "vunits", "vto_meter", factor);
     Ok(())
 }
 
@@ -640,7 +655,7 @@ impl<'a> Conversion<'a> {
     fn bad_value(&self, parameter: &str, value: f64) -> ProjStringError {
         ProjStringError::UnsupportedParameterValue {
             method: self.method_name.to_string(),
-            parameter: parameter.to_string(),
+            name: parameter.to_string(),
             value,
         }
     }
@@ -721,15 +736,7 @@ fn write_projected(crs: &ProjectedCrs, out: &mut ProjString) -> Result<(), ProjS
     write_conversion(&conversion, &datum, cs, out)?;
     datum.write(out);
 
-    let factor = linear_factor(first_axis_unit(cs));
-    if same_factor(factor, 1.0) {
-        out.text("units", "m");
-    } else {
-        match proj_linear_unit(factor) {
-            Some(id) => out.text("units", id),
-            None => out.number("to_meter", factor),
-        }
-    }
+    write_linear_unit(out, "units", "to_meter", linear_factor(first_axis_unit(cs)));
     Ok(())
 }
 
@@ -740,14 +747,10 @@ fn write_web_mercator(
     out: &mut ProjString,
 ) -> Result<(), ProjStringError> {
     let unit = first_axis_unit(cs);
-    let factor = linear_factor(unit);
-    let units = if same_factor(factor, 1.0) {
-        "m"
-    } else {
-        proj_linear_unit(factor).ok_or_else(|| ProjStringError::UnsupportedUnit {
+    let units =
+        proj_linear_unit(linear_factor(unit)).ok_or_else(|| ProjStringError::UnsupportedUnit {
             name: unit_name(unit),
-        })?
-    };
+        })?;
 
     let a = datum.semi_major_axis();
     out.text("proj", "merc");
@@ -772,8 +775,8 @@ fn write_conversion(
     cs: &CoordinateSystem,
     out: &mut ProjString,
 ) -> Result<(), ProjStringError> {
-    let mut south_west_axes = false;
-    let mut negate_scale_factor = false;
+    // Transverse Mercator with its axes turned west and south.
+    let mut reversed = false;
 
     match conversion.method_code {
         TRANSVERSE_MERCATOR => {
@@ -795,8 +798,7 @@ fn write_conversion(
                 && axis_points(cs, 0, "east")
                 && axis_points(cs, 1, "north")
             {
-                south_west_axes = true;
-                negate_scale_factor = true;
+                reversed = true;
             }
         }
         HOTINE_OBLIQUE_MERCATOR_VARIANT_A | HOTINE_OBLIQUE_MERCATOR_VARIANT_B => {
@@ -815,7 +817,7 @@ fn write_conversion(
                 out.number("lat_0", conversion.degrees(LATITUDE_OF_PROJECTION_CENTRE));
                 out.number("lon_0", conversion.degrees(LONGITUDE_OF_PROJECTION_CENTRE));
                 out.number(
-                    "k_0",
+                    "k",
                     conversion
                         .scale(SCALE_FACTOR_AT_PROJECTION_CENTRE)
                         .unwrap_or(0.0),
@@ -875,10 +877,7 @@ fn write_conversion(
         let name = tokens.next().ok_or_else(|| conversion.unsupported())?;
         out.text("proj", name);
         for token in tokens {
-            match token.split_once('=') {
-                Some((key, value)) => out.text(key, value),
-                None => out.flag(token),
-            }
+            out.token(token);
         }
         for (_, p) in &conversion.params {
             let value = match p.unit.as_ref().map(|unit| &unit.keyword) {
@@ -903,7 +902,7 @@ fn write_conversion(
         out.number("lat_0", degrees("Latitude_Of_Center"));
         out.number("lon_0", degrees("Longitude_Of_Center"));
         out.number("azi", degrees("Azimuth"));
-        out.number("k_0", std::f64::consts::SQRT_2 * scale);
+        out.number("k", std::f64::consts::SQRT_2 * scale);
         out.number("rot", degrees("XY_Plane_Rotation"));
         out.number("x_0", metres("False_Easting"));
         out.number("y_0", metres("False_Northing"));
@@ -933,7 +932,7 @@ fn write_conversion(
 
     out.text("proj", mapping.proj_name);
     write_aux(mapping, datum, cs, out);
-    if south_west_axes {
+    if reversed {
         out.text("axis", "wsu");
     }
     if mapping.epsg_code == POLAR_STEREOGRAPHIC_VARIANT_B {
@@ -959,13 +958,11 @@ fn write_conversion(
             None => 0.0,
         };
 
+        let negate = reversed && param.epsg_code == SCALE_FACTOR_AT_NATURAL_ORIGIN;
+        out.number(param.proj_name, if negate { -value } else { value });
+        // The one standard parallel is also the latitude of origin.
         if mapping.epsg_code == LAMBERT_CONIC_CONFORMAL_1SP && param.proj_name == "lat_1" {
-            out.number("lat_1", value);
             out.number("lat_0", value);
-        } else if negate_scale_factor && param.epsg_code == SCALE_FACTOR_AT_NATURAL_ORIGIN {
-            out.number(param.proj_name, -value);
-        } else {
-            out.number(param.proj_name, value);
         }
     }
     Ok(())
@@ -995,8 +992,5 @@ fn write_aux(
     if matches!(aux, "f=0" | "R_A") && datum.is_sphere() {
         return;
     }
-    match aux.split_once('=') {
-        Some((key, value)) => out.text(key, value),
-        None => out.flag(aux),
-    }
+    out.token(aux);
 }
