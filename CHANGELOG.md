@@ -45,7 +45,8 @@
   embedded data from 617 KB to 241 KB. The first lookup now inflates all
   definitions at once (about 3 ms and 1 MB of memory) instead of one chunk of
   64; a lookup then takes about 1 µs, and the text it returns is no longer kept
-  in memory for the life of the process (#21).
+  in memory for the life of the process (#21, which replaces the smaller index
+  of #18).
 - `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
   is no longer embedded in the crate; it is converted from the WKT2
   definition on each call, with the same output as before. This removes about
