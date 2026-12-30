@@ -6,16 +6,13 @@ PROJ (https://github.com/OSGeo/PROJ)
 ==============================================================================
 
 Used in:
-- src/wkt1/mappings_data.rs: projection method and parameter names, converted
-  to Rust from src/iso19111/operation/parammappings.cpp,
+- src/wkt1/mappings_data.rs: projection method and parameter names, for WKT1
+  and for PROJ strings, converted to Rust from src/iso19111/operation/parammappings.cpp,
   src/iso19111/operation/esriparammappings.cpp and src/proj_constants.h
 - src/wkt1/mappings.rs and src/wkt1/parser.rs: prime meridian longitudes and
   rules for reading WKT1, following src/iso19111/io.cpp
 - generate-definitions/data-raw/esri.sql and src/wkt1/esri_alias_data.rs:
   derived from data/sql/esri.sql (see also the next section)
-- src/proj_string/mappings_data.rs: projection method and parameter names,
-  converted to Rust from src/iso19111/operation/parammappings.cpp and
-  src/proj_constants.h
 - src/proj_string/mappings.rs: ellipsoids, linear units, prime meridians, and
   datums, converted to Rust from src/ellps.cpp, src/units.cpp, and
   src/datums.cpp; parameter names taken for one another, converted to Rust
