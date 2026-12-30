@@ -223,18 +223,6 @@ fn normalize_geogcs_name(name: &str) -> String {
 // Small constructors
 // ---------------------------------------------------------------------------
 
-/// Radians per degree, to the precision EPSG publishes.
-const DEGREE: f64 = 0.0174532925199433;
-
-fn degree_unit() -> Unit {
-    Unit {
-        keyword: UnitKeyword::AngleUnit,
-        name: "degree".to_string(),
-        conversion_factor: Some(DEGREE),
-        identifiers: vec![],
-    }
-}
-
 fn scale_unity_unit() -> Unit {
     Unit {
         keyword: UnitKeyword::ScaleUnit,
@@ -326,7 +314,7 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
     let along = |name: &str, direction: &str, meridian: f64| Axis {
         meridian: Some(Meridian {
             value: meridian,
-            unit: degree_unit(),
+            unit: Unit::degree(),
         }),
         ..make_axis(name, direction, None)
     };
@@ -541,7 +529,7 @@ fn primem_unit(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Unit {
         });
     match angle_unit {
         Some(unit) if !is_degrees => unit.clone(),
-        _ => degree_unit(),
+        _ => Unit::degree(),
     }
 }
 
@@ -555,7 +543,7 @@ fn parse_primem(p: &mut Parser) -> Result<PrimeMeridian, ParseError> {
         Ok(PrimeMeridian {
             name,
             irm_longitude,
-            unit: Some(degree_unit()),
+            unit: Some(Unit::degree()),
             identifiers,
         })
     })?;

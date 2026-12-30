@@ -719,3 +719,26 @@ pub struct Unit {
     /// Identifiers for this unit.
     pub identifiers: Vec<Identifier>,
 }
+
+/// Radians per degree, to the precision EPSG publishes.
+pub(crate) const DEGREE: f64 = 0.0174532925199433;
+
+impl Unit {
+    /// The degree.
+    pub(crate) fn degree() -> Self {
+        Unit {
+            keyword: UnitKeyword::AngleUnit,
+            name: "degree".to_string(),
+            conversion_factor: Some(DEGREE),
+            identifiers: vec![],
+        }
+    }
+
+    /// Whether an angle in this unit is the same number in degrees, within
+    /// PROJ's tolerance for unit factors. A unit without a factor is not taken
+    /// to be the degree.
+    pub(crate) fn is_degree(&self) -> bool {
+        self.conversion_factor
+            .is_some_and(|factor| (factor - DEGREE).abs() <= 1e-10 * DEGREE)
+    }
+}
