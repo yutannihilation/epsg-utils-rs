@@ -479,6 +479,43 @@ fn prime_meridian_is_named_or_given_in_degrees() {
     );
 }
 
+/// A `PRIMEM` without a unit is in the angle unit written after the axes, and
+/// in degrees if each axis has its own, as PROJ reads it.
+#[test]
+fn prime_meridian_without_a_unit() {
+    let grad = r#"ANGLEUNIT["grad",0.0157079632679489]"#;
+    let pm = |dimension: u8, axes: &str| {
+        proj(&format!(
+            r#"GEOGCRS["g",DATUM["d",ELLIPSOID["GRS 1980",6378137,298.257222101]],
+                PRIMEM["Foo",10],CS[ellipsoidal,{dimension}],{axes}]"#
+        ))
+    };
+    let latitude_longitude =
+        format!(r#"AXIS["latitude",north,{grad}],AXIS["longitude",east,{grad}]"#);
+    let height = r#"AXIS["ellipsoidal height (h)",up,LENGTHUNIT["metre",1]]"#;
+    let in_grads = "+proj=longlat +ellps=GRS80 +pm=9 +no_defs +type=crs";
+    let in_degrees = "+proj=longlat +ellps=GRS80 +pm=10 +no_defs +type=crs";
+
+    assert_eq!(
+        pm(
+            2,
+            &format!(r#"AXIS["latitude",north],AXIS["longitude",east],{grad}"#)
+        ),
+        in_grads
+    );
+    // The keyword that does not say what kind of unit it is
+    assert_eq!(
+        pm(
+            2,
+            r#"AXIS["latitude",north],AXIS["longitude",east],UNIT["grad",0.0157079632679489]"#
+        ),
+        in_grads
+    );
+    assert_eq!(pm(2, &latitude_longitude), in_degrees);
+    assert_eq!(pm(3, &format!("{latitude_longitude},{height}")), in_degrees);
+    assert_eq!(pm(3, &format!("{height},{latitude_longitude}")), in_degrees);
+}
+
 #[test]
 fn linear_unit_is_named_or_given_in_metres() {
     let unit = |unit: &str| {

@@ -530,7 +530,9 @@ fn write_geographic(
     out: &mut ProjString,
 ) -> Result<(), ProjStringError> {
     out.text("proj", "longlat");
-    DatumInfo::new(datum, first_axis_unit(cs))?.write(out);
+    // Not the unit of the first axis: PROJ reads a prime meridian without a
+    // unit in the unit after the axes, and never in one that an axis has.
+    DatumInfo::new(datum, cs.prime_meridian_unit())?.write(out);
     Ok(())
 }
 
