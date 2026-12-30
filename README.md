@@ -98,8 +98,11 @@ assert_eq!(
 );
 ```
 
-The string is what PROJ writes for the same CRS (`projinfo -o PROJ`). A PROJ
-string holds less than WKT2 or PROJJSON:
+The string is what PROJ writes for the same CRS (`projinfo -o PROJ`), except
+that the scale factor is always `+k`, where PROJ writes `+k_0` for some
+projections. PROJ and proj4js read either; proj4rs reads only `+k`.
+
+A PROJ string holds less than WKT2 or PROJJSON:
 
 - **No datum shift.** Only WGS 84, NAD27, and NAD83 are named (`+datum=`).
   Any other datum is reduced to its ellipsoid (`+ellps=GRS80`), with no

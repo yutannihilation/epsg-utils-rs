@@ -2,8 +2,8 @@
 //!
 //! The expected strings are what PROJ 9.8.1 writes for the same input
 //! (`CRS.from_wkt(wkt).to_proj4()` in pyproj 3.8.0), committed here so the
-//! tests run without PROJ. Where this crate differs from PROJ on purpose, the
-//! test says so.
+//! tests run without PROJ, with `+k` where PROJ writes `+k_0`. Where this crate
+//! differs from PROJ on purpose in another way, the test says so.
 
 use crate::crs::*;
 use crate::{ProjStringError, parse_wkt1, parse_wkt2};
@@ -127,13 +127,13 @@ fn epsg_definitions() {
         (3395, "+proj=merc +lon_0=0 +k=1 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs"),
         (3994, "+proj=merc +lat_ts=-41 +lon_0=100 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs +type=crs"),
         // Conic
-        (27561, "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k_0=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +units=m +no_defs +type=crs"),
+        (27561, "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +units=m +no_defs +type=crs"),
         (2154, "+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000 +ellps=GRS80 +units=m +no_defs +type=crs"),
         (2263, "+proj=lcc +lat_0=40.166666666667 +lon_0=-74 +lat_1=41.0333333333336 +lat_2=40.6666666666669 +x_0=300000 +y_0=0 +datum=NAD83 +units=us-ft +no_defs +type=crs"),
-        (6966, "+proj=lcc +lat_0=44.7833333333336 +lon_0=-87 +lat_1=45.4833333333336 +lat_2=47.0833333333336 +x_0=609601.219202438 +y_0=0 +k_0=1.0000382 +datum=NAD27 +units=us-ft +no_defs +type=crs"),
+        (6966, "+proj=lcc +lat_0=44.7833333333336 +lon_0=-87 +lat_1=45.4833333333336 +lat_2=47.0833333333336 +x_0=609601.219202438 +y_0=0 +k=1.0000382 +datum=NAD27 +units=us-ft +no_defs +type=crs"),
         (5070, "+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +datum=NAD83 +units=m +no_defs +type=crs"),
         // Oblique
-        (2056, "+proj=somerc +lat_0=46.9524055555558 +lon_0=7.43958333333361 +k_0=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +units=m +no_defs +type=crs"),
+        (2056, "+proj=somerc +lat_0=46.9524055555558 +lon_0=7.43958333333361 +k=1 +x_0=2600000 +y_0=1200000 +ellps=bessel +units=m +no_defs +type=crs"),
         (29873, "+proj=omerc +lat_0=4 +lonc=115 +alpha=53.3158204722225 +gamma=53.1301023611114 +k=0.99984 +x_0=590476.87 +y_0=442857.65 +ellps=evrstSS +units=m +no_defs +type=crs"),
         (3078, "+proj=omerc +no_uoff +lat_0=45.3091666666669 +lonc=-86 +alpha=337.25556 +gamma=337.25556 +k=0.9996 +x_0=2546731.496 +y_0=-4354009.816 +datum=NAD83 +units=m +no_defs +type=crs"),
         (29701, "+proj=labrd +lat_0=-18.9 +lon_0=44.1 +azi=18.9 +k=0.9995 +x_0=400000 +y_0=800000 +ellps=intl +pm=paris +units=m +no_defs +type=crs"),
@@ -207,7 +207,7 @@ fn from_wkt1_gdal() {
     .unwrap();
     assert_eq!(
         crs.to_proj_string().unwrap(),
-        "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k_0=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +units=m +no_defs +type=crs"
+        "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +units=m +no_defs +type=crs"
     );
 }
 

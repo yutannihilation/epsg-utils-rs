@@ -3,6 +3,8 @@
 //! This follows what PROJ itself writes for a CRS (`projinfo -o PROJ`), which
 //! is a port of `Conversion::_exportToPROJString()`, the
 //! `_exportToPROJString()` of the CRS classes, and the helpers around them.
+//! The one thing written differently is the scale factor: see
+//! [`ProjString::number`].
 //!
 //! Parts follow PROJ, Copyright (c) 2018, Even Rouault. See
 //! THIRD-PARTY-LICENSES.txt.
@@ -63,7 +65,10 @@ impl Crs {
     ///
     /// The result is what PROJ itself writes for the CRS (`projinfo -o PROJ`),
     /// for use with software that takes PROJ strings but not WKT2 or PROJJSON,
-    /// such as [proj4rs](https://crates.io/crates/proj4rs) or proj4js.
+    /// such as [proj4rs](https://crates.io/crates/proj4rs) or proj4js. The
+    /// one difference is the scale factor, which is always `+k`: PROJ writes
+    /// `+k_0` for some projections, which means the same to PROJ and proj4js
+    /// but which proj4rs does not read.
     ///
     /// # What a PROJ string cannot say
     ///
@@ -204,7 +209,11 @@ impl ProjString {
         self.params.push((key.to_string(), Some(value.to_string())));
     }
 
+    /// The scale factor is always `+k`, also where PROJ writes `+k_0`. PROJ
+    /// and proj4js read either; proj4rs reads only `+k`, and takes the scale
+    /// for 1 when it finds `+k_0`.
     fn number(&mut self, key: &str, value: f64) {
+        let key = if key == "k_0" { "k" } else { key };
         self.params
             .push((key.to_string(), Some(format_number(value))));
     }
