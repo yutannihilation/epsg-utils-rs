@@ -2,6 +2,7 @@
 
 use serde_json::Value;
 
+use super::same_in_degrees;
 use crate::crs::*;
 use crate::error::ParseError;
 
@@ -91,7 +92,7 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
 
     let name = get_str(v, "name")?.to_string();
 
-    let (datum, dynamic) = if let Some(d) = v.get("datum") {
+    let (mut datum, dynamic) = if let Some(d) = v.get("datum") {
         parse_datum_json(d)?
     } else if let Some(de) = v.get("datum_ensemble") {
         (Datum::Ensemble(parse_datum_ensemble(de)?), None)
@@ -127,9 +128,23 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
         .get("coordinate_system")
         .map(parse_coordinate_system)
         .transpose()?
-        .filter(|cs| cs.cs_type == CsType::Ellipsoidal)
-        .and_then(|cs| cs.axes.into_iter().next())
-        .and_then(|axis| axis.unit);
+        .as_ref()
+        .and_then(ellipsoidal_angle_unit)
+        .cloned();
+
+    // PROJJSON gives a bare longitude in degrees, but a `PrimeMeridian` without
+    // a unit is in the unit of the base CRS, so name the degree where the two
+    // differ.
+    if let Datum::ReferenceFrame(frame) = &mut datum
+        && let Some(pm) = &mut frame.prime_meridian
+        && pm.unit.is_none()
+        && ellipsoidal_cs_unit
+            .as_ref()
+            .is_some_and(|unit| !same_in_degrees(pm.irm_longitude, unit))
+    {
+        pm.unit = Some(Unit::degree());
+    }
+
     let identifiers = parse_ids(v)?;
 
     Ok(BaseGeodeticCrs {
@@ -140,6 +155,22 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
         ellipsoidal_cs_unit,
         identifiers,
     })
+}
+
+/// The unit of the latitude and longitude axes of an ellipsoidal coordinate
+/// system. The height axis of a 3D one has a unit of length, and need not come
+/// last.
+fn ellipsoidal_angle_unit(cs: &CoordinateSystem) -> Option<&Unit> {
+    if cs.cs_type != CsType::Ellipsoidal {
+        return None;
+    }
+    let is_height = |direction: &str| {
+        direction.eq_ignore_ascii_case("up") || direction.eq_ignore_ascii_case("down")
+    };
+    cs.axes
+        .iter()
+        .find(|axis| !is_height(&axis.direction))
+        .and_then(|axis| axis.unit.as_ref())
 }
 
 // ---------------------------------------------------------------------------
@@ -247,6 +278,8 @@ fn parse_ellipsoid(v: &Value) -> Result<Ellipsoid, ParseError> {
     })
 }
 
+/// A bare longitude gives no `unit`; [`parse_base_crs`] sets the degree if the
+/// base CRS is in another unit.
 fn parse_prime_meridian(v: &Value) -> Result<PrimeMeridian, ParseError> {
     let name = get_str(v, "name")?.to_string();
 
@@ -439,12 +472,7 @@ fn parse_unit(v: &Value) -> Result<Unit, ParseError> {
                 conversion_factor: Some(1.0),
                 identifiers: vec![],
             }),
-            "degree" => Ok(Unit {
-                keyword: UnitKeyword::AngleUnit,
-                name: "degree".into(),
-                conversion_factor: Some(0.0174532925199433),
-                identifiers: vec![],
-            }),
+            "degree" => Ok(Unit::degree()),
             "unity" => Ok(Unit {
                 keyword: UnitKeyword::ScaleUnit,
                 name: "unity".into(),

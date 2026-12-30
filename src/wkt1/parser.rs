@@ -223,18 +223,6 @@ fn normalize_geogcs_name(name: &str) -> String {
 // Small constructors
 // ---------------------------------------------------------------------------
 
-/// Radians per degree, to the precision EPSG publishes.
-const DEGREE: f64 = 0.0174532925199433;
-
-fn degree_unit() -> Unit {
-    Unit {
-        keyword: UnitKeyword::AngleUnit,
-        name: "degree".to_string(),
-        conversion_factor: Some(DEGREE),
-        identifiers: vec![],
-    }
-}
-
 fn scale_unity_unit() -> Unit {
     Unit {
         keyword: UnitKeyword::ScaleUnit,
@@ -326,7 +314,7 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
     let along = |name: &str, direction: &str, meridian: f64| Axis {
         meridian: Some(Meridian {
             value: meridian,
-            unit: degree_unit(),
+            unit: Unit::degree(),
         }),
         ..make_axis(name, direction, None)
     };
@@ -583,7 +571,7 @@ fn primem_unit(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Unit {
     let is_degrees = pm.irm_longitude == 0.0 || known_prime_meridian_degrees(pm).is_some();
     match angle_unit {
         Some(unit) if !is_degrees => unit.clone(),
-        _ => degree_unit(),
+        _ => Unit::degree(),
     }
 }
 
@@ -597,7 +585,7 @@ fn parse_primem(p: &mut Parser) -> Result<PrimeMeridian, ParseError> {
         Ok(PrimeMeridian {
             name,
             irm_longitude,
-            unit: Some(degree_unit()),
+            unit: Some(Unit::degree()),
             identifiers,
         })
     })?;
@@ -876,7 +864,8 @@ fn looks_like_esri(input: &str) -> bool {
 
 /// CRS names that mean web mercator although the `PROJECTION` says Mercator:
 /// the deprecated ESRI:102113, and the output of GDAL before 1.11.
-static WEB_MERCATOR_NAMES: &[&str] = &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
+pub(crate) static WEB_MERCATOR_NAMES: &[&str] =
+    &["WGS_1984_Web_Mercator", "WGS_84_Pseudo_Mercator"];
 
 /// Whether an `EXTENSION["PROJ4",...]` node is the one GDAL attaches to
 /// `Mercator_1SP` to say web mercator, which WKT1 has no name for. This is the

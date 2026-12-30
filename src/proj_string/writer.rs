@@ -11,7 +11,8 @@ use crate::crs::*;
 use crate::error::ProjStringError;
 use crate::wkt1::mappings::{MethodMapping, UnitType};
 use crate::wkt1::{
-    esri_geodetic_datum_code, known_prime_meridian_degrees, sexagesimal_prime_meridian_degrees,
+    WEB_MERCATOR_NAMES, esri_geodetic_datum_code, known_prime_meridian_degrees,
+    sexagesimal_prime_meridian_degrees,
 };
 
 use super::mappings::{
@@ -530,7 +531,9 @@ fn write_geographic(
     out: &mut ProjString,
 ) -> Result<(), ProjStringError> {
     out.text("proj", "longlat");
-    DatumInfo::new(datum, first_axis_unit(cs))?.write(out);
+    // Not the unit of the first axis: PROJ reads a prime meridian without a
+    // unit in the unit after the axes, and never in one that an axis has.
+    DatumInfo::new(datum, cs.prime_meridian_unit())?.write(out);
     Ok(())
 }
 
@@ -724,6 +727,7 @@ fn write_projected(crs: &ProjectedCrs, out: &mut ProjString) -> Result<(), ProjS
         || conversion
             .name
             .eq_ignore_ascii_case("Popular Visualisation Mercator")
+        || is_web_mercator_by_name(&crs.name, &conversion, &datum)
     {
         return write_web_mercator(&conversion, &datum, cs, out);
     }
@@ -733,6 +737,28 @@ fn write_projected(crs: &ProjectedCrs, out: &mut ProjString) -> Result<(), ProjS
 
     write_linear_unit(out, "units", "to_meter", linear_factor(first_axis_unit(cs)));
     Ok(())
+}
+
+/// Whether a projected CRS is web mercator by its name, although its method
+/// says Mercator: the deprecated ESRI:102113, and the output of GDAL before
+/// 1.11.
+///
+/// PROJ reads any projected CRS so named as web mercator on WGS 84, whatever
+/// it defines. Here, as in the WKT1 parser, the name only counts for a
+/// Mercator with nothing shifted or scaled, which it does not contradict.
+fn is_web_mercator_by_name(name: &str, conversion: &Conversion, datum: &DatumInfo) -> bool {
+    WEB_MERCATOR_NAMES
+        .iter()
+        .any(|web_mercator| equivalent_name(web_mercator, name))
+        && matches!(
+            conversion.method_code,
+            MERCATOR_VARIANT_A | MERCATOR_VARIANT_B
+        )
+        && datum.semi_major_axis() == 6378137.0
+        && datum.prime_meridian_degrees() == 0.0
+        && conversion.params.iter().all(|(code, p)| {
+            p.value == 0.0 || (*code == SCALE_FACTOR_AT_NATURAL_ORIGIN && to_scale(p) == 1.0)
+        })
 }
 
 fn write_web_mercator(

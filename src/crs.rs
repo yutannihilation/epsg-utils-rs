@@ -327,6 +327,21 @@ pub struct CoordinateSystem {
     pub cs_unit: Option<Unit>,
 }
 
+impl CoordinateSystem {
+    /// The unit of a prime meridian that gives none, for a CRS with this
+    /// coordinate system; `None` is the degree. It is the angle unit shared by
+    /// all axes, and not one that each axis has of its own, which is how PROJ
+    /// reads WKT2.
+    pub(crate) fn prime_meridian_unit(&self) -> Option<&Unit> {
+        self.cs_unit.as_ref().filter(|unit| match unit.keyword {
+            UnitKeyword::AngleUnit => true,
+            // The old keyword does not say what it measures.
+            UnitKeyword::Unit => matches!(self.cs_type, CsType::Ellipsoidal | CsType::Spherical),
+            _ => false,
+        })
+    }
+}
+
 /// The type of a coordinate system.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CsType {
@@ -542,8 +557,10 @@ pub struct PrimeMeridian {
     /// The longitude of this meridian measured from the international reference meridian,
     /// positive eastward.
     pub irm_longitude: f64,
-    /// The angle unit for the longitude value. If absent, the value is in the CRS's
-    /// angular unit (if available), otherwise in decimal degrees.
+    /// The angle unit for the longitude value. If absent, the value is in the angle
+    /// unit that the CRS gives for all its axes (`cs_unit`, or `ellipsoidal_cs_unit`
+    /// of a base CRS) if there is one, otherwise in decimal degrees. A unit that
+    /// each axis has of its own does not count, which is how PROJ reads WKT2.
     pub unit: Option<Unit>,
     /// Identifiers for this prime meridian.
     pub identifiers: Vec<Identifier>,
@@ -718,4 +735,27 @@ pub struct Unit {
     pub conversion_factor: Option<f64>,
     /// Identifiers for this unit.
     pub identifiers: Vec<Identifier>,
+}
+
+/// Radians per degree, to the precision EPSG publishes.
+pub(crate) const DEGREE: f64 = 0.0174532925199433;
+
+impl Unit {
+    /// The degree.
+    pub(crate) fn degree() -> Self {
+        Unit {
+            keyword: UnitKeyword::AngleUnit,
+            name: "degree".to_string(),
+            conversion_factor: Some(DEGREE),
+            identifiers: vec![],
+        }
+    }
+
+    /// Whether an angle in this unit is the same number in degrees, within
+    /// PROJ's tolerance for unit factors. A unit without a factor is not taken
+    /// to be the degree.
+    pub(crate) fn is_degree(&self) -> bool {
+        self.conversion_factor
+            .is_some_and(|factor| (factor - DEGREE).abs() <= 1e-10 * DEGREE)
+    }
 }
