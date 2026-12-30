@@ -13,6 +13,9 @@ use flate2::write::GzEncoder;
 /// worse compression ratios due to less cross-entry repetition.
 const CHUNK_SIZE: usize = 64;
 
+/// Separator between the entries of a chunk. NUL cannot appear in WKT.
+const ENTRY_SEPARATOR: &str = "\0";
+
 fn main() {
     let wkt_dir = Path::new("data-raw/EPSG-v13_113-WKT");
 
@@ -71,56 +74,50 @@ fn main() {
 /// The binary format is documented in `src/chunked_definitions.rs`. In short:
 ///
 /// ```text
-/// [header]         8 bytes: u32 chunk_count, u32 entry_count
+/// [header]         12 bytes: u32 chunk_count, u32 entry_count, u32 chunk_size
 /// [chunk table]    chunk_count × 8 bytes: (u32 offset, u32 len) per chunk
-/// [entry index]    entry_count × 16 bytes: (i32 code, u32 chunk_id,
-///                                           u32 offset_in_chunk, u32 len)
-/// [data section]   concatenated gzip streams
+/// [entry index]    entry_count × 4 bytes: i32 code
+/// [data section]   concatenated gzip streams; each decompresses to the
+///                  entries of the chunk, separated by NUL
 /// ```
+///
+/// # Panics
+///
+/// Panics if `entries` is not sorted by code without duplicates, or if an entry
+/// contains the entry separator.
 fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
-    let chunks: Vec<&[(i32, String)]> = entries.chunks(CHUNK_SIZE).collect();
-    let chunk_count = chunks.len() as u32;
-    let entry_count = entries.len() as u32;
+    assert!(
+        entries.windows(2).all(|pair| pair[0].0 < pair[1].0),
+        "entries must be sorted by code, without duplicates"
+    );
+    for (code, text) in entries {
+        assert!(
+            !text.contains(ENTRY_SEPARATOR),
+            "EPSG:{code} contains the entry separator"
+        );
+    }
 
     // --- Compress each chunk independently ---
-    struct ChunkInfo {
-        compressed: Vec<u8>,
-    }
-    let mut chunk_infos: Vec<ChunkInfo> = Vec::with_capacity(chunks.len());
+    let mut compressed_chunks: Vec<Vec<u8>> = Vec::new();
     let mut total_uncompressed = 0usize;
 
-    // For each chunk, also record (code, chunk_id, offset_in_chunk, len) per entry.
-    struct EntryInfo {
-        code: i32,
-        chunk_id: u32,
-        offset_in_chunk: u32,
-        len: u32,
-    }
-    let mut entry_infos: Vec<EntryInfo> = Vec::with_capacity(entries.len());
+    for chunk in entries.chunks(CHUNK_SIZE) {
+        // Join the entries with a separator, so that the reader can locate an
+        // entry by its position in the chunk.
+        let payload = chunk
+            .iter()
+            .map(|(_, text)| text.as_str())
+            .collect::<Vec<_>>()
+            .join(ENTRY_SEPARATOR);
+        total_uncompressed += payload.len();
 
-    for (chunk_id, chunk) in chunks.iter().enumerate() {
-        // Concatenate all entry strings in this chunk (no separator needed;
-        // entries are located by offset + length).
-        let mut blob = String::new();
-        for (code, text) in *chunk {
-            let offset_in_chunk = blob.len();
-            blob.push_str(text);
-            entry_infos.push(EntryInfo {
-                code: *code,
-                chunk_id: chunk_id as u32,
-                offset_in_chunk: offset_in_chunk as u32,
-                len: text.len() as u32,
-            });
-        }
-        total_uncompressed += blob.len();
-
-        // Gzip-compress the concatenated blob.
         let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
-        encoder.write_all(blob.as_bytes()).unwrap();
-        let compressed = encoder.finish().unwrap();
-
-        chunk_infos.push(ChunkInfo { compressed });
+        encoder.write_all(payload.as_bytes()).unwrap();
+        compressed_chunks.push(encoder.finish().unwrap());
     }
+
+    let chunk_count = compressed_chunks.len() as u32;
+    let entry_count = entries.len() as u32;
 
     // --- Assemble the binary file ---
     let mut out = Vec::new();
@@ -128,40 +125,33 @@ fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
     // Header
     out.extend_from_slice(&chunk_count.to_le_bytes());
     out.extend_from_slice(&entry_count.to_le_bytes());
+    out.extend_from_slice(&(CHUNK_SIZE as u32).to_le_bytes());
 
     // Chunk table: (u32 offset_in_data_section, u32 compressed_len)
     let mut data_offset = 0u32;
-    for ci in &chunk_infos {
+    for compressed in &compressed_chunks {
         out.extend_from_slice(&data_offset.to_le_bytes());
-        out.extend_from_slice(&(ci.compressed.len() as u32).to_le_bytes());
-        data_offset += ci.compressed.len() as u32;
+        out.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
+        data_offset += compressed.len() as u32;
     }
 
-    // Entry index: (i32 code, u32 chunk_id, u32 offset_in_chunk, u32 len)
-    for ei in &entry_infos {
-        out.extend_from_slice(&ei.code.to_le_bytes());
-        out.extend_from_slice(&ei.chunk_id.to_le_bytes());
-        out.extend_from_slice(&ei.offset_in_chunk.to_le_bytes());
-        out.extend_from_slice(&ei.len.to_le_bytes());
+    // Entry index: i32 code. The chunk that holds an entry and the entry's
+    // position in it follow from the entry's position in this index.
+    for (code, _) in entries {
+        out.extend_from_slice(&code.to_le_bytes());
     }
 
     // Data section: concatenated gzip streams
-    let data_section_start = out.len();
-    for ci in &chunk_infos {
-        out.extend_from_slice(&ci.compressed);
+    for compressed in &compressed_chunks {
+        out.extend_from_slice(compressed);
     }
-
-    let total_compressed: usize = chunk_infos.iter().map(|c| c.compressed.len()).sum();
 
     fs::write(path, &out).unwrap();
     println!(
-        "Generated {path} ({} entries in {} chunks, \
+        "Generated {path} ({entry_count} entries in {chunk_count} chunks, \
          uncompressed {total_uncompressed} -> file {} bytes, \
-         data section {total_compressed} bytes, {:.0}% reduction)",
-        entry_infos.len(),
-        chunk_infos.len(),
+         data section {data_offset} bytes, {:.0}% reduction)",
         out.len(),
-        (1.0 - total_compressed as f64 / total_uncompressed as f64) * 100.0
+        (1.0 - data_offset as f64 / total_uncompressed as f64) * 100.0
     );
-    let _ = data_section_start; // suppress unused warning
 }
