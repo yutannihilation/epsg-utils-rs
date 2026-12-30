@@ -33,8 +33,7 @@ fn main() {
 
     println!("Found {} CRS files", files.len());
 
-    // Collect the CRS files this crate can parse as (code, wkt) pairs.
-    // PROJJSON is not stored: `epsg_to_projjson()` converts the WKT2 at runtime.
+    // Keep the CRS files this crate can parse, as (code, wkt) pairs.
     let mut entries: Vec<(i32, String)> = Vec::new();
     let mut skipped = 0u32;
 
@@ -62,17 +61,9 @@ fn main() {
     // Sort by code so the entry index supports binary search at runtime.
     entries.sort_by_key(|(code, _)| *code);
 
-    let count = entries.len();
+    write_chunked_bin("src/wkt2_definitions.bin", &entries);
 
-    write_chunked_bin(
-        "src/wkt2_definitions.bin",
-        &entries
-            .iter()
-            .map(|(c, w)| (*c, w.as_str()))
-            .collect::<Vec<_>>(),
-    );
-
-    println!("{count} CRS entries generated, {skipped} files skipped");
+    println!("{skipped} files skipped");
 }
 
 /// Write a chunked `.bin` file.
@@ -86,8 +77,8 @@ fn main() {
 ///                                           u32 offset_in_chunk, u32 len)
 /// [data section]   concatenated gzip streams
 /// ```
-fn write_chunked_bin(path: &str, entries: &[(i32, &str)]) {
-    let chunks: Vec<&[(i32, &str)]> = entries.chunks(CHUNK_SIZE).collect();
+fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
+    let chunks: Vec<&[(i32, String)]> = entries.chunks(CHUNK_SIZE).collect();
     let chunk_count = chunks.len() as u32;
     let entry_count = entries.len() as u32;
 
@@ -111,11 +102,11 @@ fn write_chunked_bin(path: &str, entries: &[(i32, &str)]) {
         // Concatenate all entry strings in this chunk (no separator needed;
         // entries are located by offset + length).
         let mut blob = String::new();
-        for &(code, text) in *chunk {
+        for (code, text) in *chunk {
             let offset_in_chunk = blob.len();
             blob.push_str(text);
             entry_infos.push(EntryInfo {
-                code,
+                code: *code,
                 chunk_id: chunk_id as u32,
                 offset_in_chunk: offset_in_chunk as u32,
                 len: text.len() as u32,

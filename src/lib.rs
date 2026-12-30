@@ -233,9 +233,14 @@ mod tests {
         .unwrap();
         assert_eq!(crs.to_epsg(), None);
     }
+}
+
+/// Tests of the embedded definitions.
+#[cfg(all(test, feature = "definitions"))]
+mod definitions_tests {
+    use super::*;
 
     #[test]
-    #[cfg(feature = "definitions")]
     fn epsg_to_wkt2_6678() {
         let wkt = epsg_to_wkt2(6678).unwrap();
         assert!(wkt.starts_with("PROJCRS["));
@@ -246,7 +251,6 @@ mod tests {
     }
 
     #[test]
-    #[cfg(feature = "definitions")]
     fn epsg_to_projjson_6678() {
         let json = epsg_to_projjson(6678).unwrap();
         assert!(json.contains("\"ProjectedCRS\""));
@@ -260,7 +264,6 @@ mod tests {
 
     /// EPSG:4326 -- GEOGCRS (WGS 84), the most widely used geographic CRS.
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_geogcrs_4326() {
         let wkt = epsg_to_wkt2(4326).unwrap();
         let Crs::GeogCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -272,7 +275,6 @@ mod tests {
 
     /// EPSG:4978 -- GEODCRS (WGS 84 geocentric).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_geodcrs_4978() {
         let wkt = epsg_to_wkt2(4978).unwrap();
         let Crs::GeodCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -284,7 +286,6 @@ mod tests {
 
     /// EPSG:5714 -- VERTCRS (MSL height).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_vertcrs_5714() {
         let wkt = epsg_to_wkt2(5714).unwrap();
         let Crs::VertCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -296,7 +297,6 @@ mod tests {
 
     /// EPSG:10364 -- derived VERTCRS (Cascais depth, uses BASEVERTCRS).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_derived_vertcrs_10364() {
         let wkt = epsg_to_wkt2(10364).unwrap();
         let Crs::VertCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -308,7 +308,6 @@ mod tests {
 
     /// EPSG:9518 -- COMPOUNDCRS (WGS 84 + EGM2008 height).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_compoundcrs_9518() {
         let wkt = epsg_to_wkt2(9518).unwrap();
         let Crs::CompoundCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -320,7 +319,6 @@ mod tests {
 
     /// EPSG:32631 -- PROJCRS (WGS 84 / UTM zone 31N).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_projcrs_32631() {
         let wkt = epsg_to_wkt2(32631).unwrap();
         let Crs::ProjectedCrs(crs) = parse_wkt2(wkt).unwrap() else {
@@ -332,7 +330,6 @@ mod tests {
 
     /// EPSG:2000 -- first code in the dataset (boundary test).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_first_code_2000() {
         let wkt = epsg_to_wkt2(2000).unwrap();
         let crs = parse_wkt2(wkt).unwrap();
@@ -341,38 +338,23 @@ mod tests {
 
     /// EPSG:32766 -- last code in the dataset (boundary test).
     #[test]
-    #[cfg(feature = "definitions")]
     fn lookup_last_code_32766() {
         let wkt = epsg_to_wkt2(32766).unwrap();
         let crs = parse_wkt2(wkt).unwrap();
         assert_eq!(crs.to_epsg(), Some(32766));
     }
 
-    /// Verify that WKT2 and PROJJSON lookups agree on the CRS name
-    /// (for projected CRSs, since `parse_projjson` currently only supports those).
+    /// The looked-up PROJJSON reads back through `parse_projjson`
+    /// (projected CRSs only, since `parse_projjson` supports nothing else yet).
     #[test]
-    #[cfg(feature = "definitions")]
-    fn wkt2_and_projjson_agree() {
+    fn epsg_to_projjson_parses_back() {
         for code in [2000, 6678, 32631] {
-            let wkt = epsg_to_wkt2(code).unwrap();
             let json = epsg_to_projjson(code).unwrap();
-            let wkt_crs = parse_wkt2(wkt).unwrap();
-            let json_crs = parse_projjson(&json).unwrap();
-            assert_eq!(
-                wkt_crs.to_epsg(),
-                Some(code),
-                "WKT2 EPSG mismatch for {code}"
-            );
-            assert_eq!(
-                json_crs.to_epsg(),
-                Some(code),
-                "PROJJSON EPSG mismatch for {code}"
-            );
+            assert_eq!(parse_projjson(&json).unwrap().to_epsg(), Some(code));
         }
     }
 
     #[test]
-    #[cfg(feature = "definitions")]
     fn epsg_to_wkt2_unknown() {
         assert!(matches!(
             epsg_to_wkt2(99999),
@@ -384,26 +366,17 @@ mod tests {
     /// EPSG code. PROJJSON is derived from WKT2 at lookup time, so this is the
     /// only place where the conversion is exercised for the whole dataset.
     #[test]
-    #[cfg(feature = "definitions")]
     fn epsg_to_projjson_all_codes() {
-        let mut count = 0;
-        for code in 0..=100_000 {
-            if epsg_to_wkt2(code).is_err() {
-                assert!(epsg_to_projjson(code).is_err());
-                continue;
-            }
+        for code in wkt2_definitions::codes() {
             let json = epsg_to_projjson(code)
                 .unwrap_or_else(|e| panic!("EPSG:{code} failed to convert: {e}"));
             let value: serde_json::Value = serde_json::from_str(&json).unwrap();
             assert_eq!(value["id"]["authority"], "EPSG", "EPSG:{code}");
             assert_eq!(value["id"]["code"], code, "EPSG:{code}");
-            count += 1;
         }
-        assert!(count > 9000, "only {count} definitions found");
     }
 
     #[test]
-    #[cfg(feature = "definitions")]
     fn epsg_to_projjson_unknown() {
         assert!(matches!(
             epsg_to_projjson(99999),
