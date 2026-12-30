@@ -18,8 +18,9 @@ Used in:
   src/proj_constants.h
 - src/proj_string/mappings.rs: ellipsoids, linear units, prime meridians, and
   datums, converted to Rust from src/ellps.cpp, src/units.cpp, and
-  src/datums.cpp; the rule for comparing names, following
-  src/iso19111/metadata.cpp
+  src/datums.cpp; parameter names taken for one another, converted to Rust
+  from src/iso19111/operation/oputils.cpp; the rule for comparing names,
+  following src/iso19111/metadata.cpp
 - src/proj_string/writer.rs: rules for writing a PROJ string, following
   src/iso19111/operation/conversion.cpp, src/iso19111/crs.cpp,
   src/iso19111/datum.cpp, src/iso19111/common.cpp, src/iso19111/io.cpp, and

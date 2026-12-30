@@ -267,6 +267,42 @@ fn method_and_parameters_without_identifiers() {
 }
 
 #[test]
+fn parameters_by_their_wkt1_names() {
+    // WKT2 as ESRI software writes it: no ID, and the names of WKT1.
+    let wkt = projected(
+        r#"METHOD["Transverse_Mercator"],
+            PARAMETER["False_Easting",500000],
+            PARAMETER["False_Northing",0],
+            PARAMETER["Central_Meridian",-123],
+            PARAMETER["Scale_Factor",0.9996],
+            PARAMETER["Latitude_Of_Origin",0]"#,
+        EAST_NORTH,
+    );
+    assert_eq!(
+        proj(&wkt),
+        "+proj=tmerc +lat_0=0 +lon_0=-123 +k=0.9996 +x_0=500000 +y_0=0 +ellps=GRS80 +units=m +no_defs +type=crs"
+    );
+}
+
+#[test]
+fn identifiers_written_as_text() {
+    // The codes alone say what the method and the parameters are.
+    let wkt = projected(
+        r#"METHOD["TM",ID["EPSG","9807"]],
+            PARAMETER["lat",0,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG","8801"]],
+            PARAMETER["lon",9,ANGLEUNIT["degree",0.0174532925199433],ID["EPSG","8802"]],
+            PARAMETER["k",0.9996,SCALEUNIT["unity",1],ID["EPSG","8805"]],
+            PARAMETER["fe",1000,LENGTHUNIT["metre",1],ID["EPSG","8806"]],
+            PARAMETER["fn",0,LENGTHUNIT["metre",1],ID["EPSG","8807"]]"#,
+        EAST_NORTH,
+    );
+    assert_eq!(
+        proj(&wkt),
+        "+proj=tmerc +lat_0=0 +lon_0=9 +k=0.9996 +x_0=1000 +y_0=0 +ellps=GRS80 +units=m +no_defs +type=crs"
+    );
+}
+
+#[test]
 fn missing_parameters_take_their_defaults() {
     let wkt = projected(r#"METHOD["Transverse Mercator"]"#, EAST_NORTH);
     assert_eq!(
@@ -347,6 +383,43 @@ fn datum_is_named_only_when_nothing_is_lost() {
 }
 
 #[test]
+fn datum_is_known_by_its_esri_and_gdal_names() {
+    let datum = |name: &str, ellipsoid: &str| {
+        proj(&geographic(&format!(
+            r#"DATUM["{name}",ELLIPSOID[{ellipsoid}]]"#
+        )))
+    };
+    let wgs84 = r#""WGS 84",6378137,298.257223563"#;
+    assert_eq!(
+        datum("D_WGS_1984", wgs84),
+        "+proj=longlat +datum=WGS84 +no_defs +type=crs"
+    );
+    assert_eq!(
+        datum("WGS_1984", wgs84),
+        "+proj=longlat +datum=WGS84 +no_defs +type=crs"
+    );
+    assert_eq!(
+        datum(
+            "D_North_American_1927",
+            r#""Clarke 1866",6378206.4,294.978698213898"#
+        ),
+        "+proj=longlat +datum=NAD27 +no_defs +type=crs"
+    );
+    assert_eq!(
+        datum(
+            "D_North_American_1983",
+            r#""GRS 1980",6378137,298.257222101"#
+        ),
+        "+proj=longlat +datum=NAD83 +no_defs +type=crs"
+    );
+    // Another datum's ESRI name on the same ellipsoid
+    assert_eq!(
+        datum("D_JGD_2011", r#""GRS 1980",6378137,298.257222101"#),
+        "+proj=longlat +ellps=GRS80 +no_defs +type=crs"
+    );
+}
+
+#[test]
 fn ellipsoid_is_named_or_spelled_out() {
     let ellipsoid = |e: &str| {
         proj(&geographic(&format!(
@@ -394,6 +467,15 @@ fn prime_meridian_is_named_or_given_in_degrees() {
     assert_eq!(
         pm(r#"PRIMEM["Somewhere",12.5,ANGLEUNIT["degree",0.0174532925199433]]"#),
         "+proj=longlat +ellps=GRS80 +pm=12.5 +no_defs +type=crs"
+    );
+    // DD.MMSSsss, as epsg.org has exported WKT2: 9°07'54.862"W and 17°40'W
+    assert_eq!(
+        pm(r#"PRIMEM["Lisbon",-9.0754862,ANGLEUNIT["sexagesimal DMS",0.0174532925199433]]"#),
+        "+proj=longlat +ellps=GRS80 +pm=lisbon +no_defs +type=crs"
+    );
+    assert_eq!(
+        pm(r#"PRIMEM["Ferro",-17.4,ANGLEUNIT["sexagesimal DMS",0.0174532925199433]]"#),
+        "+proj=longlat +ellps=GRS80 +pm=ferro +no_defs +type=crs"
     );
 }
 
@@ -617,6 +699,17 @@ fn projections_that_only_proj_has() {
             PARAMETER["o_lon_p",-90,ANGLEUNIT["degree",0.0174532925199433]],
             PARAMETER["lon_0",0,ANGLEUNIT["degree",0.0174532925199433]]"#,
         EAST_NORTH,
+    );
+    assert_eq!(
+        proj(&wkt),
+        "+proj=ob_tran +o_proj=moll +o_lat_p=45 +o_lon_p=-90 +lon_0=0 +ellps=GRS80 +units=m +no_defs +type=crs"
+    );
+
+    // The same in grads, under the keyword that does not say what kind of
+    // unit it is
+    let wkt = wkt.replace(
+        r#"45,ANGLEUNIT["degree",0.0174532925199433]"#,
+        r#"50,UNIT["grad",0.015707963267949]"#,
     );
     assert_eq!(
         proj(&wkt),

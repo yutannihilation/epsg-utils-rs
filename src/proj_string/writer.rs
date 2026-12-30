@@ -11,12 +11,14 @@
 
 use crate::crs::*;
 use crate::error::ProjStringError;
-use crate::wkt1::known_prime_meridian_degrees;
 use crate::wkt1::mappings::UnitType;
+use crate::wkt1::{
+    esri_geodetic_datum_code, known_prime_meridian_degrees, sexagesimal_prime_meridian_degrees,
+};
 
 use super::mappings::{
     DATUMS, ELLIPSOIDS, LINEAR_UNITS, PRIME_MERIDIANS, ProjMethodMapping, Shape, US_FOOT,
-    epsg_code, equivalent_name, find_method, method_code, param_code,
+    epsg_code, equivalent_name, equivalent_parameters, find_method, method_code, param_code,
 };
 
 const DEG_TO_RAD: f64 = std::f64::consts::PI / 180.0;
@@ -467,7 +469,9 @@ impl<'a> DatumInfo<'a> {
         };
         // A longitude that matches the meridian's definition is exactly that,
         // however many digits were written.
-        if let Some(degrees) = known_prime_meridian_degrees(pm) {
+        if let Some(degrees) =
+            known_prime_meridian_degrees(pm).or_else(|| sexagesimal_prime_meridian_degrees(pm))
+        {
             return degrees;
         }
         let unit = pm.unit.as_ref().or(self.angle_unit);
@@ -479,21 +483,16 @@ impl<'a> DatumInfo<'a> {
         if self.name == "unknown" || self.prime_meridian_degrees() != 0.0 {
             return None;
         }
-        // An ensemble goes by the name of the datum it replaced, and ESRI
-        // prefixes datum names.
-        let name = self.name.strip_suffix(" ensemble").unwrap_or(self.name);
-        let name = match name.get(..2) {
-            Some(prefix) if prefix.eq_ignore_ascii_case("D_") => &name[2..],
-            _ => name,
-        };
-        let code = epsg_code(self.identifiers);
-        DATUMS
-            .iter()
-            .find(|(_, ref_code, ref_name, ellipsoid)| {
-                (code == *ref_code || equivalent_name(name, ref_name))
-                    && self.proj_ellipsoid() == Some(ellipsoid)
-            })
-            .map(|(id, ..)| *id)
+        // Each of the datums has an ellipsoid of its own.
+        let ellipsoid = self.proj_ellipsoid()?;
+        let (id, code, name, _) = DATUMS.iter().find(|datum| datum.3 == ellipsoid)?;
+        // An ensemble goes by the name of the datum it replaced.
+        let own_name = self.name.strip_suffix(" ensemble").unwrap_or(self.name);
+        let is_that_datum = epsg_code(self.identifiers) == *code
+            || equivalent_name(own_name, name)
+            // What ESRI and GDAL call it: `D_WGS_1984`, `WGS_1984`.
+            || esri_geodetic_datum_code(self.name) == Some(*code);
+        is_that_datum.then_some(*id)
     }
 
     fn write_ellipsoid(&self, out: &mut ProjString) {
@@ -626,9 +625,17 @@ impl<'a> Conversion<'a> {
             .map(|(_, p)| *p)
     }
 
-    /// The parameter with this EPSG code, or else this name.
+    /// The parameter with this EPSG code, or else this name, or else a name
+    /// that PROJ takes for it.
     fn param(&self, name: &str, code: i32) -> Option<&'a MapProjectionParameter> {
-        self.by_code(code).or_else(|| self.by_name(name))
+        self.by_code(code)
+            .or_else(|| self.by_name(name))
+            .or_else(|| {
+                self.params
+                    .iter()
+                    .find(|(_, p)| equivalent_parameters(name, &p.name))
+                    .map(|(_, p)| *p)
+            })
     }
 
     /// The value of an angle in degrees; 0 when the parameter is absent.
@@ -880,9 +887,27 @@ fn write_conversion(
             out.token(token);
         }
         for (_, p) in &conversion.params {
-            let value = match p.unit.as_ref().map(|unit| &unit.keyword) {
-                Some(UnitKeyword::LengthUnit) => to_metres(p),
-                Some(UnitKeyword::AngleUnit) => to_degrees(p),
+            // PROJ goes by the keyword of the unit and, for plain `UNIT`, by
+            // these few names.
+            let is_named = |unit: &Unit, names: [&str; 2]| {
+                unit.keyword == UnitKeyword::Unit
+                    && names
+                        .iter()
+                        .any(|name| unit.name.eq_ignore_ascii_case(name))
+            };
+            let value = match &p.unit {
+                Some(unit)
+                    if unit.keyword == UnitKeyword::LengthUnit
+                        || is_named(unit, ["metre", "meter"]) =>
+                {
+                    to_metres(p)
+                }
+                Some(unit)
+                    if unit.keyword == UnitKeyword::AngleUnit
+                        || is_named(unit, ["degree", "grad"]) =>
+                {
+                    to_degrees(p)
+                }
                 _ => p.value,
             };
             out.number(&p.name, value);

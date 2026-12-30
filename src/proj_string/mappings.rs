@@ -74,15 +74,15 @@ fn canonical(name: &str) -> impl Iterator<Item = u8> + '_ {
     })
 }
 
-/// The EPSG code among `identifiers`, or 0.
+/// The EPSG code among `identifiers`, or 0. A code may be written as text
+/// (`ID["EPSG","9807"]`).
 pub(crate) fn epsg_code(identifiers: &[Identifier]) -> i32 {
     identifiers
         .iter()
-        .find_map(|id| match id.authority_unique_id {
-            AuthorityId::Number(n) if id.authority_name.eq_ignore_ascii_case("EPSG") => {
-                Some(n as i32)
-            }
-            _ => None,
+        .filter(|id| id.authority_name.eq_ignore_ascii_case("EPSG"))
+        .find_map(|id| match &id.authority_unique_id {
+            AuthorityId::Number(n) => Some(*n as i32),
+            AuthorityId::Text(text) => text.trim().parse().ok(),
         })
         .unwrap_or(0)
 }
@@ -106,7 +106,66 @@ pub(crate) fn method_code(name: &str, identifiers: &[Identifier]) -> i32 {
 
 /// The EPSG code of a parameter, or 0.
 pub(crate) fn param_code(name: &str, identifiers: &[Identifier]) -> i32 {
-    code(EPSG_PARAM_NAME_CODES, name, identifiers)
+    match code(EPSG_PARAM_NAME_CODES, name, identifiers) {
+        // Two names that PROJ takes besides the EPSG ones.
+        0 if equivalent_name(name, "Latitude of origin") => 8801,
+        0 if equivalent_name(name, "Scale factor") => 8805,
+        code => code,
+    }
+}
+
+/// Parameter names that PROJ takes for one another when a parameter is found
+/// neither by its code nor by its name: mostly the WKT1 names, which ESRI
+/// also writes in WKT2. From PROJ's `areEquivalentParameters()`.
+static EQUIVALENT_PARAMETERS: &[&[&str]] = &[
+    &["latitude_of_point_1", "Latitude_Of_1st_Point"],
+    &["longitude_of_point_1", "Longitude_Of_1st_Point"],
+    &["latitude_of_point_2", "Latitude_Of_2nd_Point"],
+    &["longitude_of_point_2", "Longitude_Of_2nd_Point"],
+    &["satellite_height", "height"],
+    &[
+        "False easting",
+        "Easting at false origin",
+        "Easting at projection centre",
+    ],
+    &[
+        "False northing",
+        "Northing at false origin",
+        "Northing at projection centre",
+    ],
+    &[
+        "Scale factor at natural origin",
+        "scale_factor",
+        "Scale factor on initial line",
+        "Scale factor at projection centre",
+        "Scale factor on pseudo standard parallel",
+    ],
+    &[
+        "latitude_of_origin",
+        "latitude_of_center",
+        "Latitude of natural origin",
+        "Latitude of false origin",
+        "Latitude of projection centre",
+        "Central_Parallel",
+    ],
+    &[
+        "central_meridian",
+        "longitude_of_center",
+        "Longitude of natural origin",
+        "Longitude of false origin",
+        "Longitude of projection centre",
+        "Longitude of origin",
+    ],
+    &["Azimuth of initial line", "Azimuth at projection centre"],
+    &["pseudo_standard_parallel_1", "standard_parallel_1"],
+];
+
+/// Whether two parameter names are in one group of [`EQUIVALENT_PARAMETERS`].
+pub(crate) fn equivalent_parameters(a: &str, b: &str) -> bool {
+    let has = |group: &[&str], name| group.iter().any(|n| equivalent_name(n, name));
+    EQUIVALENT_PARAMETERS
+        .iter()
+        .any(|group| has(group, a) && has(group, b))
 }
 
 /// The table entry for a method, by EPSG code or else by name.

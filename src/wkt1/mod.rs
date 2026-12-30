@@ -6,7 +6,10 @@ pub(crate) mod mappings;
 pub(crate) mod mappings_data;
 mod parser;
 
-pub(crate) use parser::{known_prime_meridian_degrees, parse};
+pub(crate) use parser::{
+    esri_geodetic_datum_code, known_prime_meridian_degrees, parse,
+    sexagesimal_prime_meridian_degrees,
+};
 
 #[cfg(test)]
 mod tests;
