@@ -16,10 +16,12 @@ This crate provides three main capabilities:
 ### Look up EPSG code
 
 ```rust
-// Get WKT2 representation (requires "wkt2-definitions" feature, enabled by default)
+// Both lookups require the "definitions" feature, which is enabled by default.
+
+// Get WKT2 representation
 let wkt = epsg_utils::epsg_to_wkt2(6678).unwrap();
 
-// Get PROJJSON representation (requires "projjson-definitions" feature, enabled by default)
+// Get PROJJSON representation (converted from the embedded WKT2 on each call)
 let projjson = epsg_utils::epsg_to_projjson(6678).unwrap();
 ```
 
@@ -68,7 +70,7 @@ PROJ.
 ### Parse PROJJSON
 
 ```rust
-let crs = epsg_utils::parse_projjson(projjson).unwrap();
+let crs = epsg_utils::parse_projjson(&projjson).unwrap();
 assert_eq!(crs.name, "JGD2024 / Japan Plane Rectangular CS X");
 ```
 

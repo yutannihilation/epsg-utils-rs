@@ -1,8 +1,8 @@
-//! Shared infrastructure for chunked gzip-compressed EPSG definitions.
+//! Reader for the chunked gzip-compressed EPSG definitions.
 //!
 //! # Binary format
 //!
-//! Each `.bin` file has the following layout (all integers little-endian):
+//! `wkt2_definitions.bin` has the following layout (all integers little-endian):
 //!
 //! ```text
 //! ┌─────────────────────────────────────────────────────┐
@@ -45,8 +45,8 @@ use flate2::read::GzDecoder;
 
 /// A lazily-decompressed, chunked definition store.
 ///
-/// Constructed once per definition type (WKT2 / PROJJSON) and stored in a
-/// `LazyLock`. The raw bytes come from `include_bytes!`.
+/// Constructed once and stored in a `LazyLock`. The raw bytes come from
+/// `include_bytes!`.
 pub(crate) struct ChunkedStore {
     /// The full `.bin` file contents (embedded at compile time).
     data: &'static [u8],
@@ -125,6 +125,12 @@ impl ChunkedStore {
             }
         }
         None
+    }
+
+    /// Iterate over every EPSG code in the index, in ascending order.
+    #[cfg(test)]
+    pub(crate) fn codes(&self) -> impl Iterator<Item = i32> {
+        (0..self.entry_count as usize).map(|i| self.read_entry(i).code)
     }
 
     /// Read the `i`-th entry from the entry index.

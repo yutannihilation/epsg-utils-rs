@@ -33,8 +33,8 @@ fn main() {
 
     println!("Found {} CRS files", files.len());
 
-    // Parse all CRS files into (code, wkt, projjson) triples.
-    let mut entries: Vec<(i32, String, String)> = Vec::new();
+    // Keep the CRS files this crate can parse, as (code, wkt) pairs.
+    let mut entries: Vec<(i32, String)> = Vec::new();
     let mut skipped = 0u32;
 
     for filename in &files {
@@ -43,17 +43,11 @@ fn main() {
             .unwrap_or_else(|e| panic!("Failed to read {}: {e}", path.display()));
         let wkt = wkt.trim().to_string();
 
-        let crs = match epsg_utils::parse_wkt2(&wkt) {
-            Ok(crs) => crs,
-            Err(e) => {
-                eprintln!("  WARN: skipping {} (parse error: {e})", filename);
-                skipped += 1;
-                continue;
-            }
-        };
-
-        let projjson = serde_json::to_string(&crs.to_projjson())
-            .unwrap_or_else(|e| panic!("Failed to serialize {}: {e}", path.display()));
+        if let Err(e) = epsg_utils::parse_wkt2(&wkt) {
+            eprintln!("  WARN: skipping {} (parse error: {e})", filename);
+            skipped += 1;
+            continue;
+        }
 
         let code: i32 = filename
             .strip_prefix("EPSG-CRS-")
@@ -61,30 +55,15 @@ fn main() {
             .and_then(|s| s.parse().ok())
             .unwrap_or_else(|| panic!("Cannot extract EPSG code from {filename}"));
 
-        entries.push((code, wkt, projjson));
+        entries.push((code, wkt));
     }
 
     // Sort by code so the entry index supports binary search at runtime.
-    entries.sort_by_key(|(code, _, _)| *code);
+    entries.sort_by_key(|(code, _)| *code);
 
-    let count = entries.len();
+    write_chunked_bin("src/wkt2_definitions.bin", &entries);
 
-    write_chunked_bin(
-        "src/wkt2_definitions.bin",
-        &entries
-            .iter()
-            .map(|(c, w, _)| (*c, w.as_str()))
-            .collect::<Vec<_>>(),
-    );
-    write_chunked_bin(
-        "src/projjson_definitions.bin",
-        &entries
-            .iter()
-            .map(|(c, _, j)| (*c, j.as_str()))
-            .collect::<Vec<_>>(),
-    );
-
-    println!("{count} CRS entries generated, {skipped} files skipped");
+    println!("{skipped} files skipped");
 }
 
 /// Write a chunked `.bin` file.
@@ -98,8 +77,8 @@ fn main() {
 ///                                           u32 offset_in_chunk, u32 len)
 /// [data section]   concatenated gzip streams
 /// ```
-fn write_chunked_bin(path: &str, entries: &[(i32, &str)]) {
-    let chunks: Vec<&[(i32, &str)]> = entries.chunks(CHUNK_SIZE).collect();
+fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
+    let chunks: Vec<&[(i32, String)]> = entries.chunks(CHUNK_SIZE).collect();
     let chunk_count = chunks.len() as u32;
     let entry_count = entries.len() as u32;
 
@@ -123,11 +102,11 @@ fn write_chunked_bin(path: &str, entries: &[(i32, &str)]) {
         // Concatenate all entry strings in this chunk (no separator needed;
         // entries are located by offset + length).
         let mut blob = String::new();
-        for &(code, text) in *chunk {
+        for (code, text) in *chunk {
             let offset_in_chunk = blob.len();
             blob.push_str(text);
             entry_infos.push(EntryInfo {
-                code,
+                code: *code,
                 chunk_id: chunk_id as u32,
                 offset_in_chunk: offset_in_chunk as u32,
                 len: text.len() as u32,

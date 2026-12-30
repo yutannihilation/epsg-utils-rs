@@ -11,9 +11,7 @@ pub fn epsg_to_wkt2(code: i32) -> Result<String, JsValue> {
 /// Look up the PROJJSON representation of an EPSG code.
 #[wasm_bindgen]
 pub fn epsg_to_projjson(code: i32) -> Result<String, JsValue> {
-    epsg_utils::epsg_to_projjson(code)
-        .map(|s| s.to_string())
-        .map_err(|e| JsValue::from_str(&e.to_string()))
+    epsg_utils::epsg_to_projjson(code).map_err(|e| JsValue::from_str(&e.to_string()))
 }
 
 /// Parse a WKT2 string and return the PROJJSON representation.
