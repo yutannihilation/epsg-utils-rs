@@ -5,7 +5,7 @@
 
 use serde_json::{Map, Value, json};
 
-use super::same_in_degrees;
+use super::{ellipsoidal_angle_unit, same_in_degrees};
 use crate::crs::*;
 
 // ---------------------------------------------------------------------------
@@ -632,18 +632,6 @@ fn implied_parameter_unit(name: &str) -> &'static str {
 // ---------------------------------------------------------------------------
 // Coordinate System
 // ---------------------------------------------------------------------------
-
-/// The unit of the latitude and longitude axes of an ellipsoidal coordinate
-/// system, which is also that of a prime meridian that gives none.
-fn ellipsoidal_angle_unit(cs: &CoordinateSystem) -> Option<&Unit> {
-    if cs.cs_type != CsType::Ellipsoidal {
-        return None;
-    }
-    cs.axes
-        .first()
-        .and_then(|axis| axis.unit.as_ref())
-        .or(cs.cs_unit.as_ref())
-}
 
 fn cs_to_json(cs: &CoordinateSystem) -> Value {
     let mut obj = Map::new();

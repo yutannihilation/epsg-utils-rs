@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::same_in_degrees;
+use super::{ellipsoidal_angle_unit, same_in_degrees};
 use crate::crs::*;
 use crate::error::ParseError;
 
@@ -128,9 +128,9 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
         .get("coordinate_system")
         .map(parse_coordinate_system)
         .transpose()?
-        .filter(|cs| cs.cs_type == CsType::Ellipsoidal)
-        .and_then(|cs| cs.axes.into_iter().next())
-        .and_then(|axis| axis.unit);
+        .as_ref()
+        .and_then(ellipsoidal_angle_unit)
+        .cloned();
 
     // PROJJSON gives a bare longitude in degrees, but a `PrimeMeridian` without
     // a unit is in the unit of the axes, so name the degree where the two differ.

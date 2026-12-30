@@ -821,6 +821,20 @@ mod tests {
             );
             assert_eq!(longitude_json(&crs), longitude);
         }
+
+        // The unit of the axes is not that of a height axis, wherever that is.
+        let mut j = parse_with_prime_meridian(r#""degree""#, "10").to_projjson();
+        let height = serde_json::json!({
+            "name": "Ellipsoidal height", "abbreviation": "h", "direction": "up", "unit": "metre"
+        });
+        j["base_crs"]["coordinate_system"]["axis"]
+            .as_array_mut()
+            .unwrap()
+            .insert(0, height);
+        let crs = crate::parse_projjson(&j.to_string()).unwrap();
+        let unit = crs.base_geodetic_crs.ellipsoidal_cs_unit.as_ref().unwrap();
+        assert_eq!(unit.name, "degree");
+        assert!(crs.to_string().contains(r#"PRIMEM["Foo",10]"#));
     }
 
     /// A WKT2 `PRIMEM` without a unit is in the unit of the axes, which PROJJSON
@@ -850,6 +864,29 @@ mod tests {
             ));
             j["datum"]["prime_meridian"]["longitude"].take()
         };
+        // A 3D CRS that lists its height first, and a geocentric one.
+        let height_first = |unit: &str| {
+            let mut j = parse_to_projjson(&format!(
+                r#"GEOGCRS["x",
+                    DATUM["d",ELLIPSOID["e",6378137,298.257]],
+                    PRIMEM["Foo",10],
+                    CS[ellipsoidal,3],
+                    AXIS["ellipsoidal height (h)",up,LENGTHUNIT["metre",1]],
+                    AXIS["latitude",north{unit}],
+                    AXIS["longitude",east{unit}]]"#
+            ));
+            j["datum"]["prime_meridian"]["longitude"].take()
+        };
+        let geocentric = parse_to_projjson(
+            r#"GEODCRS["x",
+                DATUM["d",ELLIPSOID["e",6378137,298.257]],
+                PRIMEM["Foo",10],
+                CS[Cartesian,3],
+                AXIS["(X)",geocentricX],
+                AXIS["(Y)",geocentricY],
+                AXIS["(Z)",geocentricZ],
+                LENGTHUNIT["metre",1]]"#,
+        );
         let grad = r#",ANGLEUNIT["grad",0.0157079632679489]"#;
         let degree = r#",ANGLEUNIT["degree",0.0174532925199433]"#;
         let foo = r#"PRIMEM["Foo",10]"#;
@@ -860,11 +897,14 @@ mod tests {
 
         assert_eq!(projected(foo, grad), in_grads);
         assert_eq!(geographic(foo, grad), in_grads);
+        assert_eq!(height_first(grad), in_grads);
 
-        // In degrees: the axes are, the base CRS has no unit, or the meridian says so.
+        // In degrees: the axes are, there is no angle unit, or the meridian says so.
         assert_eq!(projected(foo, degree), 10.0);
         assert_eq!(projected(foo, ""), 10.0);
         assert_eq!(geographic(foo, degree), 10.0);
+        assert_eq!(height_first(degree), 10.0);
+        assert_eq!(geocentric["datum"]["prime_meridian"]["longitude"], 10.0);
         assert_eq!(
             projected(
                 r#"PRIMEM["Foo",10,ANGLEUNIT["degree",0.0174532925199433]]"#,
