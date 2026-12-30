@@ -105,7 +105,7 @@ impl Crs {
     /// # Example
     ///
     /// ```
-    /// # #[cfg(feature = "wkt2-definitions")]
+    /// # #[cfg(feature = "definitions")]
     /// # {
     /// let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(6678).unwrap()).unwrap();
     /// assert_eq!(

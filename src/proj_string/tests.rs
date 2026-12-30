@@ -101,7 +101,7 @@ fn names_are_compared_like_proj() {
 // The embedded EPSG definitions
 // ---------------------------------------------------------------------------
 
-#[cfg(feature = "wkt2-definitions")]
+#[cfg(feature = "definitions")]
 fn epsg(code: i32) -> Result<String, ProjStringError> {
     parse_wkt2(crate::epsg_to_wkt2(code).unwrap())
         .unwrap()
@@ -109,7 +109,7 @@ fn epsg(code: i32) -> Result<String, ProjStringError> {
 }
 
 #[test]
-#[cfg(feature = "wkt2-definitions")]
+#[cfg(feature = "definitions")]
 fn epsg_definitions() {
     #[rustfmt::skip]
     let expected: &[(i32, &str)] = &[
@@ -169,7 +169,7 @@ fn epsg_definitions() {
 }
 
 #[test]
-#[cfg(feature = "wkt2-definitions")]
+#[cfg(feature = "definitions")]
 fn epsg_definitions_without_a_proj_string() {
     // MSL height: a vertical CRS on its own
     assert!(matches!(
@@ -196,9 +196,9 @@ fn epsg_definitions_without_a_proj_string() {
 }
 
 #[test]
-#[cfg(feature = "projjson-definitions")]
+#[cfg(feature = "definitions")]
 fn from_projjson() {
-    let crs = crate::parse_projjson(crate::epsg_to_projjson(6678).unwrap()).unwrap();
+    let crs = crate::parse_projjson(&crate::epsg_to_projjson(6678).unwrap()).unwrap();
     assert_eq!(
         crs.to_proj_string().unwrap(),
         "+proj=tmerc +lat_0=40 +lon_0=140.833333333334 +k=0.9999 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs +type=crs"

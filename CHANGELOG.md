@@ -28,9 +28,9 @@
   `+k_0` for some projections, which proj4rs does not read): 8,997 of the
   9,429 embedded EPSG definitions have a PROJ string, each byte-identical to
   what PROJ 9.8.1 writes for the same WKT2 once its `+k_0` is `+k`. A PROJ
-  string holds less than WKT2: no datum shift (`+towgs84` / `+nadgrids`) and no axis order. It returns the new
-  `ProjStringError` for a vertical CRS on its own and for projection methods
-  PROJ has no equivalent of. The rules and tables are ported from
+  string holds less than WKT2: no datum shift (`+towgs84` / `+nadgrids`) and
+  no axis order. It returns the new `ProjStringError` for a vertical CRS on
+  its own and for projection methods PROJ has no equivalent of. The rules and tables are ported from
   [PROJ](https://github.com/OSGeo/PROJ) (MIT).
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
@@ -40,7 +40,19 @@
 - `ParseError` has six new variants (emitted only by the WKT1 parser). The
   enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
   need new arms even if you never call `parse_wkt1()`; code using a `_` arm
-  or `Display` is unaffected. No other existing API changed.
+  or `Display` is unaffected.
+- `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
+  is no longer embedded in the crate; it is converted from the embedded WKT2
+  definition on each call, with the same output as before. This removes about
+  700 KB of embedded data (#17).
+- The `wkt2-definitions` and `projjson-definitions` features are merged into a
+  single `definitions` feature (enabled by default), which enables both
+  `epsg_to_wkt2()` and `epsg_to_projjson()`.
+
+### Other changes
+
+- The embedded EPSG definitions take about 110 KB less space, with the same
+  content and no API change (#18).
 
 ## [v0.0.4] (2026-12-24)
 

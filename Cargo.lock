@@ -62,7 +62,6 @@ version = "0.1.0"
 dependencies = [
  "epsg-utils",
  "flate2",
- "serde_json",
 ]
 
 [[package]]

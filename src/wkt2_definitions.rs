@@ -18,3 +18,9 @@ static STORE: LazyLock<ChunkedStore> =
 pub(crate) fn lookup(code: i32) -> Option<&'static str> {
     STORE.lookup(code)
 }
+
+/// Every embedded EPSG code, in ascending order.
+#[cfg(test)]
+pub(crate) fn codes() -> impl Iterator<Item = i32> {
+    STORE.codes()
+}
