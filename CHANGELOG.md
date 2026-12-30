@@ -37,6 +37,12 @@
   single `definitions` feature (enabled by default), which enables both
   `epsg_to_wkt2()` and `epsg_to_projjson()`.
 
+### Other changes
+
+- The embedded EPSG definitions take about 110 KB less space, with the same
+  content and no API change: the lookup index now stores only the EPSG code of
+  each entry (#18).
+
 ## [v0.0.4] (2026-12-24)
 
 - Update the EPSG Dataset to v13.113 (#14)
