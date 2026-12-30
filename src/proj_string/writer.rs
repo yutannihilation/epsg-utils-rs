@@ -3,8 +3,6 @@
 //! This follows what PROJ itself writes for a CRS (`projinfo -o PROJ`), which
 //! is a port of `Conversion::_exportToPROJString()`, the
 //! `_exportToPROJString()` of the CRS classes, and the helpers around them.
-//! The one thing written differently is the scale factor: see
-//! [`ProjString::push`].
 //!
 //! Parts follow PROJ, Copyright (c) 2018, Even Rouault. See
 //! THIRD-PARTY-LICENSES.txt.
@@ -66,10 +64,7 @@ impl Crs {
     ///
     /// The result is what PROJ itself writes for the CRS (`projinfo -o PROJ`),
     /// for use with software that takes PROJ strings but not WKT2 or PROJJSON,
-    /// such as [proj4rs](https://crates.io/crates/proj4rs) or proj4js. The
-    /// one difference is the scale factor, which is always `+k`: PROJ writes
-    /// `+k_0` for some projections, which means the same to PROJ and proj4js
-    /// but which proj4rs does not read.
+    /// such as [proj4rs](https://crates.io/crates/proj4rs) or proj4js.
     ///
     /// # What a PROJ string cannot say
     ///
@@ -202,24 +197,17 @@ struct ProjString {
 }
 
 impl ProjString {
-    /// The scale factor is always `+k`, also where PROJ writes `+k_0`. PROJ
-    /// and proj4js read either; proj4rs reads only `+k`, and takes the scale
-    /// for 1 when it finds `+k_0`.
-    fn push(&mut self, key: &str, value: Option<String>) {
-        let key = if key == "k_0" { "k" } else { key };
-        self.params.push((key.to_string(), value));
-    }
-
     fn flag(&mut self, key: &str) {
-        self.push(key, None);
+        self.params.push((key.to_string(), None));
     }
 
     fn text(&mut self, key: &str, value: &str) {
-        self.push(key, Some(value.to_string()));
+        self.params.push((key.to_string(), Some(value.to_string())));
     }
 
     fn number(&mut self, key: &str, value: f64) {
-        self.push(key, Some(format_number(value)));
+        self.params
+            .push((key.to_string(), Some(format_number(value))));
     }
 
     /// Add `key=value` or `key` as PROJ's own tables and names spell it.
@@ -824,7 +812,7 @@ fn write_conversion(
                 out.number("lat_0", conversion.degrees(LATITUDE_OF_PROJECTION_CENTRE));
                 out.number("lon_0", conversion.degrees(LONGITUDE_OF_PROJECTION_CENTRE));
                 out.number(
-                    "k",
+                    "k_0",
                     conversion
                         .scale(SCALE_FACTOR_AT_PROJECTION_CENTRE)
                         .unwrap_or(0.0),
@@ -927,7 +915,7 @@ fn write_conversion(
         out.number("lat_0", degrees("Latitude_Of_Center"));
         out.number("lon_0", degrees("Longitude_Of_Center"));
         out.number("azi", degrees("Azimuth"));
-        out.number("k", std::f64::consts::SQRT_2 * scale);
+        out.number("k_0", std::f64::consts::SQRT_2 * scale);
         out.number("rot", degrees("XY_Plane_Rotation"));
         out.number("x_0", metres("False_Easting"));
         out.number("y_0", metres("False_Northing"));

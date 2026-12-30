@@ -24,13 +24,12 @@
   `GeogCrs`, `GeodCrs`, and `CompoundCrs`) writes a CRS as a PROJ string, e.g.
   `+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs +type=crs`, for software
   that takes those, such as proj4rs and proj4js. The output is what PROJ
-  itself writes, except that the scale factor is always `+k` (PROJ writes
-  `+k_0` for some projections, which proj4rs does not read): 8,997 of the
-  9,429 embedded EPSG definitions have a PROJ string, each byte-identical to
-  what PROJ 9.8.1 writes for the same WKT2 once its `+k_0` is `+k`. A PROJ
-  string holds less than WKT2: no datum shift (`+towgs84` / `+nadgrids`) and
-  no axis order. It returns the new `ProjStringError` for a vertical CRS on
-  its own and for projection methods PROJ has no equivalent of. The rules and tables are ported from
+  itself writes: 8,997 of the 9,429 embedded EPSG definitions have a PROJ
+  string, each byte-identical to what PROJ 9.8.1 writes for the same WKT2.
+  A PROJ string holds less than WKT2: no datum shift (`+towgs84` /
+  `+nadgrids`) and no axis order. It returns the new `ProjStringError` for a
+  vertical CRS on its own and for projection methods PROJ has no equivalent
+  of. The rules and tables are ported from
   [PROJ](https://github.com/OSGeo/PROJ) (MIT).
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
