@@ -5,6 +5,7 @@
 
 use serde_json::{Map, Value, json};
 
+use super::same_in_degrees;
 use crate::crs::*;
 
 // ---------------------------------------------------------------------------
@@ -65,14 +66,12 @@ impl GeogCrs {
         obj.insert("type".into(), json!("GeographicCRS"));
         obj.insert("name".into(), json!(self.name));
 
-        match &self.datum {
-            Datum::ReferenceFrame(rf) => {
-                obj.insert("datum".into(), datum_to_json(rf, self.dynamic.as_ref()));
-            }
-            Datum::Ensemble(ens) => {
-                obj.insert("datum_ensemble".into(), ensemble_to_json(ens));
-            }
-        }
+        insert_datum(
+            &mut obj,
+            &self.datum,
+            self.dynamic.as_ref(),
+            self.coordinate_system.prime_meridian_unit(),
+        );
 
         if let Some(ref dynamic) = self.dynamic
             && let Some(ref model) = dynamic.deformation_model
@@ -106,14 +105,12 @@ impl GeodCrs {
         obj.insert("type".into(), json!("GeodeticCRS"));
         obj.insert("name".into(), json!(self.name));
 
-        match &self.datum {
-            Datum::ReferenceFrame(rf) => {
-                obj.insert("datum".into(), datum_to_json(rf, self.dynamic.as_ref()));
-            }
-            Datum::Ensemble(ens) => {
-                obj.insert("datum_ensemble".into(), ensemble_to_json(ens));
-            }
-        }
+        insert_datum(
+            &mut obj,
+            &self.datum,
+            self.dynamic.as_ref(),
+            self.coordinate_system.prime_meridian_unit(),
+        );
 
         if let Some(ref dynamic) = self.dynamic
             && let Some(ref model) = dynamic.deformation_model
@@ -261,14 +258,14 @@ fn base_crs_to_json(base: &BaseGeodeticCrs, dimension: u8) -> Value {
     obj.insert("type".into(), json!(crs_type));
     obj.insert("name".into(), json!(base.name));
 
-    match &base.datum {
-        Datum::ReferenceFrame(rf) => {
-            obj.insert("datum".into(), datum_to_json(rf, base.dynamic.as_ref()));
-        }
-        Datum::Ensemble(ens) => {
-            obj.insert("datum_ensemble".into(), ensemble_to_json(ens));
-        }
-    }
+    // Without a unit of the base CRS, a prime meridian that has none is in
+    // degrees, even if the axes are written in grads below.
+    insert_datum(
+        &mut obj,
+        &base.datum,
+        base.dynamic.as_ref(),
+        base.ellipsoidal_cs_unit.as_ref(),
+    );
 
     // deformation_models live on the CRS in PROJJSON, not inside the datum
     if let Some(ref dynamic) = base.dynamic
@@ -399,7 +396,31 @@ fn base_vert_crs_to_json(base: &BaseVertCrs) -> Value {
 // Datum
 // ---------------------------------------------------------------------------
 
-fn datum_to_json(rf: &GeodeticReferenceFrame, dynamic: Option<&DynamicCrs>) -> Value {
+/// Insert the datum of a geodetic CRS as `datum` or `datum_ensemble`.
+///
+/// `angle_unit` is the unit of a prime meridian that gives none, unless that is
+/// the degree.
+fn insert_datum(
+    obj: &mut Map<String, Value>,
+    datum: &Datum,
+    dynamic: Option<&DynamicCrs>,
+    angle_unit: Option<&Unit>,
+) {
+    match datum {
+        Datum::ReferenceFrame(rf) => {
+            obj.insert("datum".into(), datum_to_json(rf, dynamic, angle_unit));
+        }
+        Datum::Ensemble(ens) => {
+            obj.insert("datum_ensemble".into(), ensemble_to_json(ens));
+        }
+    }
+}
+
+fn datum_to_json(
+    rf: &GeodeticReferenceFrame,
+    dynamic: Option<&DynamicCrs>,
+    angle_unit: Option<&Unit>,
+) -> Value {
     let mut obj = Map::new();
 
     if let Some(dyn_crs) = dynamic {
@@ -424,7 +445,10 @@ fn datum_to_json(rf: &GeodeticReferenceFrame, dynamic: Option<&DynamicCrs>) -> V
     obj.insert("ellipsoid".into(), ellipsoid_to_json(&rf.ellipsoid));
 
     if let Some(ref pm) = rf.prime_meridian {
-        obj.insert("prime_meridian".into(), prime_meridian_to_json(pm));
+        obj.insert(
+            "prime_meridian".into(),
+            prime_meridian_to_json(pm, angle_unit),
+        );
     }
 
     insert_ids(&mut obj, &rf.identifiers);
@@ -504,12 +528,19 @@ fn ellipsoid_to_json(e: &Ellipsoid) -> Value {
     Value::Object(obj)
 }
 
-fn prime_meridian_to_json(pm: &PrimeMeridian) -> Value {
+/// A `PrimeMeridian` without a unit is in `angle_unit`, the angle unit that its
+/// CRS gives for all its axes, or in degrees if there is none. PROJJSON gives a
+/// bare longitude in degrees whatever the CRS, so that unit is named where the
+/// two differ.
+fn prime_meridian_to_json(pm: &PrimeMeridian, angle_unit: Option<&Unit>) -> Value {
+    let implied_unit = angle_unit.filter(|unit| !same_in_degrees(pm.irm_longitude, unit));
+    let unit = pm.unit.as_ref().or(implied_unit);
+
     let mut obj = Map::new();
     obj.insert("name".into(), json!(pm.name));
     obj.insert(
         "longitude".into(),
-        value_with_optional_unit(pm.irm_longitude, pm.unit.as_ref()),
+        value_with_optional_unit(pm.irm_longitude, unit),
     );
     insert_ids(&mut obj, &pm.identifiers);
     Value::Object(obj)
@@ -687,7 +718,7 @@ fn unit_to_json(unit: &Unit) -> Value {
     // Use shorthand for well-known units
     match (unit.name.as_str(), unit.conversion_factor) {
         ("metre", Some(1.0)) => return json!("metre"),
-        ("degree", Some(f)) if (f - 0.0174532925199433).abs() < 1e-15 => {
+        ("degree", Some(f)) if (f - DEGREE).abs() < 1e-15 => {
             return json!("degree");
         }
         ("unity", Some(1.0)) => return json!("unity"),

@@ -141,3 +141,65 @@ impl std::fmt::Display for ParseError {
 }
 
 impl std::error::Error for ParseError {}
+
+/// Why a CRS could not be written as a PROJ string by
+/// [`Crs::to_proj_string`](crate::Crs::to_proj_string).
+#[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
+pub enum ProjStringError {
+    /// The CRS is of a kind that a PROJ string cannot describe, such as a
+    /// vertical CRS on its own.
+    UnsupportedCrs {
+        /// What about the CRS is not supported.
+        reason: &'static str,
+    },
+    /// The map projection method has no PROJ equivalent.
+    UnsupportedMethod {
+        /// The name of the method.
+        name: String,
+    },
+    /// The PROJ projection cannot take a value that the method allows, e.g.
+    /// a false easting for Transverse Mercator (South Orientated).
+    UnsupportedParameterValue {
+        /// The name of the method.
+        method: String,
+        /// The EPSG name of the parameter.
+        name: String,
+        /// The value, in degrees, metres, or as a plain number.
+        value: f64,
+    },
+    /// A unit that the PROJ string cannot carry where it is needed, e.g.
+    /// anything but metres for a geocentric CRS.
+    UnsupportedUnit {
+        /// The name of the unit.
+        name: String,
+    },
+}
+
+impl std::fmt::Display for ProjStringError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ProjStringError::UnsupportedCrs { reason } => {
+                write!(f, "{reason} cannot be written as a PROJ string")
+            }
+            ProjStringError::UnsupportedMethod { name } => {
+                write!(f, "projection method '{name}' has no PROJ equivalent")
+            }
+            ProjStringError::UnsupportedParameterValue {
+                method,
+                name,
+                value,
+            } => {
+                write!(
+                    f,
+                    "value {value} of parameter '{name}' of projection method '{method}' cannot be written as a PROJ string"
+                )
+            }
+            ProjStringError::UnsupportedUnit { name } => {
+                write!(f, "unit '{name}' cannot be written as a PROJ string here")
+            }
+        }
+    }
+}
+
+impl std::error::Error for ProjStringError {}

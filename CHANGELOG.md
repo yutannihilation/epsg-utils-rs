@@ -20,6 +20,17 @@
   [PROJ](https://github.com/OSGeo/PROJ) (MIT); the ESRI aliases derive from
   [projection-engine-db-doc](https://github.com/Esri/projection-engine-db-doc)
   (Apache 2.0).
+- **PROJ strings**: `Crs::to_proj_string()` (also on `ProjectedCrs`,
+  `GeogCrs`, `GeodCrs`, and `CompoundCrs`) writes a CRS as a PROJ string, e.g.
+  `+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs +type=crs`, for software
+  that takes those, such as proj4rs and proj4js. The output is what PROJ
+  itself writes: 8,997 of the 9,429 embedded EPSG definitions have a PROJ
+  string, each byte-identical to what PROJ 9.8.1 writes for the same WKT2.
+  A PROJ string holds less than WKT2: no datum shift (`+towgs84` /
+  `+nadgrids`) and no axis order. It returns the new `ProjStringError` for a
+  vertical CRS on its own and for projection methods PROJ has no equivalent
+  of. The rules and tables are ported from
+  [PROJ](https://github.com/OSGeo/PROJ) (MIT).
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
 
@@ -27,7 +38,23 @@
 
 - `parse_wkt2()` no longer drops `DEFININGTRANSFORMATION`, so `to_wkt2()`
   keeps it. 162 of the embedded EPSG definitions have one (e.g. EPSG:2932).
-  PROJJSON and WKT1 have no counterpart, so it is still dropped there (#20).
+  PROJJSON, WKT1 and PROJ strings have no counterpart, so it is dropped there
+  (#20).
+- `parse_projjson()` now reads a prime meridian longitude given as a bare
+  number as degrees, which is what it is in PROJJSON. It was taken to be in the
+  unit of the axes of the base CRS, so a meridian other than Greenwich in a CRS
+  in grads came out wrong: `to_wkt2()` wrote `"longitude": 10` as
+  `PRIMEM["Foo",10]`, which is 10 grads. The parsed `PrimeMeridian` now has the
+  degree as its `unit` in that case, and `to_wkt2()` writes it. Nothing changes
+  for a CRS in degrees.
+- `to_projjson()` now writes the unit of a prime meridian whose WKT2 `PRIMEM`
+  has none, if the CRS gives an angle unit other than the degree for all its
+  axes (after the `AXIS` nodes, or in `BASEGEOGCRS`). Such a longitude is in
+  that unit, but was written as a bare number, which is degrees. A unit on each
+  `AXIS` is not used for this, as in PROJ.
+- `parse_projjson()` now takes the angle unit of a `base_crs` from its latitude
+  and longitude axes. It took the unit of the first axis, which is a length if
+  the height comes first.
 
 ### Breaking changes
 

@@ -12,7 +12,8 @@ use crate::error::ParseError;
 
 use super::esri_alias_data::{DATA_METHOD_NAME_CODES, DATA_PARAM_NAME_CODES};
 use super::mappings_data::{
-    EPSG_METHOD_NAME_CODES, EPSG_PARAM_NAME_CODES, ESRI_METHODS, GDAL_METHODS, PARAM_UNIT_TYPES,
+    EPSG_METHOD_NAME_CODES, EPSG_PARAM_NAME_CODES, ESRI_METHODS, PARAM_UNIT_TYPES,
+    PROJECTION_METHODS,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -25,17 +26,37 @@ pub(crate) enum UnitType {
 }
 
 pub(crate) struct ParamMapping {
+    /// Empty when WKT1 has no name for the parameter.
     pub wkt1_name: &'static str,
     pub epsg_name: &'static str,
+    /// 0 when the parameter has no EPSG code.
     pub epsg_code: i32,
     pub unit_type: UnitType,
+    /// The key in a PROJ string. Empty when there is none.
+    pub proj_name: &'static str,
 }
 
+/// A row of PROJ's projection method table, which the WKT1 reader and the
+/// PROJ string writer share.
 pub(crate) struct MethodMapping {
+    /// Empty when WKT1 cannot express the method.
     pub wkt1_name: &'static str,
     pub epsg_name: &'static str,
+    /// 0 when the method has no EPSG code.
     pub epsg_code: i32,
+    /// The `+proj=` name. Empty when PROJ has no equivalent projection.
+    pub proj_name: &'static str,
+    /// An extra `key=value` or flag that the method always implies. Empty
+    /// when there is none.
+    pub proj_aux: &'static str,
     pub params: &'static [ParamMapping],
+}
+
+impl MethodMapping {
+    /// The parameters that WKT1 has a name for.
+    fn wkt1_params(&self) -> impl Iterator<Item = &'static ParamMapping> {
+        self.params.iter().filter(|p| !p.wkt1_name.is_empty())
+    }
 }
 
 pub(crate) struct EsriParamMapping {
@@ -500,9 +521,10 @@ fn resolve_gdal(
     input_params: &[(String, f64)],
     context: MethodContext,
 ) -> Option<ResolvedAttempt> {
-    let entries: Vec<&MethodMapping> = GDAL_METHODS
+    // The table also holds methods without a WKT1 name, for PROJ strings.
+    let entries: Vec<&MethodMapping> = PROJECTION_METHODS
         .iter()
-        .filter(|m| m.wkt1_name.eq_ignore_ascii_case(method_name))
+        .filter(|m| !m.wkt1_name.is_empty() && m.wkt1_name.eq_ignore_ascii_case(method_name))
         .collect();
     if entries.is_empty() {
         return None;
@@ -548,8 +570,7 @@ fn match_gdal(
 ) -> Result<Vec<ResolvedParam>, Reject> {
     let find = |entry: &'static MethodMapping, name: &str| {
         entry
-            .params
-            .iter()
+            .wkt1_params()
             .find(|p| p.wkt1_name.eq_ignore_ascii_case(name) || eq_normalized(p.epsg_name, name))
     };
 
@@ -579,7 +600,7 @@ fn match_gdal(
             None => return Err(Reject::UnknownName(name.clone())),
         }
     }
-    let params = candidate.params.iter();
+    let params = candidate.wkt1_params();
     check_missing(
         candidate.epsg_code,
         params.map(|p| (p.wkt1_name, p.epsg_name, p.epsg_code)),
