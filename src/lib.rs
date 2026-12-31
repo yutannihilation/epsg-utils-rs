@@ -5,8 +5,9 @@
 //! 1. **EPSG lookup** -- look up the WKT2 or PROJJSON representation of a CRS
 //!    by its EPSG code (via [`epsg_to_wkt2`] and [`epsg_to_projjson`]).
 //! 2. **Parsing** -- parse OGC WKT2 strings ([`parse_wkt2`]), WKT1 strings in
-//!    the GDAL or ESRI dialect ([`parse_wkt1`], [`parse_wkt1_lossy`]), or
-//!    PROJJSON strings ([`parse_projjson`]) into structured Rust types.
+//!    the GDAL or ESRI dialect ([`parse_wkt1`], [`parse_wkt1_lossy`]),
+//!    PROJJSON strings ([`parse_projjson`]), or the GeoKeys of a GeoTIFF
+//!    ([`parse_geokeys`]) into structured Rust types.
 //! 3. **Conversion** -- convert between WKT2 and PROJJSON using
 //!    [`Crs::to_wkt2`] and [`Crs::to_projjson`], or write a PROJ string with
 //!    [`Crs::to_proj_string`]. Parsed WKT1 uses the same [`Crs`] types, so
@@ -29,9 +30,9 @@
 //! # Features
 //!
 //! - **`definitions`** (enabled by default) -- embeds the definitions of all
-//!   supported EPSG codes (about 170 KB), enabling [`epsg_to_wkt2`] and
-//!   [`epsg_to_projjson`]. The definitions are stored in a compact form, so
-//!   both functions build their result on each lookup.
+//!   supported EPSG codes (about 170 KB), enabling [`epsg_to_wkt2`],
+//!   [`epsg_to_projjson`], and [`parse_geokeys`]. The definitions are stored in
+//!   a compact form, so these functions build their result on each lookup.
 //!
 //! # Examples
 //!
@@ -117,6 +118,8 @@ pub mod crs;
 #[cfg(feature = "definitions")]
 mod definitions;
 mod error;
+#[cfg(feature = "definitions")]
+mod geokeys;
 mod proj_string;
 mod projjson;
 mod wkt1;
@@ -198,6 +201,79 @@ pub fn parse_wkt1_lossy(input: &str) -> Result<Crs, ParseError> {
 /// Parse a PROJJSON string into a [`ProjectedCrs`].
 pub fn parse_projjson(input: &str) -> Result<ProjectedCrs, ParseError> {
     projjson::reader::parse_projjson(input)
+}
+
+/// Parse the GeoKeys with which a GeoTIFF describes its CRS into a [`Crs`].
+///
+/// `directory`, `doubles`, and `ascii` are the values of the TIFF tags 34735
+/// (`GeoKeyDirectoryTag`), 34736 (`GeoDoubleParamsTag`), and 34737
+/// (`GeoAsciiParamsTag`). Pass an empty slice or string for a tag that the file
+/// does not have.
+///
+/// - If `ProjectedCSTypeGeoKey` has an EPSG code, the result is its definition.
+///   The model type and `ProjLinearUnitsGeoKey` must agree with it, if the file
+///   has them.
+/// - If the model type is geographic, it is the definition of
+///   `GeographicTypeGeoKey`, or else a CRS built from the datum code and the
+///   ellipsoid.
+/// - Otherwise, it is a projected CRS built on that geographic CRS from the
+///   projection method and its parameters. The methods supported are Transverse
+///   Mercator, American Polyconic, Lambert Conic Conformal (1SP and 2SP), Albers
+///   Equal Area, and Mercator (variants A and B).
+///
+/// The GeoTIFF standard does not say which keys a method takes. The natural
+/// origin, false origin, and center keys are therefore read as synonyms, as
+/// libgeotiff does.
+///
+/// Vertical keys are ignored: the result is the horizontal CRS only. So is
+/// `GeogAngularUnitsGeoKey` if the result is the definition of an EPSG code.
+///
+/// # Errors
+///
+/// What cannot be read is an error, and never falls back to something simpler,
+/// such as the geographic CRS that a projected CRS is based on.
+///
+/// - [`ParseError::InvalidGeoKeys`] -- the directory is truncated, a key occurs
+///   twice, or an entry points outside of its tag.
+/// - [`ParseError::MissingGeoKey`] -- a key that the CRS needs is absent, such
+///   as a parameter of the projection.
+/// - [`ParseError::UnsupportedGeoKeyValue`] -- a value that is not supported,
+///   or that contradicts another key. This includes any other projection
+///   method, any unit but the degree, the metre, the foot, and the US survey
+///   foot, a user-defined datum, a prime meridian given by a code other than
+///   Greenwich, a datum on another meridian if the longitude is absent or 0,
+///   and `ProjectionGeoKey` with a code. Mercator is one too if a
+///   citation calls it web mercator, which GeoKeys cannot tell apart.
+/// - [`ParseError::UnknownEpsgCode`] -- an EPSG code that is not embedded.
+///
+/// # Example
+///
+/// ```
+/// let directory = [
+///     1, 1, 0, 11, // version 1.1.0, 11 keys
+///     1024, 0, 1, 1, // GTModelTypeGeoKey: projected
+///     2048, 0, 1, 4267, // GeographicTypeGeoKey: NAD27
+///     2054, 0, 1, 9102, // GeogAngularUnitsGeoKey: degree
+///     3072, 0, 1, 32767, // ProjectedCSTypeGeoKey: user-defined
+///     3074, 0, 1, 32767, // ProjectionGeoKey: user-defined
+///     3075, 0, 1, 22, // ProjCoordTransGeoKey: Polyconic
+///     3076, 0, 1, 9001, // ProjLinearUnitsGeoKey: metre
+///     3080, 34736, 1, 1, // ProjNatOriginLongGeoKey
+///     3081, 34736, 1, 0, // ProjNatOriginLatGeoKey
+///     3082, 34736, 1, 2, // ProjFalseEastingGeoKey
+///     3083, 34736, 1, 3, // ProjFalseNorthingGeoKey
+/// ];
+/// let doubles = [37.5, -102.25, 0.0, 0.0];
+///
+/// let crs = epsg_utils::parse_geokeys(&directory, &doubles, "").unwrap();
+/// assert_eq!(
+///     crs.to_proj_string().unwrap(),
+///     "+proj=poly +lat_0=37.5 +lon_0=-102.25 +x_0=0 +y_0=0 +datum=NAD27 +units=m +no_defs +type=crs"
+/// );
+/// ```
+#[cfg(feature = "definitions")]
+pub fn parse_geokeys(directory: &[u16], doubles: &[f64], ascii: &str) -> Result<Crs, ParseError> {
+    geokeys::parse(directory, doubles, ascii)
 }
 
 /// Look up the WKT2 string for an EPSG code.

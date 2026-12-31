@@ -407,6 +407,24 @@ pub struct Axis {
     pub identifiers: Vec<Identifier>,
 }
 
+impl Axis {
+    /// An axis with nothing but a name, a direction, and an order.
+    pub(crate) fn new(name: &str, direction: &str, order: Option<u32>) -> Self {
+        Axis {
+            name_abbrev: name.to_string(),
+            direction: direction.to_string(),
+            meridian: None,
+            bearing: None,
+            order,
+            unit: None,
+            axis_min_value: None,
+            axis_max_value: None,
+            range_meaning: None,
+            identifiers: vec![],
+        }
+    }
+}
+
 /// A meridian from which an axis direction is measured.
 ///
 /// WKT2 keyword: `MERIDIAN`.
@@ -662,6 +680,19 @@ pub struct Identifier {
     pub uri: Option<String>,
 }
 
+impl Identifier {
+    /// The identifier of an EPSG object.
+    pub(crate) fn epsg(code: i32) -> Self {
+        Identifier {
+            authority_name: "EPSG".to_string(),
+            authority_unique_id: AuthorityId::Number(code as f64),
+            version: None,
+            citation: None,
+            uri: None,
+        }
+    }
+}
+
 /// An authority identifier value, which can be either numeric or textual.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AuthorityId {
@@ -774,6 +805,16 @@ impl Unit {
             keyword: UnitKeyword::AngleUnit,
             name: "degree".to_string(),
             conversion_factor: Some(DEGREE),
+            identifiers: vec![],
+        }
+    }
+
+    /// The unit of a plain factor.
+    pub(crate) fn unity() -> Self {
+        Unit {
+            keyword: UnitKeyword::ScaleUnit,
+            name: "unity".to_string(),
+            conversion_factor: Some(1.0),
             identifiers: vec![],
         }
     }
