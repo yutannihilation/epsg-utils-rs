@@ -18,10 +18,10 @@ This crate provides three main capabilities:
 ```rust
 // Both lookups require the "definitions" feature, which is enabled by default.
 
-// Get WKT2 representation
+// Get WKT2 representation (built from the embedded definitions on each call)
 let wkt = epsg_utils::epsg_to_wkt2(6678).unwrap();
 
-// Get PROJJSON representation (converted from the embedded WKT2 on each call)
+// Get PROJJSON representation (converted from the WKT2 on each call)
 let projjson = epsg_utils::epsg_to_projjson(6678).unwrap();
 ```
 
@@ -92,7 +92,7 @@ For software that takes PROJ strings, such as
 [proj4rs](https://crates.io/crates/proj4rs) or proj4js.
 
 ```rust
-let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
+let crs = epsg_utils::parse_wkt2(&epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
 
 assert_eq!(
     crs.to_proj_string().unwrap(),

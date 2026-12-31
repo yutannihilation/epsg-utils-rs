@@ -278,6 +278,24 @@ mod tests {
         assert_eq!(models[0]["name"], "NAD83(CSRS)v6 velocity grid");
     }
 
+    /// PROJJSON has no counterpart for DEFININGTRANSFORMATION, so it is dropped.
+    #[test]
+    fn defining_transformation_is_dropped() {
+        let j = parse_to_projjson(
+            r#"PROJCRS["test",
+                BASEGEOGCRS["QND95",
+                    DATUM["Qatar National Datum 1995",
+                        ELLIPSOID["International 1924",6378388,297]],
+                    DEFININGTRANSFORMATION["QND95 to WGS 84 (1)",ID["EPSG",1840]],
+                    ID["EPSG",4614]],
+                CONVERSION["y", METHOD["m"]],
+                CS[Cartesian,2]]"#,
+        );
+
+        assert!(!j.to_string().contains("QND95 to WGS 84"));
+        assert_eq!(j["base_crs"]["id"]["code"], 4614);
+    }
+
     #[test]
     fn datum_ensemble() {
         let j = parse_to_projjson(

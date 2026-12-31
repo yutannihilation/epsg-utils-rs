@@ -103,7 +103,7 @@ impl Crs {
     /// ```
     /// # #[cfg(feature = "definitions")]
     /// # {
-    /// let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(6678).unwrap()).unwrap();
+    /// let crs = epsg_utils::parse_wkt2(&epsg_utils::epsg_to_wkt2(6678).unwrap()).unwrap();
     /// assert_eq!(
     ///     crs.to_proj_string().unwrap(),
     ///     "+proj=tmerc +lat_0=40 +lon_0=140.833333333334 +k=0.9999 +x_0=0 +y_0=0 \

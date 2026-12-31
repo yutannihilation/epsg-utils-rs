@@ -1,23 +1,32 @@
+//! Generate `src/definitions/epsg.bin` from the WKT2 files of the EPSG Dataset.
+//!
+//! Run from the repository root, with the dataset's WKT export unpacked in
+//! `data-raw/`:
+//!
+//! ```sh
+//! cargo run -p generate-definitions --release
+//! ```
+//!
+//! The format of the file is documented in `src/definitions/store.rs`.
+
+use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::Write;
+use std::num::NonZeroU64;
 use std::path::Path;
 
-use flate2::Compression;
-use flate2::write::GzEncoder;
+// The reader of the crate itself, to check the generated file with.
+#[path = "../../src/definitions/store.rs"]
+mod store;
 
-/// Number of entries per independently-compressed chunk.
-///
-/// Each chunk is a separate gzip stream so that a runtime lookup only needs to
-/// decompress one chunk (≈64 entries) rather than the entire dataset. The value
-/// is a trade-off: smaller chunks mean less data to decompress per lookup, but
-/// worse compression ratios due to less cross-entry repetition.
-const CHUNK_SIZE: usize = 64;
+use store::{
+    ATOM_END, EPSG_ID, INLINE, NEXT_QUOTED, NEXT_RAW, OWN_ID, QUOTED, RAW, SHARED, Store, TAG_BITS,
+};
 
-/// Separator between the entries of a chunk. NUL cannot appear in WKT.
-const ENTRY_SEPARATOR: &str = "\0";
+const INPUT_DIR: &str = "data-raw/EPSG-v13_113-WKT";
+const OUTPUT: &str = "src/definitions/epsg.bin";
 
 fn main() {
-    let wkt_dir = Path::new("data-raw/EPSG-v13_113-WKT");
+    let wkt_dir = Path::new(INPUT_DIR);
 
     // Collect all EPSG-CRS-*.wkt files
     let mut files: Vec<_> = fs::read_dir(wkt_dir)
@@ -61,97 +70,315 @@ fn main() {
         entries.push((code, wkt));
     }
 
-    // Sort by code so the entry index supports binary search at runtime.
+    // The store keeps the codes ascending, as differences.
     entries.sort_by_key(|(code, _)| *code);
-
-    write_chunked_bin("src/wkt2_definitions.bin", &entries);
-
-    println!("{skipped} files skipped");
-}
-
-/// Write a chunked `.bin` file.
-///
-/// The binary format is documented in `src/chunked_definitions.rs`. In short:
-///
-/// ```text
-/// [header]         12 bytes: u32 chunk_count, u32 entry_count, u32 chunk_size
-/// [chunk table]    chunk_count × 8 bytes: (u32 offset, u32 len) per chunk
-/// [entry index]    entry_count × 4 bytes: i32 code
-/// [data section]   concatenated gzip streams; each decompresses to the
-///                  entries of the chunk, separated by NUL
-/// ```
-///
-/// # Panics
-///
-/// Panics if `entries` is not sorted by code without duplicates, or if an entry
-/// contains the entry separator.
-fn write_chunked_bin(path: &str, entries: &[(i32, String)]) {
     assert!(
-        entries.windows(2).all(|pair| pair[0].0 < pair[1].0),
-        "entries must be sorted by code, without duplicates"
+        entries.is_sorted_by(|a, b| a.0 < b.0)
+            && entries.first().is_none_or(|(code, _)| *code >= 0),
+        "EPSG codes must be unique and not negative"
     );
-    for (code, text) in entries {
-        assert!(
-            !text.contains(ENTRY_SEPARATOR),
-            "EPSG:{code} contains the entry separator"
+
+    let data = encode(&entries);
+    // Zopfli writes an ordinary DEFLATE stream, about 6% smaller than flate2's
+    // best. More iterations than this do not make it smaller.
+    let options = zopfli::Options {
+        iteration_count: NonZeroU64::new(5).unwrap(),
+        ..Default::default()
+    };
+    let mut deflated = Vec::new();
+    zopfli::compress(options, zopfli::Format::Deflate, &data[..], &mut deflated).unwrap();
+
+    // The reader must give back every definition byte for byte.
+    let store = Store::new(&deflated);
+    let codes: Vec<i32> = entries.iter().map(|(code, _)| *code).collect();
+    assert_eq!(store.codes(), codes, "the store lists other codes");
+    for (code, wkt) in &entries {
+        assert_eq!(
+            store.wkt2(*code).as_ref(),
+            Some(wkt),
+            "EPSG:{code} does not come back unchanged"
         );
     }
 
-    // --- Compress each chunk independently ---
-    let mut compressed_chunks: Vec<Vec<u8>> = Vec::new();
-    let mut total_uncompressed = 0usize;
+    fs::write(OUTPUT, &deflated).unwrap();
 
-    for chunk in entries.chunks(CHUNK_SIZE) {
-        // Join the entries with a separator, so that the reader can locate an
-        // entry by its position in the chunk.
-        let payload = chunk
-            .iter()
-            .map(|(_, text)| text.as_str())
-            .collect::<Vec<_>>()
-            .join(ENTRY_SEPARATOR);
-        total_uncompressed += payload.len();
-
-        let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
-        encoder.write_all(payload.as_bytes()).unwrap();
-        compressed_chunks.push(encoder.finish().unwrap());
-    }
-
-    let chunk_count = compressed_chunks.len() as u32;
-    let entry_count = entries.len() as u32;
-
-    // --- Assemble the binary file ---
-    let mut out = Vec::new();
-
-    // Header
-    out.extend_from_slice(&chunk_count.to_le_bytes());
-    out.extend_from_slice(&entry_count.to_le_bytes());
-    out.extend_from_slice(&(CHUNK_SIZE as u32).to_le_bytes());
-
-    // Chunk table: (u32 offset_in_data_section, u32 compressed_len)
-    let mut data_offset = 0u32;
-    for compressed in &compressed_chunks {
-        out.extend_from_slice(&data_offset.to_le_bytes());
-        out.extend_from_slice(&(compressed.len() as u32).to_le_bytes());
-        data_offset += compressed.len() as u32;
-    }
-
-    // Entry index: i32 code. The chunk that holds an entry and the entry's
-    // position in it follow from the entry's position in this index.
-    for (code, _) in entries {
-        out.extend_from_slice(&code.to_le_bytes());
-    }
-
-    // Data section: concatenated gzip streams
-    for compressed in &compressed_chunks {
-        out.extend_from_slice(compressed);
-    }
-
-    fs::write(path, &out).unwrap();
+    let text: usize = entries.iter().map(|(_, wkt)| wkt.len()).sum();
+    println!("{skipped} files skipped");
     println!(
-        "Generated {path} ({entry_count} entries in {chunk_count} chunks, \
-         uncompressed {total_uncompressed} -> file {} bytes, \
-         data section {data_offset} bytes, {:.0}% reduction)",
-        out.len(),
-        (1.0 - data_offset as f64 / total_uncompressed as f64) * 100.0
+        "Generated {OUTPUT}: {} definitions, {text} bytes of WKT2 -> {} bytes in the store \
+         -> {} bytes deflated",
+        entries.len(),
+        data.len(),
+        deflated.len(),
     );
+}
+
+// ---------------------------------------------------------------------------
+// WKT2 as a generic tree
+// ---------------------------------------------------------------------------
+
+/// An argument of a WKT2 node.
+#[derive(Clone, PartialEq, Eq, Hash)]
+enum Arg {
+    /// A child node, as its index in [`Tree::nodes`].
+    Node(usize),
+    /// The content of a quoted string.
+    Quoted(String),
+    /// A number or an enumeration value, as written.
+    Raw(String),
+    /// `ID["EPSG",code]`, by far the most common node.
+    EpsgId(u32),
+}
+
+/// A WKT2 node: `KEYWORD[arg,arg,...]`.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct Node {
+    keyword: String,
+    args: Vec<Arg>,
+}
+
+/// All definitions as one set of distinct nodes.
+#[derive(Default)]
+struct Tree {
+    /// Every distinct node. Children come before their parents.
+    nodes: Vec<Node>,
+    ids: HashMap<Node, usize>,
+}
+
+impl Tree {
+    /// Add a WKT2 string and return the index of its root node.
+    ///
+    /// # Panics
+    ///
+    /// Panics on anything but `KEYWORD[...]` nodes, quoted strings and bare
+    /// tokens separated by commas, without whitespace in between. The store
+    /// can only give back text of this form unchanged.
+    fn add(&mut self, wkt: &str) -> usize {
+        let mut rest = wkt;
+        let root = self.parse_arg(&mut rest);
+        assert!(rest.is_empty(), "text after the root node: {rest}");
+        match root {
+            Arg::Node(id) => id,
+            _ => panic!("not a WKT2 node: {wkt}"),
+        }
+    }
+
+    fn parse_arg(&mut self, rest: &mut &str) -> Arg {
+        if let Some(after_quote) = rest.strip_prefix('"') {
+            let (content, after) = after_quote.split_once('"').expect("unterminated string");
+            *rest = after;
+            return Arg::Quoted(content.to_string());
+        }
+
+        let end = rest.find([',', '[', ']']).unwrap_or(rest.len());
+        let (token, after) = rest.split_at(end);
+        assert!(
+            !token.is_empty() && !token.contains(char::is_whitespace),
+            "unexpected text: {rest}"
+        );
+        *rest = after;
+        let Some(after_bracket) = rest.strip_prefix('[') else {
+            return Arg::Raw(token.to_string());
+        };
+        *rest = after_bracket;
+
+        let mut args = Vec::new();
+        loop {
+            if let Some(after) = rest.strip_prefix(']') {
+                *rest = after;
+                break;
+            }
+            if !args.is_empty() {
+                *rest = rest.strip_prefix(',').expect("a comma between arguments");
+            }
+            args.push(self.parse_arg(rest));
+        }
+
+        if token == "ID"
+            && let [Arg::Quoted(authority), Arg::Raw(code)] = args.as_slice()
+            && authority == "EPSG"
+            && let Ok(number) = code.parse::<u32>()
+            // The reader writes the number back; `007` would not survive.
+            && number.to_string() == *code
+        {
+            return Arg::EpsgId(number);
+        }
+
+        let node = Node {
+            keyword: token.to_string(),
+            args,
+        };
+        let next_id = self.nodes.len();
+        let id = *self.ids.entry(node.clone()).or_insert(next_id);
+        if id == next_id {
+            self.nodes.push(node);
+        }
+        Arg::Node(id)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Encoding
+// ---------------------------------------------------------------------------
+
+/// Keys sorted so that the most used come first (and get the shortest
+/// varints). Keys that are used equally often are sorted, which keeps the
+/// output reproducible.
+fn by_use<K: Ord>(uses: impl Iterator<Item = (usize, K)>) -> Vec<K> {
+    let mut uses: Vec<_> = uses.collect();
+    uses.sort_by(|(a_uses, a), (b_uses, b)| b_uses.cmp(a_uses).then_with(|| a.cmp(b)));
+    uses.into_iter().map(|(_, key)| key).collect()
+}
+
+/// Encode the definitions (sorted by code) as an uncompressed store.
+fn encode(entries: &[(i32, String)]) -> Vec<u8> {
+    let mut tree = Tree::default();
+    let roots: Vec<usize> = entries.iter().map(|(_, wkt)| tree.add(wkt)).collect();
+
+    // Each distinct node is written once, so its arguments are counted once.
+    let mut node_uses = vec![0usize; tree.nodes.len()];
+    let mut atom_uses: HashMap<&str, usize> = HashMap::new();
+    let mut keywords: HashSet<&str> = HashSet::new();
+    for node in &tree.nodes {
+        keywords.insert(&node.keyword);
+        *atom_uses.entry(&node.keyword).or_default() += 1;
+        for arg in &node.args {
+            match arg {
+                Arg::Node(id) => node_uses[*id] += 1,
+                Arg::Quoted(text) | Arg::Raw(text) => *atom_uses.entry(text).or_default() += 1,
+                Arg::EpsgId(_) => {}
+            }
+        }
+    }
+    // A node that is used more than once gets its own record. Every root has
+    // one anyway, after those.
+    let is_root: HashSet<usize> = roots.iter().copied().collect();
+    let shared: Vec<usize> = by_use(
+        (node_uses.into_iter().zip(0..)).filter(|(uses, id)| *uses > 1 && !is_root.contains(id)),
+    );
+    // A keyword is always referred to by index, even if it is used once.
+    let indexed = by_use(
+        (atom_uses.into_iter())
+            .filter(|(text, uses)| *uses > 1 || keywords.contains(text))
+            .map(|(text, uses)| (uses, text)),
+    );
+
+    let mut encoder = Encoder {
+        tree: &tree,
+        record_index: (shared.iter().chain(&roots).copied().zip(0..)).collect(),
+        atom_index: indexed.iter().copied().zip(0..).collect(),
+        used_once: Vec::new(),
+        records: Vec::new(),
+    };
+    for id in &shared {
+        encoder.write_record(*id, None);
+    }
+    for ((code, _), root) in entries.iter().zip(&roots) {
+        encoder.write_record(*root, Some(*code as u32));
+    }
+
+    let mut atoms = Vec::new();
+    for atom in indexed.iter().chain(&encoder.used_once) {
+        assert!(!atom.as_bytes().contains(&ATOM_END), "{atom:?}");
+        atoms.extend(atom.bytes());
+        atoms.push(ATOM_END);
+    }
+
+    let mut out = Vec::new();
+    write_varint(&mut out, entries.len());
+    write_varint(&mut out, indexed.len());
+    write_varint(&mut out, shared.len());
+    write_varint(&mut out, atoms.len());
+    let mut previous = 0;
+    for (code, _) in entries {
+        write_varint(&mut out, (code - previous) as usize);
+        previous = *code;
+    }
+    out.extend(atoms);
+    out.extend(&encoder.records);
+
+    println!(
+        "{} indexed atoms, {} atoms used once, {} shared nodes, {} nodes written in place",
+        indexed.len(),
+        encoder.used_once.len(),
+        shared.len(),
+        tree.nodes.len() - shared.len() - roots.len(),
+    );
+    out
+}
+
+struct Encoder<'a> {
+    tree: &'a Tree,
+    /// Index in [`Tree::nodes`] -> index of its record, for the nodes that
+    /// have one.
+    record_index: HashMap<usize, usize>,
+    /// The atoms that are referred to by index.
+    atom_index: HashMap<&'a str, usize>,
+    /// The other atoms, in the order in which they were written.
+    used_once: Vec<&'a str>,
+    /// The node records written so far.
+    records: Vec<u8>,
+}
+
+impl<'a> Encoder<'a> {
+    /// Write the record of a node. `own_code` is the EPSG code of the
+    /// definition, if the node is its root.
+    fn write_record(&mut self, id: usize, own_code: Option<u32>) {
+        let node = &self.tree.nodes[id];
+        write_varint(&mut self.records, self.atom_index[node.keyword.as_str()]);
+        self.write_args(node, own_code);
+    }
+
+    /// Write `arg_count` and the arguments of `node`.
+    fn write_args(&mut self, node: &'a Node, own_code: Option<u32>) {
+        let tree = self.tree;
+        write_varint(&mut self.records, node.args.len());
+        for arg in &node.args {
+            match arg {
+                Arg::Node(id) => match self.record_index.get(id) {
+                    Some(record) => write_arg(&mut self.records, *record, SHARED),
+                    None => {
+                        let child = &tree.nodes[*id];
+                        let keyword = self.atom_index[child.keyword.as_str()];
+                        write_arg(&mut self.records, keyword, INLINE);
+                        self.write_args(child, own_code);
+                    }
+                },
+                Arg::Quoted(text) => self.write_atom(text, QUOTED, NEXT_QUOTED),
+                Arg::Raw(text) => self.write_atom(text, RAW, NEXT_RAW),
+                Arg::EpsgId(code) if own_code == Some(*code) => {
+                    write_arg(&mut self.records, 0, OWN_ID)
+                }
+                Arg::EpsgId(code) => write_arg(&mut self.records, *code as usize, EPSG_ID),
+            }
+        }
+    }
+
+    /// Write an atom by its index, or as the next atom that is used once.
+    fn write_atom(&mut self, text: &'a str, indexed: usize, next: usize) {
+        match self.atom_index.get(text) {
+            Some(index) => write_arg(&mut self.records, *index, indexed),
+            None => {
+                self.used_once.push(text);
+                write_arg(&mut self.records, 0, next);
+            }
+        }
+    }
+}
+
+fn write_arg(out: &mut Vec<u8>, value: usize, tag: usize) {
+    write_varint(out, value << TAG_BITS | tag);
+}
+
+/// Write one LEB128 varint.
+fn write_varint(out: &mut Vec<u8>, mut value: usize) {
+    loop {
+        let byte = (value & 0x7f) as u8;
+        value >>= 7;
+        if value == 0 {
+            out.push(byte);
+            return;
+        }
+        out.push(byte | 0x80);
+    }
 }

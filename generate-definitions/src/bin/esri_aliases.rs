@@ -272,7 +272,7 @@ fn main() {
         let Ok(wkt) = epsg_utils::epsg_to_wkt2(code) else {
             continue;
         };
-        let crs = epsg_utils::parse_wkt2(wkt)
+        let crs = epsg_utils::parse_wkt2(&wkt)
             .unwrap_or_else(|e| panic!("embedded WKT2 for {code} failed to parse: {e}"));
         names.note_crs(&crs);
     }

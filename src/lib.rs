@@ -28,10 +28,10 @@
 //!
 //! # Features
 //!
-//! - **`definitions`** (enabled by default) -- embeds compressed WKT2 strings
-//!   for all supported EPSG codes, enabling [`epsg_to_wkt2`] and
-//!   [`epsg_to_projjson`]. PROJJSON is not embedded; it is converted from the
-//!   WKT2 definition on each lookup.
+//! - **`definitions`** (enabled by default) -- embeds the definitions of all
+//!   supported EPSG codes (about 170 KB), enabling [`epsg_to_wkt2`] and
+//!   [`epsg_to_projjson`]. The definitions are stored in a compact form, so
+//!   both functions build their result on each lookup.
 //!
 //! # Examples
 //!
@@ -75,7 +75,7 @@
 //! # #[cfg(feature = "definitions")]
 //! # {
 //! # let wkt = epsg_utils::epsg_to_wkt2(6678).unwrap();
-//! let crs = epsg_utils::parse_wkt2(wkt).unwrap();
+//! let crs = epsg_utils::parse_wkt2(&wkt).unwrap();
 //!
 //! // To PROJJSON (serde_json::Value)
 //! let projjson_value = crs.to_projjson();
@@ -94,7 +94,7 @@
 //! ```
 //! # #[cfg(feature = "definitions")]
 //! # {
-//! let crs = epsg_utils::parse_wkt2(epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
+//! let crs = epsg_utils::parse_wkt2(&epsg_utils::epsg_to_wkt2(32631).unwrap()).unwrap();
 //!
 //! assert_eq!(
 //!     crs.to_proj_string().unwrap(),
@@ -113,16 +113,14 @@
 //! Producers (IOGP)](https://www.iogp.org/). The source definitions included
 //! in this crate were downloaded from <https://epsg.org/download-dataset.html>.
 
-#[cfg(feature = "definitions")]
-mod chunked_definitions;
 pub mod crs;
+#[cfg(feature = "definitions")]
+mod definitions;
 mod error;
 mod proj_string;
 mod projjson;
 mod wkt1;
 mod wkt2;
-#[cfg(feature = "definitions")]
-mod wkt2_definitions;
 
 pub use crs::{CompoundCrs, Crs, GeodCrs, GeogCrs, ProjectedCrs, VertCrs};
 pub use error::{ParseError, ProjStringError};
@@ -204,10 +202,15 @@ pub fn parse_projjson(input: &str) -> Result<ProjectedCrs, ParseError> {
 
 /// Look up the WKT2 string for an EPSG code.
 ///
-/// Returns the static WKT2 string, or an error if the code is not found.
+/// Returns the WKT2 string exactly as the EPSG Dataset publishes it (on a
+/// single line), or an error if the code is not found.
+///
+/// The string is built from the embedded definitions on each call. Keep the
+/// result if you need it repeatedly. The first call inflates the embedded
+/// definitions (about 1 MB of memory, kept for the life of the process).
 #[cfg(feature = "definitions")]
-pub fn epsg_to_wkt2(code: i32) -> Result<&'static str, ParseError> {
-    wkt2_definitions::lookup(code).ok_or(ParseError::UnknownEpsgCode { code })
+pub fn epsg_to_wkt2(code: i32) -> Result<String, ParseError> {
+    definitions::wkt2(code).ok_or(ParseError::UnknownEpsgCode { code })
 }
 
 /// Look up the PROJJSON string for an EPSG code.
@@ -215,13 +218,13 @@ pub fn epsg_to_wkt2(code: i32) -> Result<&'static str, ParseError> {
 /// Returns the PROJJSON as compact (single-line) JSON, or an error if the code
 /// is not found.
 ///
-/// PROJJSON is not embedded in the crate. Each call converts the embedded WKT2
+/// PROJJSON is not embedded in the crate. Each call converts the WKT2
 /// definition, which is the same as
-/// `parse_wkt2(epsg_to_wkt2(code)?)?.to_projjson().to_string()`. Keep the
+/// `parse_wkt2(&epsg_to_wkt2(code)?)?.to_projjson().to_string()`. Keep the
 /// result if you need it repeatedly.
 #[cfg(feature = "definitions")]
 pub fn epsg_to_projjson(code: i32) -> Result<String, ParseError> {
-    let crs = parse_wkt2(epsg_to_wkt2(code)?)?;
+    let crs = parse_wkt2(&epsg_to_wkt2(code)?)?;
     Ok(crs.to_projjson().to_string())
 }
 
@@ -264,10 +267,31 @@ mod definitions_tests {
     fn epsg_to_wkt2_6678() {
         let wkt = epsg_to_wkt2(6678).unwrap();
         assert!(wkt.starts_with("PROJCRS["));
-        let Crs::ProjectedCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::ProjectedCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected ProjectedCrs");
         };
         assert_eq!(crs.name, "JGD2024 / Japan Plane Rectangular CS X");
+    }
+
+    /// The text comes back exactly as EPSG publishes it. `generate-definitions`
+    /// checks this for every definition when it writes the store; this guards
+    /// the reader. EPSG:4289 has a bracket in a name and a number with many
+    /// digits.
+    #[test]
+    fn epsg_to_wkt2_exact_text() {
+        assert_eq!(
+            epsg_to_wkt2(4289).unwrap(),
+            concat!(
+                r#"GEOGCRS["Amersfoort",DATUM["Amersfoort",ELLIPSOID["Bessel 1841","#,
+                r#"6377397.155,299.1528128,LENGTHUNIT["metre",1,ID["EPSG",9001]],"#,
+                r#"ID["EPSG",7004]],ID["EPSG",6289]],CS[ellipsoidal,2,ID["EPSG",6422]],"#,
+                r#"AXIS["Geodetic latitude (Lat)",north],"#,
+                r#"AXIS["Geodetic longitude (Lon)",east],"#,
+                r#"ANGLEUNIT["degree",0.0174532925199433,ID["EPSG",9102]],"#,
+                r#"DEFININGTRANSFORMATION["Amersfoort to ETRS89-NLD [AGRS2010] (9)","#,
+                r#"ID["EPSG",11481]],ID["EPSG",4289]]"#,
+            )
+        );
     }
 
     #[test]
@@ -279,14 +303,14 @@ mod definitions_tests {
     }
 
     // -----------------------------------------------------------------------
-    // Lookup tests covering every CRS type and chunk boundaries
+    // Lookup tests covering every CRS type
     // -----------------------------------------------------------------------
 
     /// EPSG:4326 -- GEOGCRS (WGS 84), the most widely used geographic CRS.
     #[test]
     fn lookup_geogcrs_4326() {
         let wkt = epsg_to_wkt2(4326).unwrap();
-        let Crs::GeogCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::GeogCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected GeogCrs");
         };
         assert_eq!(crs.name, "WGS 84");
@@ -297,7 +321,7 @@ mod definitions_tests {
     #[test]
     fn lookup_geodcrs_4978() {
         let wkt = epsg_to_wkt2(4978).unwrap();
-        let Crs::GeodCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::GeodCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected GeodCrs");
         };
         assert_eq!(crs.name, "WGS 84");
@@ -308,7 +332,7 @@ mod definitions_tests {
     #[test]
     fn lookup_vertcrs_5714() {
         let wkt = epsg_to_wkt2(5714).unwrap();
-        let Crs::VertCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::VertCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected VertCrs");
         };
         assert_eq!(crs.name, "MSL height");
@@ -319,7 +343,7 @@ mod definitions_tests {
     #[test]
     fn lookup_derived_vertcrs_10364() {
         let wkt = epsg_to_wkt2(10364).unwrap();
-        let Crs::VertCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::VertCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected VertCrs");
         };
         assert_eq!(crs.name, "Cascais depth");
@@ -330,7 +354,7 @@ mod definitions_tests {
     #[test]
     fn lookup_compoundcrs_9518() {
         let wkt = epsg_to_wkt2(9518).unwrap();
-        let Crs::CompoundCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::CompoundCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected CompoundCrs");
         };
         assert_eq!(crs.name, "WGS 84 + EGM2008 height");
@@ -341,7 +365,7 @@ mod definitions_tests {
     #[test]
     fn lookup_projcrs_32631() {
         let wkt = epsg_to_wkt2(32631).unwrap();
-        let Crs::ProjectedCrs(crs) = parse_wkt2(wkt).unwrap() else {
+        let Crs::ProjectedCrs(crs) = parse_wkt2(&wkt).unwrap() else {
             panic!("expected ProjectedCrs");
         };
         assert_eq!(crs.name, "WGS 84 / UTM zone 31N");
@@ -352,7 +376,7 @@ mod definitions_tests {
     #[test]
     fn lookup_first_code_2000() {
         let wkt = epsg_to_wkt2(2000).unwrap();
-        let crs = parse_wkt2(wkt).unwrap();
+        let crs = parse_wkt2(&wkt).unwrap();
         assert_eq!(crs.to_epsg(), Some(2000));
     }
 
@@ -360,7 +384,7 @@ mod definitions_tests {
     #[test]
     fn lookup_last_code_32766() {
         let wkt = epsg_to_wkt2(32766).unwrap();
-        let crs = parse_wkt2(wkt).unwrap();
+        let crs = parse_wkt2(&wkt).unwrap();
         assert_eq!(crs.to_epsg(), Some(32766));
     }
 
@@ -387,12 +411,41 @@ mod definitions_tests {
     /// only place where the conversion is exercised for the whole dataset.
     #[test]
     fn epsg_to_projjson_all_codes() {
-        for code in wkt2_definitions::codes() {
+        for code in definitions::codes() {
             let json = epsg_to_projjson(code)
                 .unwrap_or_else(|e| panic!("EPSG:{code} failed to convert: {e}"));
             let value: serde_json::Value = serde_json::from_str(&json).unwrap();
             assert_eq!(value["id"]["authority"], "EPSG", "EPSG:{code}");
             assert_eq!(value["id"]["code"], code, "EPSG:{code}");
+        }
+    }
+
+    /// WKT2 -> `Crs` -> WKT2 keeps every node of every embedded definition.
+    ///
+    /// The parser skips nodes it does not know, which is how
+    /// `DEFININGTRANSFORMATION` used to be lost. Comparing the text itself
+    /// would not work: the writer normalises numbers (`1972.0` to `1972`).
+    #[test]
+    fn to_wkt2_keeps_every_node() {
+        /// How often each `KEYWORD[` occurs outside quoted strings.
+        fn keywords(wkt: &str) -> std::collections::BTreeMap<&str, usize> {
+            let mut counts = std::collections::BTreeMap::new();
+            // Every other piece is outside the quotes.
+            for outside in wkt.split('"').step_by(2) {
+                for (end, _) in outside.match_indices('[') {
+                    let start = outside[..end]
+                        .rfind(|c: char| !c.is_ascii_uppercase())
+                        .map_or(0, |i| i + 1);
+                    *counts.entry(&outside[start..end]).or_default() += 1;
+                }
+            }
+            counts
+        }
+
+        for code in definitions::codes() {
+            let wkt = epsg_to_wkt2(code).unwrap();
+            let written = parse_wkt2(&wkt).unwrap().to_wkt2();
+            assert_eq!(keywords(&written), keywords(&wkt), "EPSG:{code}");
         }
     }
 

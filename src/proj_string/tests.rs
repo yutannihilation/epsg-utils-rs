@@ -103,7 +103,7 @@ fn names_are_compared_like_proj() {
 
 #[cfg(feature = "definitions")]
 fn epsg(code: i32) -> Result<String, ProjStringError> {
-    parse_wkt2(crate::epsg_to_wkt2(code).unwrap())
+    parse_wkt2(&crate::epsg_to_wkt2(code).unwrap())
         .unwrap()
         .to_proj_string()
 }

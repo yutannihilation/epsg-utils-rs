@@ -153,6 +153,8 @@ fn parse_base_crs(v: &Value) -> Result<BaseGeodeticCrs, ParseError> {
         dynamic,
         datum,
         ellipsoidal_cs_unit,
+        // PROJJSON has no counterpart for DEFININGTRANSFORMATION.
+        defining_transformations: vec![],
         identifiers,
     })
 }

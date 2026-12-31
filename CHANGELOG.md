@@ -34,22 +34,12 @@
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
 
-### Breaking changes
-
-- `ParseError` has six new variants (emitted only by the WKT1 parser). The
-  enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
-  need new arms even if you never call `parse_wkt1()`; code using a `_` arm
-  or `Display` is unaffected.
-- `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
-  is no longer embedded in the crate; it is converted from the embedded WKT2
-  definition on each call, with the same output as before. This removes about
-  700 KB of embedded data (#17).
-- The `wkt2-definitions` and `projjson-definitions` features are merged into a
-  single `definitions` feature (enabled by default), which enables both
-  `epsg_to_wkt2()` and `epsg_to_projjson()`.
-
 ### Bug fixes
 
+- `parse_wkt2()` no longer drops `DEFININGTRANSFORMATION`, so `to_wkt2()`
+  keeps it. 162 of the embedded EPSG definitions have one (e.g. EPSG:2932).
+  PROJJSON, WKT1 and PROJ strings have no counterpart, so it is dropped there
+  (#20).
 - `parse_projjson()` now reads a prime meridian longitude given as a bare
   number as degrees, which is what it is in PROJJSON. It was taken to be in the
   unit of the axes of the base CRS, so a meridian other than Greenwich in a CRS
@@ -66,10 +56,31 @@
   and longitude axes. It took the unit of the first axis, which is a length if
   the height comes first.
 
-### Other changes
+### Breaking changes
 
-- The embedded EPSG definitions take about 110 KB less space, with the same
-  content and no API change (#18).
+- `GeogCrs`, `GeodCrs` and `BaseGeodeticCrs` have a new public field,
+  `defining_transformations`. Code that builds these structs with a struct
+  literal needs to set it (an empty `Vec` keeps the old behaviour).
+- `ParseError` has six new variants (emitted only by the WKT1 parser). The
+  enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
+  need new arms even if you never call `parse_wkt1()`; code using a `_` arm
+  or `Display` is unaffected.
+- `epsg_to_wkt2()` now returns `String` instead of `&'static str`. The
+  definitions are no longer embedded as compressed text but as a deduplicated
+  tree (each distinct WKT2 node is stored once), and the WKT2 string is built
+  from it on each call, with the same output as before. This shrinks the
+  embedded data from 617 KB to 169 KB. The first lookup now inflates all
+  definitions at once (about 3 ms and 1 MB of memory) instead of one chunk of
+  64; a lookup then takes about 1 µs, and the text it returns is no longer kept
+  in memory for the life of the process (#21, which replaces the smaller index
+  of #18).
+- `epsg_to_projjson()` now returns `String` instead of `&'static str`. PROJJSON
+  is no longer embedded in the crate; it is converted from the WKT2
+  definition on each call, with the same output as before. This removes about
+  700 KB of embedded data (#17).
+- The `wkt2-definitions` and `projjson-definitions` features are merged into a
+  single `definitions` feature (enabled by default), which enables both
+  `epsg_to_wkt2()` and `epsg_to_projjson()`.
 
 ## [v0.0.4] (2026-12-24)
 
