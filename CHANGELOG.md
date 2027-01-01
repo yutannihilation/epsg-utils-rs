@@ -41,10 +41,12 @@
   convention of `+towgs84`, the accuracy, and the area. A datum can have several,
   and choosing one is up to the caller. The table has 833 transformations for
   399 datums from the EPSG Dataset v13.113, and adds 27 KB of embedded data. Each
-  was checked to move coordinates as PROJ 9.9.1 does. It has no grid files, no
-  Molodensky-Badekas transformations (the only ones for Korean 1985 and Macao
-  1920), and none with a full rotation matrix, which `+towgs84` only approximates
-  (Saba, Sint Eustatius, and Bonaire). It needs the `definitions` feature (#30).
+  was checked to move coordinates as PROJ 9.9.1 does. A datum with another prime
+  meridian, such as NTF (Paris), has the ones of the same datum on Greenwich. There
+  are no grid files, no Molodensky-Badekas transformations (the only ones for Korean
+  1985 and Macao 1920), and none with a full rotation matrix, which `+towgs84` only
+  approximates (Saba, Sint Eustatius, and Bonaire). It needs the `definitions`
+  feature (#30).
 - `Crs::to_proj_string_with_towgs84()` (also on `ProjectedCrs`, `GeogCrs`,
   `GeodCrs`, and `CompoundCrs`) writes a PROJ string with a given shift to
   WGS 84, as PROJ does for a `BOUNDCRS`. For web mercator, whose string cannot

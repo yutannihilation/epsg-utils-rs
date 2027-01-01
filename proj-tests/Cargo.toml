@@ -1,0 +1,13 @@
+[package]
+name = "proj-tests"
+description = "Compares the reprojection of epsg-utils and proj4rs with PROJ"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+epsg-utils = { path = ".." }
+proj4rs = "0.3.1"
+# Builds the PROJ of this version from source, with its database, whatever the
+# system has.
+proj-sys = { version = "0.28.0", features = ["bundled_proj_sqlite"] }

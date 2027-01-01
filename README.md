@@ -157,6 +157,8 @@ assert_eq!(
   NAD27). Each comes with its accuracy and the name and bounding box of its area.
 - **An empty result means "unknown", not "no shift needed".** Many modern datums
   that are close to WGS 84, such as ITRF2014, have none.
+- **Other prime meridians are fine.** NTF (Paris) has the shifts of NTF, because
+  the PROJ string has `+pm=paris` as well. The bounding boxes count from Greenwich.
 - **Write zeros too.** proj4rs applies no datum shift, without an error, unless
   both the source and the destination have a `+towgs84`.
 - **No grid files.** In many places, they are needed for better accuracy.

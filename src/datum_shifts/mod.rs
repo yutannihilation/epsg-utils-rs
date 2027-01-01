@@ -25,6 +25,37 @@ use crate::wkt1::esri_geodetic_datum_code;
 static TABLE: LazyLock<Vec<(i32, DatumShift)>> =
     LazyLock::new(|| table::read(include_bytes!("datum_shifts.bin")));
 
+/// Datums that measure longitude from another meridian than Greenwich, such as
+/// NTF (Paris), and the Greenwich version of each, such as NTF: `(datum, Greenwich
+/// version)`. EPSG has shifts to WGS 84 only for the Greenwich version.
+///
+/// The number in each comment is the EPSG transformation between the two, for
+/// reference. It only adds the longitude of the meridian, which `+pm=` does in a
+/// PROJ string. EPSG has others that add a slightly different angle, such as 3913
+/// (MGI (Ferro) to MGI 1901). They must not be here, because `+pm=` would be wrong.
+#[rustfmt::skip]
+const ON_GREENWICH: [(i32, i32); 19] = [
+    (1055, 1052), // 5238: S-JTSK/05 (Ferro)
+    (6801, 6149), // 1765: CH1903 (Bern)
+    (6802, 6218), // 1755: Bogota 1975 (Bogota)
+    (6803, 6207), // 1756: Lisbon (Lisbon)
+    (6804, 6257), // 1260: Makassar (Jakarta)
+    (6805, 6312), // 3895: MGI (Ferro)
+    (6806, 6265), // 1262: Monte Mario (Rome)
+    (6807, 6275), // 1763: NTF (Paris)
+    (6809, 6215), // 1264: BD50 (Brussels)
+    (6810, 6297), // 1265: Tananarive (Paris)
+    (6811, 6304), // 1266: Voirol 1875 (Paris)
+    (6813, 6211), // 1759: Batavia (Jakarta)
+    (6814, 6308), // 1760: RT38 (Stockholm)
+    (6815, 6120), // 1761: Greek (Athens)
+    (6816, 6223), // 1881: Carthage (Paris)
+    (6817, 6273), // 1762: NGO 1948 (Oslo)
+    (6818, 6156), // 1884: S-JTSK (Ferro)
+    (6820, 6613), // 1883: Segara (Jakarta)
+    (6904, 6666), // 1991: Lisbon 1890 (Lisbon)
+];
+
 /// The known transformations from the datum of a CRS to WGS 84.
 ///
 /// A CRS definition does not say how its datum relates to WGS 84, so software
@@ -37,6 +68,11 @@ static TABLE: LazyLock<Vec<(i32, DatumShift)>> =
 /// horizontal component for a compound CRS. It is looked up by its EPSG code, by
 /// that of the (base) CRS if it has none, or else by its name. A datum whose
 /// ellipsoid is not the one that EPSG gives is taken to be another datum.
+///
+/// A datum with another prime meridian than Greenwich, such as NTF (Paris), has the
+/// transformations of the same datum on Greenwich (NTF). They are right for it as
+/// well, because the PROJ string has the meridian (`+pm=paris`). The bounding boxes
+/// always count from Greenwich.
 ///
 /// # Choosing a candidate
 ///
@@ -114,10 +150,14 @@ pub fn shifts_to_wgs84(crs: &Crs) -> Vec<DatumShift> {
             east: 180.0,
             north: 90.0,
         }],
-        Some(code) => (TABLE.iter())
-            .filter(|(datum, _)| *datum == code)
-            .map(|(_, shift)| shift.clone())
-            .collect(),
+        Some(code) => {
+            let on_greenwich = ON_GREENWICH.iter().find(|(datum, _)| *datum == code);
+            let code = on_greenwich.map_or(code, |(_, greenwich)| *greenwich);
+            (TABLE.iter())
+                .filter(|(datum, _)| *datum == code)
+                .map(|(_, shift)| shift.clone())
+                .collect()
+        }
         None => vec![],
     }
 }
