@@ -25,11 +25,13 @@ use crate::wkt1::esri_geodetic_datum_code;
 static TABLE: LazyLock<Vec<(i32, DatumShift)>> =
     LazyLock::new(|| table::read(include_bytes!("datum_shifts.bin")));
 
-/// The datums that do not count longitudes from Greenwich, each with the same
-/// datum on Greenwich. The comments have the EPSG transformation between the two.
+/// Datums that measure longitude from another meridian than Greenwich, such as
+/// NTF (Paris), and the Greenwich version of each, such as NTF: `(datum, Greenwich
+/// version)`. EPSG has shifts to WGS 84 only for the Greenwich version.
 ///
-/// That transformation only adds the prime meridian, which PROJ strings do with
-/// `+pm=`. EPSG has others that rotate by a slightly different angle, such as 3913
+/// The number in each comment is the EPSG transformation between the two, for
+/// reference. It only adds the longitude of the meridian, which `+pm=` does in a
+/// PROJ string. EPSG has others that add a slightly different angle, such as 3913
 /// (MGI (Ferro) to MGI 1901). They must not be here, because `+pm=` would be wrong.
 #[rustfmt::skip]
 const ON_GREENWICH: [(i32, i32); 19] = [
