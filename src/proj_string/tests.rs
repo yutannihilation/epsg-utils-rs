@@ -916,3 +916,52 @@ fn every_crs_type_has_the_method() {
         "+proj=longlat +ellps=GRS80 +no_defs +type=crs"
     );
 }
+
+// ---------------------------------------------------------------------------
+// With a datum shift
+// ---------------------------------------------------------------------------
+
+/// What PROJ 9.8.1 writes for a `BOUNDCRS` with the same parameters.
+#[test]
+#[cfg(feature = "definitions")]
+fn towgs84() {
+    let tokyo = [-146.414, 507.337, 680.507, 0.0, 0.0, 0.0, 0.0];
+    let cuba = [2.478, 149.752, 197.726, 0.526, 0.498, -0.501, 0.685];
+    let zeros = [0.0; 7];
+    #[rustfmt::skip]
+    let expected: &[(i32, [f64; 7], &str)] = &[
+        (30169, tokyo, "+proj=tmerc +lat_0=36 +lon_0=139.833333333334 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=-146.414,507.337,680.507,0,0,0,0 +units=m +no_defs +type=crs"),
+        // `+datum=` gives way to the ellipsoid.
+        (4267, cuba, "+proj=longlat +ellps=clrk66 +towgs84=2.478,149.752,197.726,0.526,0.498,-0.501,0.685 +no_defs +type=crs"),
+        (4326, zeros, "+proj=longlat +ellps=WGS84 +towgs84=0,0,0,0,0,0,0 +no_defs +type=crs"),
+        (4978, zeros, "+proj=geocent +ellps=WGS84 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs"),
+        (6677, zeros, "+proj=tmerc +lat_0=36 +lon_0=139.833333333334 +k=0.9999 +x_0=0 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs +type=crs"),
+        (27561, cuba, "+proj=lcc +lat_1=49.5 +lat_0=49.5 +lon_0=0 +k_0=0.999877341 +x_0=600000 +y_0=200000 +ellps=clrk80ign +pm=paris +towgs84=2.478,149.752,197.726,0.526,0.498,-0.501,0.685 +units=m +no_defs +type=crs"),
+        // NAD27 + NGVD29 height (ftUS)
+        (7406, cuba, "+proj=longlat +ellps=clrk66 +towgs84=2.478,149.752,197.726,0.526,0.498,-0.501,0.685 +vunits=us-ft +no_defs +type=crs"),
+    ];
+    for (code, towgs84, expected) in expected {
+        let crs = parse_wkt2(&crate::epsg_to_wkt2(*code).unwrap()).unwrap();
+        assert_eq!(
+            crs.to_proj_string_with_towgs84(*towgs84).as_deref(),
+            Ok(*expected),
+            "EPSG:{code}"
+        );
+    }
+}
+
+/// PROJ drops the shift without an error.
+#[test]
+#[cfg(feature = "definitions")]
+fn towgs84_of_web_mercator() {
+    let crs = parse_wkt2(&crate::epsg_to_wkt2(3857).unwrap()).unwrap();
+    assert_eq!(
+        crs.to_proj_string_with_towgs84([0.0; 7]),
+        crs.to_proj_string()
+    );
+    let shift = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.1];
+    assert!(matches!(
+        crs.to_proj_string_with_towgs84(shift),
+        Err(ProjStringError::UnsupportedCrs { .. })
+    ));
+}

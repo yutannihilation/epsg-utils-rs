@@ -77,7 +77,9 @@ impl Crs {
     ///   `+towgs84` or `+nadgrids`, because a CRS definition does not include
     ///   a transformation to WGS 84. Software that reads the string therefore
     ///   treats two CRSs on different datums as if they shared one, which is
-    ///   wrong by up to several hundred metres (e.g. Tokyo to JGD2011).
+    ///   wrong by up to several hundred metres (e.g. Tokyo to JGD2011). To
+    ///   write a shift, use
+    ///   [`to_proj_string_with_towgs84`](Crs::to_proj_string_with_towgs84).
     /// - **Axis order**: coordinates are always easting, northing or
     ///   longitude, latitude, whatever the CRS says. EPSG:4326 and the Japan
     ///   Plane Rectangular CSs, for example, are northing first. The only axes
@@ -112,14 +114,62 @@ impl Crs {
     /// # }
     /// ```
     pub fn to_proj_string(&self) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::default())
+    }
+
+    /// Like [`to_proj_string`](Crs::to_proj_string), with `+towgs84=` for the
+    /// given shift to WGS 84.
+    ///
+    /// `towgs84` is dx, dy, dz in metres, rx, ry, rz in arc-seconds, and ds in
+    /// parts per million, in the convention of `+towgs84` (Position Vector).
+    /// The `towgs84` of a `DatumShift`, as found by `shifts_to_wgs84()`, can be
+    /// passed as is.
+    ///
+    /// The result is what PROJ writes for a `BOUNDCRS`: all seven values are
+    /// written, zeros too, and the datum is always given by its ellipsoid and
+    /// prime meridian (`+ellps=clrk66`, not `+datum=NAD27`).
+    ///
+    /// Pass zeros for a datum that needs no shift, such as JGD2011. This is not
+    /// the same as `to_proj_string()`: proj4rs, for example, applies no datum
+    /// shift at all unless both the source and the destination have one.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`to_proj_string`](Crs::to_proj_string), and
+    /// [`ProjStringError::UnsupportedCrs`] for web mercator with a shift other
+    /// than zero. Its string has `+nadgrids=@null`, which overrides
+    /// `+towgs84=`. With zeros, the string is that of `to_proj_string()`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # #[cfg(feature = "definitions")]
+    /// # {
+    /// let crs = epsg_utils::parse_wkt2(&epsg_utils::epsg_to_wkt2(4301).unwrap()).unwrap();
+    /// assert_eq!(
+    ///     crs.to_proj_string_with_towgs84([-146.414, 507.337, 680.507, 0.0, 0.0, 0.0, 0.0])
+    ///         .unwrap(),
+    ///     "+proj=longlat +ellps=bessel +towgs84=-146.414,507.337,680.507,0,0,0,0 \
+    ///      +no_defs +type=crs",
+    /// );
+    /// # }
+    /// ```
+    pub fn to_proj_string_with_towgs84(
+        &self,
+        towgs84: [f64; 7],
+    ) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::with_towgs84(towgs84))
+    }
+
+    fn write_proj_string(&self, out: ProjString) -> Result<String, ProjStringError> {
         match self {
-            Crs::ProjectedCrs(crs) => crs.to_proj_string(),
-            Crs::GeogCrs(crs) => crs.to_proj_string(),
-            Crs::GeodCrs(crs) => crs.to_proj_string(),
+            Crs::ProjectedCrs(crs) => crs.write_proj_string(out),
+            Crs::GeogCrs(crs) => crs.write_proj_string(out),
+            Crs::GeodCrs(crs) => crs.write_proj_string(out),
             Crs::VertCrs(_) => Err(ProjStringError::UnsupportedCrs {
                 reason: "a vertical CRS on its own",
             }),
-            Crs::CompoundCrs(crs) => crs.to_proj_string(),
+            Crs::CompoundCrs(crs) => crs.write_proj_string(out),
         }
     }
 }
@@ -127,7 +177,19 @@ impl Crs {
 impl ProjectedCrs {
     /// Write this CRS as a PROJ string. See [`Crs::to_proj_string`].
     pub fn to_proj_string(&self) -> Result<String, ProjStringError> {
-        let mut out = ProjString::default();
+        self.write_proj_string(ProjString::default())
+    }
+
+    /// Write this CRS as a PROJ string with `+towgs84=`. See
+    /// [`Crs::to_proj_string_with_towgs84`].
+    pub fn to_proj_string_with_towgs84(
+        &self,
+        towgs84: [f64; 7],
+    ) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::with_towgs84(towgs84))
+    }
+
+    fn write_proj_string(&self, mut out: ProjString) -> Result<String, ProjStringError> {
         write_projected(self, &mut out)?;
         Ok(out.finish())
     }
@@ -136,7 +198,19 @@ impl ProjectedCrs {
 impl GeogCrs {
     /// Write this CRS as a PROJ string. See [`Crs::to_proj_string`].
     pub fn to_proj_string(&self) -> Result<String, ProjStringError> {
-        let mut out = ProjString::default();
+        self.write_proj_string(ProjString::default())
+    }
+
+    /// Write this CRS as a PROJ string with `+towgs84=`. See
+    /// [`Crs::to_proj_string_with_towgs84`].
+    pub fn to_proj_string_with_towgs84(
+        &self,
+        towgs84: [f64; 7],
+    ) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::with_towgs84(towgs84))
+    }
+
+    fn write_proj_string(&self, mut out: ProjString) -> Result<String, ProjStringError> {
         write_geographic(&self.datum, &self.coordinate_system, &mut out)?;
         Ok(out.finish())
     }
@@ -145,7 +219,19 @@ impl GeogCrs {
 impl GeodCrs {
     /// Write this CRS as a PROJ string. See [`Crs::to_proj_string`].
     pub fn to_proj_string(&self) -> Result<String, ProjStringError> {
-        let mut out = ProjString::default();
+        self.write_proj_string(ProjString::default())
+    }
+
+    /// Write this CRS as a PROJ string with `+towgs84=`. See
+    /// [`Crs::to_proj_string_with_towgs84`].
+    pub fn to_proj_string_with_towgs84(
+        &self,
+        towgs84: [f64; 7],
+    ) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::with_towgs84(towgs84))
+    }
+
+    fn write_proj_string(&self, mut out: ProjString) -> Result<String, ProjStringError> {
         write_geodetic(self, &mut out)?;
         Ok(out.finish())
     }
@@ -156,7 +242,21 @@ impl CompoundCrs {
     ///
     /// The vertical component contributes its unit only (`+vunits=`).
     pub fn to_proj_string(&self) -> Result<String, ProjStringError> {
-        let mut out = ProjString::default();
+        self.write_proj_string(ProjString::default())
+    }
+
+    /// Write this CRS as a PROJ string with `+towgs84=`. See
+    /// [`Crs::to_proj_string_with_towgs84`].
+    ///
+    /// The vertical component contributes its unit only (`+vunits=`).
+    pub fn to_proj_string_with_towgs84(
+        &self,
+        towgs84: [f64; 7],
+    ) -> Result<String, ProjStringError> {
+        self.write_proj_string(ProjString::with_towgs84(towgs84))
+    }
+
+    fn write_proj_string(&self, mut out: ProjString) -> Result<String, ProjStringError> {
         for component in &self.components {
             let is_horizontal = !matches!(component, SingleCrs::VertCrs(_));
             if is_horizontal && out.has("proj") {
@@ -195,9 +295,18 @@ impl CompoundCrs {
 #[derive(Default)]
 struct ProjString {
     params: Vec<(String, Option<String>)>,
+    /// The shift to WGS 84 to write with the datum.
+    towgs84: Option<[f64; 7]>,
 }
 
 impl ProjString {
+    fn with_towgs84(towgs84: [f64; 7]) -> Self {
+        ProjString {
+            towgs84: Some(towgs84),
+            ..Default::default()
+        }
+    }
+
     fn flag(&mut self, key: &str) {
         self.params.push((key.to_string(), None));
     }
@@ -511,12 +620,17 @@ impl<'a> DatumInfo<'a> {
     }
 
     fn write(&self, out: &mut ProjString) {
-        match self.proj_datum() {
-            Some(id) => out.text("datum", id),
-            None => {
-                self.write_ellipsoid(out);
-                self.write_prime_meridian(out);
-            }
+        // `+datum=` comes with a shift of its own.
+        if out.towgs84.is_none()
+            && let Some(id) = self.proj_datum()
+        {
+            out.text("datum", id);
+            return;
+        }
+        self.write_ellipsoid(out);
+        self.write_prime_meridian(out);
+        if let Some(towgs84) = out.towgs84 {
+            out.text("towgs84", &towgs84.map(format_number).join(","));
         }
     }
 }
@@ -767,6 +881,14 @@ fn write_web_mercator(
     cs: &CoordinateSystem,
     out: &mut ProjString,
 ) -> Result<(), ProjStringError> {
+    // `+nadgrids=@null` already says that there is no shift, and wins over
+    // `+towgs84=`.
+    if out.towgs84.is_some_and(|shift| shift != [0.0; 7]) {
+        return Err(ProjStringError::UnsupportedCrs {
+            reason: "web mercator with a datum shift",
+        });
+    }
+
     let unit = first_axis_unit(cs);
     let units =
         proj_linear_unit(linear_factor(unit)).ok_or_else(|| ProjStringError::UnsupportedUnit {

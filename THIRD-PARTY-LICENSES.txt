@@ -13,6 +13,9 @@ Used in:
   rules for reading WKT1, following src/iso19111/io.cpp
 - generate-definitions/data-raw/esri.sql and src/wkt1/esri_alias_data.rs:
   derived from data/sql/esri.sql (see also the next section)
+- generate-definitions/data-raw/datum_shifts.tsv and
+  src/datum_shifts/datum_shifts.bin: derived from the tables of the EPSG Dataset
+  in proj.db
 - src/proj_string/mappings.rs: ellipsoids, linear units, prime meridians, and
   datums, converted to Rust from src/ellps.cpp, src/units.cpp, and
   src/datums.cpp; parameter names taken for one another, converted to Rust

@@ -1,0 +1,844 @@
+# EPSG Dataset v13.108, from the proj.db of PROJ 9.9.1. Written by scripts/extract_datum_shifts.py.
+code	name	datum	datum_name	method	accuracy	tx	ty	tz	translation_unit	rx	ry	rz	rotation_unit	scale	scale_unit	px	py	pz	pivot_unit	area	west	south	east	north
+3817	HD1909 to WGS 84 (1)	1024	Hungarian Datum 1909	9607	3.0	595.48	121.69	515.35	9001	-4.115	2.9383	-0.853	9104	-3.408	9202					Hungary	16.11	45.74	22.9	48.58
+3830	TWD97 to WGS 84 (1)	1026	Taiwan Datum 1997	9603	1.0	0.0	0.0	0.0	9001											Taiwan	114.32	17.36	123.61	26.96
+3894	IGRS to WGS 84 (1)	1029	Iraqi Geospatial Reference System	9603	1.0	0.0	0.0	0.0	9001											Iraq	38.79	29.06	48.75	37.39
+3915	MGI 1901 to WGS 84 (5)	1031	MGI 1901	9606	1.0	426.9	142.6	460.1	9001	4.91	4.49	-12.42	9104	17.1	9202					Slovenia - onshore	13.38	45.42	16.61	46.88
+3917	MGI 1901 to WGS 84 (9)	1031	MGI 1901	9607	1.0	409.545	72.164	486.872	9001	-3.085957	-5.46911	11.020289	9104	17.919665	9202					Slovenia - onshore	13.38	45.42	16.61	46.88
+3962	MGI 1901 to WGS 84 (1)	1031	MGI 1901	9603	5.0	682.0	-203.0	480.0	9001											Europe - former Yugoslavia onshore	13.38	40.85	23.04	46.88
+3964	MGI 1901 to WGS 84 (4)	1031	MGI 1901	9606	1.0	551.7	162.9	467.9	9001	6.04	1.96	-11.38	9104	-4.82	9202					Croatia - onshore	13.43	42.34	19.43	46.54
+3965	MGI 1901 to WGS 84 (6)	1031	MGI 1901	9603	10.0	695.5	-216.6	491.1	9001											Montenegro - onshore	18.45	41.79	20.38	43.56
+6206	MGI 1901 to WGS 84 (10)	1031	MGI 1901	9607	2.0	521.748	229.489	590.921	9001	-4.029	-4.488	15.521	9104	-9.78	9202					North Macedonia	20.45	40.85	23.04	42.36
+7676	MGI 1901 to WGS 84 (11)	1031	MGI 1901	9607	1.0	577.88891	165.22205	391.18289	9001	-4.9145	0.94729	13.05098	9104	7.78664	9202					Serbia	18.81	42.23	23.01	46.19
+8688	MGI 1901 to WGS 84 (16)	1031	MGI 1901	9607	1.0	476.08	125.947	417.81	9001	-4.610862	-2.388137	11.942335	9104	9.896638	9202					Slovenia - onshore	13.38	45.42	16.61	46.88
+8823	MGI 1901 to WGS 84 (13)	1031	MGI 1901	9606	1.0	489.88	183.912	533.711	9001	5.76545	4.69994	-12.58211	9104	1.00646	9202					Bosnia and Herzegovina	15.74	42.56	19.62	45.27
+9143	MGI 1901 to WGS 84 (14)	1031	MGI 1901	9606	1.0	628.54052	192.2538	498.43507	9001	-13.79189	-0.81467	41.21533	9104	-17.40368	9202					Kosovo	19.97	41.85	21.8	43.25
+9486	MGI 1901 to WGS 84 (15)	1031	MGI 1901	9607	1.0	577.84843	165.45019	390.43652	9001	-4.93131	0.96052	13.05072	9104	7.86546	9202					Serbia	18.81	42.23	23.01	46.19
+5585	ETRS89-MDA [MOLDREF99] to WGS 84 (1)	1032	MOLDREF99	9603	1.0	0.0	0.0	0.0	9001											Moldova	26.63	45.44	30.13	48.47
+4064	RGRDC 2005 to WGS 84 (1)	1033	Reseau Geodesique de la RDC 2005	9603	1.0	0.0	0.0	0.0	9001											Congo DR (Zaire) - south	11.79	-13.46	29.81	-3.41
+4077	ETRS89-SRB [SREF98] to WGS 84 (1)	1034	Serbian Reference Network 1998	9603	1.0	0.0	0.0	0.0	9001											Serbia	18.81	42.23	23.01	46.19
+4084	REGCAN95 to WGS 84 (1)	1035	Red Geodesica de Canarias 1995	9603	1.0	0.0	0.0	0.0	9001											Spain - Canary Islands	-21.93	24.6	-11.75	32.76
+4476	RGM04 to WGS 84 (1)	1036	Reseau Geodesique de Mayotte 2004	9603	1.0	0.0	0.0	0.0	9001											Mayotte	43.68	-14.49	46.7	-11.33
+4290	Cadastre 1997 to WGS 84 (1)	1037	Cadastre 1997	9603	1.0	-381.788	-57.501	-256.673	9001											Mayotte - onshore	44.98	-13.05	45.35	-12.61
+4477	RGSPM06 to WGS 84 (1)	1038	Reseau Geodesique de Saint Pierre et Miquelon 2006	9603	1.0	0.0	0.0	0.0	9001											St Pierre and Miquelon	-57.1	43.41	-55.9	47.37
+4905	PTRA08 to WGS 84 (1)	1041	Autonomous Regions of Portugal 2008	9603	1.0	0.0	0.0	0.0	9001											Portugal - Azores and Madeira	-35.58	29.24	-12.48	43.07
+4832	Mexico ITRF92 to WGS 84 (1)	1042	Mexico ITRF92	9603	1.0	0.0	0.0	0.0	9001											Mexico	-122.19	12.1	-84.64	32.72
+4560	RRAF 1991 to WGS 84 (1)	1047	Reseau de Reference des Antilles Francaises 1991	9603	1.0	0.0	0.0	0.0	9001											Caribbean - French Antilles	-63.66	14.08	-57.52	18.54
+5227	S-JTSK/05 to WGS 84 (1)	1052	System of the Unified Trigonometrical Cadastral Network/05	9607	1.0	572.213	85.334	461.94	9001	-4.9732	-1.529	-5.2484	9104	3.5378	9202					Czechia	12.09	48.58	18.86	51.06
+5236	SLD99 to WGS 84 (1)	1053	Sri Lanka Datum 1999	9607	14.0	-0.293	766.95	87.713	9001	-0.195704	-1.695068	-3.473016	9104	-0.039338	9202					Sri Lanka - onshore	79.64	5.86	81.95	9.88
+6701	GDBD2009 to WGS 84 (1)	1056	Geocentric Datum Brunei Darussalam 2009	9603	1.0	0.0	0.0	0.0	9001											Brunei	112.37	4.01	115.37	6.31
+5261	TUREF to WGS 84 (1)	1057	Turkish National Reference Frame	9603	1.0	0.0	0.0	0.0	9001											Turkey	25.62	34.2	44.83	43.45
+5267	DRUKREF 03 to WGS 84 (1)	1058	Bhutan National Geodetic Datum	9603	1.0	0.0	0.0	0.0	9001											Bhutan	88.74	26.7	92.13	28.33
+5327	ISN2004 to WGS 84 (1)	1060	Islands Net 2004	9603	1.0	0.0	0.0	0.0	9001											Iceland	-30.87	59.96	-5.55	69.59
+5351	POSGAR 2007 to WGS 84 (1)	1062	Posiciones Geodesicas Argentinas 2007	9603	1.0	0.0	0.0	0.0	9001											Argentina	-73.59	-58.41	-52.63	-21.78
+9264	POSGAR 2007 to WGS 84 (2)	1062	Posiciones Geodesicas Argentinas 2007	9603	0.5	-0.41	0.46	-0.35	9001											Argentina	-73.59	-58.41	-52.63	-21.78
+5374	MARGEN to WGS 84 (1)	1063	Marco Geodesico Nacional de Bolivia	9603	1.0	0.0	0.0	0.0	9001											Bolivia	-69.66	-22.91	-57.52	-9.67
+5376	CR05 to WGS 84 (1)	1065	Costa Rica 2005	9603	1.5	0.0	0.0	0.0	9001											Costa Rica	-90.45	2.15	-81.43	11.77
+9752	CR05 to WGS 84 (2)	1065	Costa Rica 2005	9607	1.0	-0.16959	0.35312	0.51846	9001	-0.03385	0.16325	-0.03446	9104	0.03693	9202					Costa Rica	-90.45	2.15	-81.43	11.77
+5377	MACARIO SOLIS to WGS 84 (1)	1066	Sistema Geodesico Nacional de Panama MACARIO SOLIS	9603	1.0	0.0	0.0	0.0	9001											Panama	-84.32	5.0	-77.04	12.51
+5378	Peru96 to WGS 84 (1)	1067	Peru96	9603	1.0	0.0	0.0	0.0	9001											Peru	-84.68	-21.05	-68.67	-0.03
+5384	SIRGAS-ROU98 to WGS 84 (1)	1068	SIRGAS-ROU98	9603	1.0	0.0	0.0	0.0	9001											Uruguay	-58.49	-37.77	-50.01	-30.09
+5395	SIRGAS_ES2007.8 to WGS 84 (1)	1069	SIRGAS_ES2007.8	9603	1.0	0.0	0.0	0.0	9001											El Salvador	-91.43	9.97	-87.65	14.44
+5470	Ocotepeque 1935 to WGS 84 (1)	1070	Ocotepeque 1935	9603	8.0	213.11	9.37	-74.95	9001											Costa Rica - onshore	-85.97	7.98	-82.53	11.22
+6889	Ocotepeque 1935 to WGS 84 (2)	1070	Ocotepeque 1935	1063	5.0	213.116	9.358	-74.946	9001	1.14e-05	-2.98e-07	3.1e-05	9101	5.22	9202	617749.7118	-6250547.7336	1102063.6099	9001	Costa Rica - onshore	-85.97	7.98	-82.53	11.22
+6891	Ocotepeque 1935 to WGS 84 (3)	1070	Ocotepeque 1935	9603	14.0	205.0	96.0	-98.0	9001											Central America - Guatemala to Costa Rica	-92.29	7.98	-82.53	17.83
+5501	RGAF09 to WGS 84 (1)	1073	Reseau Geodesique des Antilles Francaises 2009	9603	1.0	0.0	0.0	0.0	9001											Caribbean - French Antilles	-63.66	14.08	-57.52	18.54
+6195	SAD69(96) to WGS 84 (2)	1075	South American Datum 1969(96)	9603	5.0	-67.35	3.88	-38.22	9001											Brazil	-74.01	-35.71	-25.28	7.04
+5553	PNG94 to WGS 84 (1)	1076	Papua New Guinea Geodetic Datum 1994	9603	2.0	0.0	0.0	0.0	9001											Papua New Guinea	139.2	-14.75	162.81	2.58
+5590	UCS-2000 to WGS 84 (1)	1077	Ukraine 2000	9607	5.0	25.0	-141.0	-78.5	9001	0.0	-0.35	-0.736	9104	0.0	9202					Ukraine	22.15	43.18	40.18	52.38
+5840	UCS-2000 to WGS 84 (2)	1077	Ukraine 2000	9603	1.0	24.0	-121.0	-76.0	9001											Ukraine	22.15	43.18	40.18	52.38
+5599	FEH2010 to WGS 84 (1)	1078	Fehmarnbelt Datum 2010	9603	1.0	0.0	0.0	0.0	9001											Europe - Fehmarnbelt outer	10.66	54.33	12.01	54.83
+9771	TGD2005 to WGS 84 (1)	1095	Tonga Geodetic Datum 2005	9603	1.0	0.0	0.0	0.0	9001											Tonga	-179.08	-25.68	-171.28	-14.14
+6177	CIGD11 to WGS 84 (1)	1100	Cayman Islands Geodetic Datum 2011	9603	1.0	0.0	0.0	0.0	9001											Cayman Islands	-83.6	17.58	-78.72	20.68
+6208	Nepal 1981 to WGS 84 (1)	1111	Nepal 1981	9603	0.3	293.17	726.18	245.36	9001											Nepal	80.06	26.34	88.21	30.43
+7721	CGRS93 to WGS 84 (1)	1112	Cyprus Geodetic Reference System 1993	9607	1.0	8.846	-4.394	-1.122	9001	0.00237	0.146528	-0.130428	9104	0.783926	9202					Cyprus - onshore	32.2	34.59	34.65	35.74
+9770	RGTAAF07 to WGS 84 (1)	1113	Reseau Geodesique des Terres Australes et Antarctiques Francaises 2007	9603	1.0	0.0	0.0	0.0	9001											French Southern and Antarctic Territories	37.98	-67.13	142.0	-20.91
+9774	NAD83(2011) to WGS 84 (1)	1116	NAD83 (National Spatial Reference System 2011)	9603	2.0	0.0	0.0	0.0	9001											USA - CONUS and Alaska; PRVI	167.65	14.92	-63.88	74.71
+6373	Mexico ITRF2008 to WGS 84 (1)	1120	Mexico ITRF2008	9603	1.0	0.0	0.0	0.0	9001											Mexico	-122.19	12.1	-84.64	32.72
+9936	JGD2024 to WGS 84 (1)	1128	Japanese Geodetic Datum 2024	9603	1.0	0.0	0.0	0.0	9001											Japan	122.38	17.09	157.65	46.05
+6711	ETRS89-ITA [RDN2008] to WGS 84 (1)	1132	Rete Dinamica Nazionale 2008	9603	1.0	0.0	0.0	0.0	9001											Italy	5.93	34.76	18.99	47.1
+6910	Aden 1925 to WGS 84 (1)	1135	Aden 1925	9603	999.0	-24.0	-203.0	268.0	9001											Yemen - South Yemen - mainland	43.37	12.54	53.14	19.0
+6912	Bioko to WGS 84 (1)	1136	Bioko	9603	42.0	-235.0	-110.0	393.0	9001											Equatorial Guinea - Bioko	8.37	3.14	9.02	3.82
+6911	Bekaa Valley 1920 to WGS 84 (1)	1137	Bekaa Valley 1920	9603	999.0	-183.0	-15.0	273.0	9001											Lebanon - onshore	35.04	33.06	36.63	34.65
+6914	South East Island 1943 to WGS 84 (1)	1138	South East Island 1943	9603	1.0	-43.685	-179.785	-267.721	9001											Seychelles - Seychelles Bank	55.15	-4.86	56.01	-3.66
+6926	South East Island 1943 to WGS 84 (2)	1138	South East Island 1943	9606	1.0	-76.269	-16.683	68.562	9001	-6.275	10.536	-4.286	9104	-13.686	9202					Seychelles - Seychelles Bank	55.15	-4.86	56.01	-3.66
+6913	Gambia to WGS 84 (1)	1139	Gambia	9603	43.0	-63.0	176.0	185.0	9001											Gambia - onshore	-16.88	13.05	-13.79	13.83
+7443	ONGD14 to WGS 84 (2)	1147	Oman National Geodetic Datum 2014	9603	2.0	0.0	0.0	0.0	9001											Oman	51.99	14.33	63.38	26.74
+9773	GSK-2011 to WGS 84 (1)	1159	Geodezicheskaya Sistema Koordinat 2011	9603	1.0	0.0	0.0	0.0	9001											Russia	18.92	39.87	-168.97	85.19
+9768	Kyrg-06 to WGS 84 (1)	1160	Kyrgyzstan Geodetic Datum 2006	9603	1.0	0.0	0.0	0.0	9001											Kyrgyzstan	69.24	39.19	80.29	43.22
+8890	ETRS89-BGR [BGS2005] to WGS 84 (1)	1167	Bulgaria Geodetic System 2005	9603	1.0	0.0	0.0	0.0	9001											Bulgaria	22.36	41.24	31.35	44.23
+8450	GDA2020 to WGS 84 (2)	1168	Geocentric Datum of Australia 2020	9603	3.0	0.0	0.0	0.0	9001											Australia - GDA	93.41	-60.55	173.34	-8.47
+7898	St. Helena Tritan to WGS 84 (1)	1173	St. Helena Tritan	9603	1.0	-0.077	0.079	0.086	9001											St Helena - St Helena Island	-5.85	-16.08	-5.59	-15.85
+7892	SHGD2015 to WGS 84 (1)	1174	St. Helena Geodetic Datum 2015	9603	1.0	0.0	0.0	0.0	9001											St Helena - St Helena Island	-5.85	-16.08	-5.59	-15.85
+9291	ISN2016 to WGS 84 (1)	1187	Islands Net 2016	9603	1.0	0.0	0.0	0.0	9001											Iceland	-30.87	59.96	-5.55	69.59
+8368	S-JTSK [JTSK03] to WGS 84 (1)	1201	System of the Unified Trigonometrical Cadastral Network [JTSK03]	9607	1.0	485.021	169.465	483.839	9001	-7.786342	-4.397554	-4.102655	9104	0.0	9202					Slovakia	16.84	47.73	22.56	49.61
+8438	Macao 1920 to WGS 84 (1)	1207	Macao 1920	9636	1.0	-202.865	-303.99	-155.873	9001	-34.079	76.126	32.66	9104	6.096	9202	-2361554.788	5417536.177	2391608.926	9001	Macao	113.52	22.06	113.68	22.23
+8436	Macao 2008 to WGS 84 (1)	1208	Macao Geodetic Datum 2008	9603	1.0	0.0	0.0	0.0	9001											Macao	113.52	22.06	113.68	22.23
+8439	Hong Kong Geodetic CS to WGS 84 (1)	1209	Hong Kong Geodetic	9603	1.0	0.0	0.0	0.0	9001											Hong Kong	113.76	22.13	114.51	22.58
+8894	ETRS89-SRB [STRS00] to WGS 84 (1)	1214	Serbian Spatial Reference System 2000	9603	1.0	0.0	0.0	0.0	9001											Serbia	18.81	42.23	23.01	46.19
+8882	Camacupa 2015 to WGS 84 (11)	1217	Camacupa 2015	9607	3.0	-93.799	-132.737	-219.073	9001	1.844	-0.648	6.37	9104	-0.169	9202					Angola	8.2	-18.02	24.09	-4.38
+8822	MTRF-2000 to WGS 84 (1)	1218	MOMRA Terrestrial Reference Frame 2000	9603	1.0	0.0	0.0	0.0	9001											Saudi Arabia	34.44	16.29	55.67	32.16
+8819	RSAO13 to WGS 84 (1)	1220	Reference System de Angola 2013	9603	1.0	0.0	0.0	0.0	9001											Angola	8.2	-18.02	24.09	-4.38
+9769	RGWF96 to WGS 84 (1)	1223	Reseau Geodesique de Wallis et Futuna 1996	9603	1.0	0.0	0.0	0.0	9001											Wallis and Futuna	179.49	-15.94	-174.27	-9.84
+9144	ETRS89-XKX [KOSOVAREF01] to WGS 84 (1)	1251	Kosovo Reference System 2001	9603	1.0	0.0	0.0	0.0	9001											Kosovo	19.97	41.85	21.8	43.25
+9260	Tapi Aike to WGS 84 (1)	1257	Tapi Aike	9603	5.0	-192.26	65.72	132.08	9001											Argentina - south Santa Cruz	-73.28	-52.43	-68.3	-50.33
+9261	MMN to WGS 84 (1)	1258	Ministerio de Marina Norte	9603	2.5	-9.5	122.9	138.2	9001											Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
+9262	MMS to WGS 84 (1)	1259	Ministerio de Marina Sur	9603	2.5	-78.1	101.6	133.3	9001											Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
+9383	KSA-GRF17 to WGS 84 (1)	1268	Kingdom of Saudi Arabia Geodetic Reference Frame 2017	9606	1.0	0.0	0.0	0.0	9001	-8.393	0.749	-10.276	1031	0.0	9202					Saudi Arabia	34.44	16.29	55.67	32.16
+9743	PN68 to WGS 84 (1)	1286	Pico de las Nieves 1968	9603	44.0	-307.0	-92.0	127.0	9001											Spain - Canary Islands onshore	-18.22	27.58	-13.37	29.47
+9772	ETRS89-POL [PL-ETRF2000] to WGS 84 (1)	1305	ETRF2000 Poland	9603	1.0	0.0	0.0	0.0	9001											Poland	14.14	49.0	24.15	55.93
+9791	ETRS89-FRA [RGF93 v2] to WGS 84 (1)	1312	Reseau Geodesique Francais 1993 v2	9603	1.0	0.0	0.0	0.0	9001											France	-9.86	41.15	10.38	51.56
+9792	ETRS89-FRA [RGF93 v2b] to WGS 84 (1)	1313	Reseau Geodesique Francais 1993 v2b	9603	1.0	0.0	0.0	0.0	9001											France	-9.86	41.15	10.38	51.56
+10149	MAGNA-SIRGAS 2018 to WGS 84 (1)	1329	Marco Geocentrico Nacional de Referencia 2018	9603	1.0	0.0	0.0	0.0	9001											Colombia	-84.77	-4.23	-66.87	15.51
+10264	RGSH2020 to WGS 84 (1)	1355	Sonatrach Reference Frame 2020	9603	1.0	0.0	0.0	0.0	9001											Algeria	-8.67	18.97	11.99	38.8
+10840	ETRS89-LVA [LKS-2020] to WGS 84 (1)	1356	Latvian coordinate system 2020	9603	1.0	0.0	0.0	0.0	9001											Latvia	19.06	55.67	28.24	58.09
+10324	RGNC15 to WGS 84 (1)	1357	Reseau Geodesique de Nouvelle Caledonie 2015	9603	1.0	0.0	0.0	0.0	9001											New Caledonia	156.25	-26.45	174.28	-14.83
+10333	ETRS89-BIH [BH_ETRS89] to WGS 84 (1)	1358	BH_ETRS89	9603	1.0	0.0	0.0	0.0	9001											Bosnia and Herzegovina	15.74	42.56	19.62	45.27
+10478	BBT2000 to WGS 84 (1)	1367	Brenner Base Tunnel 2000	9603	1.0	0.0	0.0	0.0	9001											Europe - Brenner	11.04	46.45	11.91	47.33
+10676	Saba to WGS 84 (1)	1379	Saba	1133	1.0	1138.7432	-2064.4761	110.7016	9001	-214.615206	479.360036	-164.703951	9104	-402.32073	9202					BES Islands - Saba onshore	-63.31	17.56	-63.16	17.71
+10648	BES2020 Saba to WGS 84 (1)	1380	BES2020 Saba	9603	0.5	0.0	0.0	0.0	9001											BES Islands - Saba onshore	-63.31	17.56	-63.16	17.71
+10684	RGM23 to WGS 84 (1)	1389	Mayotte Geodetic Reference Frame 2023	9603	1.0	0.0	0.0	0.0	9001											Mayotte	43.68	-14.49	46.7	-11.33
+10701	ETRS89-FIN [EUREF-FIN] to WGS 84 (1)	1391	EUREF-FIN	9603	1.0	0.0	0.0	0.0	9001											Finland	19.08	58.84	31.59	70.09
+10771	UZGD2024 to WGS 84 (1)	1392	Uzbekistan Geodetic Datum 2024	9603	1.0	0.0	0.0	0.0	9001											Uzbekistan	55.99	37.18	73.17	45.58
+10804	Sint Eustatius to WGS 84 (1)	1393	Sint Eustatius	1133	1.0	1276.2485	-2016.6406	667.4403	9001	-101.005288	212.913401	-68.43277	9104	-431.59604	9202					BES Islands - Sint Eustatius - onshore	-63.05	17.41	-62.88	17.58
+10749	BES2020 Sint Eustatius to WGS 84 (1)	1394	BES2020 Sint Eustatius	9603	0.5	0.0	0.0	0.0	9001											BES Islands - Sint Eustatius - onshore	-63.05	17.41	-62.88	17.58
+10769	Bonaire to WGS 84 (1)	1396	Bonaire	1133	1.0	-366.1939	-115.0688	-776.7039	9001	20.96308	16.462749	-14.276379	9104	-12.809	9202					BES Islands - Bonaire onshore	-68.47	11.97	-68.14	12.36
+10770	Bonaire 2004 to WGS 84 (1)	1397	Bonaire 2004	9603	1.0	0.0	0.0	0.0	9001											BES Islands - Bonaire onshore	-68.47	11.97	-68.14	12.36
+10797	UGRF to WGS 84 (1)	1401	Uganda Geodetic Reference Frame	9603	1.0	0.0	0.0	0.0	9001											Uganda	29.57	-1.48	35.01	4.23
+10803	LibRef21 to WGS 84 (1)	1402	Liberia Reference Frame 2021	9603	1.0	0.0	0.0	0.0	9001											Liberia	-13.59	1.02	-7.36	8.52
+11028	ETRS89-NOR [EUREF89] to WGS 84 (1)	1407	EUREF89	9603	1.0	0.0	0.0	0.0	9001											Norway	-3.35	56.08	38.01	84.73
+10936	CATRF2022e2020 to WGS 84 (1)	1409	Caribbean Terrestrial Reference Frame of 2022 epoch 2020.00	9603	2.0	0.0	0.0	0.0	9001											Caribbean - Puerto Rico and US Virgin Islands	-68.49	14.92	-63.88	21.86
+10937	PATRF2022e2020 to WGS 84 (1)	1410	Pacific Terrestrial Reference Frame of 2022 epoch 2020.00	9603	2.0	0.0	0.0	0.0	9001											Pacific - American Samoa, US (Hawaii), US outlying islands	163.07	-17.56	-151.27	31.8
+10938	MATRF2022e2020 to WGS 84 (1)	1411	Mariana Terrestrial Reference Frame of 2022 epoch 2020.00	9603	2.0	0.0	0.0	0.0	9001											Pacific - Guam and NMI	141.19	10.95	149.55	23.9
+10930	CSRN2025.0 (NAD83 2011) to WGS 84 (1)	1414	California Spatial Reference Network epoch 2025.0 (NAD83 2011)	9603	2.0	0.0	0.0	0.0	9001											USA - California	-124.49	32.52	-114.13	42.01
+10965	QazTRF-23 to WGS 84 (1)	1417	Kazakhstan Terrestrial Reference Frame 2023	9603	1.0	0.0	0.0	0.0	9001											Kazakhstan	46.49	40.59	87.35	55.45
+15879	GR96 to WGS 84 (1)	1421	Greenland Reference 1996 ensemble	9603	1.0	0.0	0.0	0.0	9001											Greenland	-75.0	56.38	7.99	87.03
+10969	NATRF2022e2020 to WGS 84 (1)	1422	North American Terrestrial Reference Frame of 2022 epoch 2020.00	9603	1.0	0.0	0.0	0.0	9001											North America - Canada, USA (Conus+AK)	167.65	23.81	-40.73	86.46
+11011	ETRS89-GBR [OSNet v2009] to WGS 84 (1)	1425	OSNet v2009	9603	1.0	0.0	0.0	0.0	9001											UK - Great Britain onshore and nearshore; Isle of Man	-8.82	49.79	1.92	60.94
+11040	ETRS89-NLD [AGRS2010] to WGS 84 (1)	1427	AGRS2010 (ETRF2000)	9603	1.0	0.0	0.0	0.0	9001											Netherlands	2.53	50.75	7.22	55.77
+11050	ETRS89-ALB [2008] to WGS 84 (1)	1429	Albanian Geodetic Reference Frame 2008	9603	1.0	0.0	0.0	0.0	9001											Albania	18.46	39.63	21.06	42.67
+11060	ETRS89-AUT [2002] to WGS 84 (1)	1431	ETRS89-AUT [2002]	9603	1.0	0.0	0.0	0.0	9001											Austria	9.53	46.4	17.17	49.02
+11067	ETRS89-BEL [BEREF2002] to WGS 84 (1)	1432	Belgian Reference Frame 2002	9603	1.0	0.0	0.0	0.0	9001											Belgium	2.23	49.5	6.4	51.88
+11073	ETRS89-CZE [2007] to WGS 84 (1)	1433	ETRS89-CZE [2007]	9603	1.0	0.0	0.0	0.0	9001											Czechia	12.09	48.58	18.86	51.06
+11083	ETRS89-SVK [SKTRF09] to WGS 84 (1)	1434	ETRS89-SVK [SKTRF09]	9603	1.0	0.0	0.0	0.0	9001											Slovakia	16.84	47.73	22.56	49.61
+11084	ETRS89-SVK [SKTRF2022] to WGS 84 (1)	1435	ETRS89-SVK [SKTRF2022]	9603	1.0	0.0	0.0	0.0	9001											Slovakia	16.84	47.73	22.56	49.61
+11090	ETRS89-FRO [2008] to WGS 84 (1)	1436	ETRS89-FRO [2008]	9603	1.0	0.0	0.0	0.0	9001											Faroe Islands	-13.91	59.94	-0.48	65.7
+11096	ETRS89-GRC [HTRS07] to WGS 84 (1)	1437	Hellenic Terrestrial Reference System of 2007	9603	1.0	0.0	0.0	0.0	9001											Greece	18.26	33.26	30.11	41.75
+11105	ETRS89-MKD [EUREF-MAK2010] to WGS 84 (1)	1438	ETRS89-MKD [EUREF-MAK2010]	9603	1.0	0.0	0.0	0.0	9001											North Macedonia	20.45	40.85	23.04	42.36
+11111	ETRS89-PRT [1995] to WGS 84 (1)	1439	ETRS89-PRT [1995]	9603	1.0	0.0	0.0	0.0	9001											Portugal - mainland - onshore and offshore	-13.87	34.91	-6.19	42.16
+11125	ETRS89-ROU [ETRF2000] to WGS 84 (1)	1440	ETRS89-ROU [ETRF2000]	9603	1.0	0.0	0.0	0.0	9001											Romania	20.26	43.44	31.41	48.27
+11137	ETRS89-ESP [REGENTE] to WGS 84 (1)	1441	ETRS89-ESP [REGENTE]	9603	1.0	0.0	0.0	0.0	9001											Spain - mainland and Balearic Islands	-13.86	35.26	6.3	46.26
+11138	ETRS89-ESP [ERGNSS] to WGS 84 (1)	1442	ETRS89-ESP [ERGNSS]	9603	1.0	0.0	0.0	0.0	9001											Spain - mainland and Balearic Islands	-13.86	35.26	6.3	46.26
+11166	ETRS89-HUN [ETRF2000] to WGS 84 (1)	1444	ETRS89-HUN [ETRF2000]	9603	1.0	0.0	0.0	0.0	9001											Hungary	16.11	45.74	22.9	48.58
+11191	ETRS89-HRV [CROPOS] to WGS 84 (1)	1445	CROPOS	9603	1.0	0.0	0.0	0.0	9001											Croatia	13.0	41.62	19.43	46.54
+11218	ETRS89-BEL [BEREF2011] to WGS 84 (1)	1447	Belgian Reference Frame 2011	9603	1.0	0.0	0.0	0.0	9001											Belgium	2.23	49.5	6.4	51.88
+11227	DrukRef23 to WGS 84 (1)	1448	National Reference Frame of Bhutan 2023	9603	1.0	0.0	0.0	0.0	9001											Bhutan	88.74	26.7	92.13	28.33
+11544	ETRS89-LUX [2020] to WGS 84 (1)	1453	ETRS89-LUX [2020]	9603	1.0	0.0	0.0	0.0	9001											Luxembourg	5.73	49.44	6.53	50.19
+11550	ETRS89-LUX [2025] to WGS 84 (1)	1463	ETRS89-LUX [2025]	9603	1.0	0.0	0.0	0.0	9001											Luxembourg	5.73	49.44	6.53	50.19
+12288	GDM2000 (2006) to WGS 84 (1)	1468	Geocentric Datum of Malaysia 2000 (Revision 2006)	9603	1.0	0.0	0.0	0.0	9001											Malaysia	98.02	0.85	119.61	7.81
+12289	GDM2000 (2009) to WGS 84 (1)	1469	Geocentric Datum of Malaysia 2000 (Revision 2009)	9603	1.0	0.0	0.0	0.0	9001											Malaysia	98.02	0.85	119.61	7.81
+12290	GDM2000 (2016) to WGS 84 (1)	1470	Geocentric Datum of Malaysia 2000 (Revision 2016)	9603	1.0	0.0	0.0	0.0	9001											Malaysia	98.02	0.85	119.61	7.81
+12291	GDM2020 to WGS 84 (1)	1471	Geocentric Datum of Malaysia 2020	9603	1.0	0.0	0.0	0.0	9001											Malaysia	98.02	0.85	119.61	7.81
+12607	GGD2015 to WGS 84 (1)	1474	Guyana Geodetic Datum of 2015	9603	1.0	0.0	0.0	0.0	9001											Guyana	-61.39	1.18	-55.77	10.7
+1272	GGRS87 to WGS 84 (1)	6121	Greek Geodetic Reference System 1987	9603	1.0	-199.87	74.79	246.62	9001											Greece - onshore	19.57	34.75	29.69	41.75
+1639	KKJ to WGS 84 (1)	6123	Kartastokoordinaattijarjestelma (1966)	9606	1.5	-90.7	-106.1	-119.2	9001	4.09	0.218	-1.05	9104	1.37	9202					Finland - onshore	19.24	59.75	31.59	70.09
+10099	KKJ to WGS 84 (2)	6123	Kartastokoordinaattijarjestelma (1966)	9607	1.0	-96.062	-82.428	-121.753	9001	-4.801	-0.345	1.376	9104	1.496	9202					Finland - onshore	19.24	59.75	31.59	70.09
+1680	RT90 to WGS 84 (1)	6124	Rikets koordinatsystem 1990	9607	1.0	419.3836	99.3335	591.3451	9001	-0.850389	-1.817277	7.862238	9104	-0.99496	9202					Sweden	10.03	54.96	24.17	69.07
+1896	RT90 to WGS 84 (2)	6124	Rikets koordinatsystem 1990	9607	1.0	414.1	41.3	603.1	9001	0.855	-2.141	7.023	9104	0.0	9202					Sweden	10.03	54.96	24.17	69.07
+1283	ETRS89-LTU [LKS94] to WGS 84 (1)	6126	Lithuania 1994 (ETRS89)	9603	1.0	0.0	0.0	0.0	9001											Lithuania	19.02	53.89	26.82	56.45
+1683	Tete to WGS 84 (1)	6127	Tete	9607	30.0	-115.064	-87.39	-101.716	9001	0.058	-4.001	2.062	9104	9.366	9202					Mozambique - onshore	30.21	-26.87	40.9	-10.42
+1684	Tete to WGS 84 (2)	6127	Tete	9607	1.0	-82.875	-57.097	-156.768	9001	2.158	-1.524	0.982	9104	-0.359	9202					Mozambique - A	31.91	-26.87	34.5	-23.91
+1685	Tete to WGS 84 (3)	6127	Tete	9607	4.0	-138.527	-91.999	-114.591	9001	0.14	-3.363	2.217	9104	11.748	9202					Mozambique - B	31.29	-24.91	35.65	-19.74
+1686	Tete to WGS 84 (4)	6127	Tete	9607	3.0	-73.472	-51.66	-112.482	9001	-0.953	-4.6	2.368	9104	0.586	9202					Mozambique - C	30.21	-19.91	39.18	-14.01
+1687	Tete to WGS 84 (5)	6127	Tete	9607	10.0	219.315	168.975	-166.145	9001	-0.198	-5.926	2.356	9104	-57.104	9202					Mozambique - D	34.36	-16.94	40.9	-10.42
+6901	Tete to WGS 84 (6)	6127	Tete	9603	17.0	-80.0	-100.0	-228.0	9001											Mozambique - onshore	30.21	-26.87	40.9	-10.42
+6900	Observatario to WGS 84 (1)	6129	Observatario	9603	17.0	-132.0	-110.0	-335.0	9001											Mozambique - south	31.29	-26.87	35.65	-19.84
+1302	Moznet to WGS 84 (1)	6130	Moznet (ITRF94)	9607	1.0	0.0	0.0	0.0	9001	0.0	0.0	0.0	9104	0.0	9202					Mozambique	30.21	-27.71	43.03	-10.09
+1542	Indian 1960 to WGS 84 (2)	6131	Indian 1960	9603	44.0	198.0	881.0	317.0	9001											Vietnam - 14°N to 18°N onshore	105.61	14.0	109.36	18.01
+1543	Indian 1960 to WGS 84 (3)	6131	Indian 1960	9603	44.0	182.0	915.0	344.0	9001											Vietnam - Con Son Island	106.48	8.57	106.8	8.83
+1513	FD58 to WGS 84 (1)	6132	Final Datum 1958	9603	0.5	-241.54	-163.64	396.06	9001											Iran - Kangan district	51.8	27.3	53.01	28.2
+1854	FD58 to WGS 84 (2)	6132	Final Datum 1958	9603	0.5	-239.1	-170.02	397.5	9001											Iran - Lavan Island and Balal field	52.49	26.21	53.43	26.87
+1855	FD58 to WGS 84 (3)	6132	Final Datum 1958	9603	0.5	-244.72	-162.773	400.75	9001											Iran - Kharg Island	50.22	29.16	50.42	29.39
+1333	EST92 to WGS 84 (1)	6133	Estonia 1992	9607	0.5	0.055	-0.541	-0.185	9001	-0.0183	0.0003	0.007	9104	-0.014	9202					Estonia - onshore	21.74	57.52	28.2	59.75
+1439	PSD93 to WGS 84 (1)	6134	PDO Survey Datum 1993	9606	0.5	-180.624	-225.516	173.919	9001	-0.81	-1.898	8.336	9104	16.71006	9202					Oman - onshore	51.99	16.59	59.91	26.58
+1617	PSD93 to WGS 84 (3)	6134	PDO Survey Datum 1993	9606	0.5	-191.808	-250.512	167.861	9001	-0.792	-1.653	8.558	9104	20.703	9202					Oman - block 4	56.5	19.58	59.02	21.17
+15824	Old Hawaiian to WGS 84 (3)	6135	Old Hawaiian	9603	38.0	61.0	-285.0	-181.0	9001											USA - Hawaii - onshore	-160.31	18.86	-154.75	22.3
+15825	Old Hawaiian to WGS 84 (4)	6135	Old Hawaiian	9603	44.0	89.0	-279.0	-183.0	9001											USA - Hawaii - island of Hawaii - onshore	-156.1	18.87	-154.74	20.33
+15826	Old Hawaiian to WGS 84 (5)	6135	Old Hawaiian	9603	35.0	45.0	-290.0	-172.0	9001											USA - Hawaii - Kauai - onshore	-159.85	21.81	-159.23	22.29
+15827	Old Hawaiian to WGS 84 (6)	6135	Old Hawaiian	9603	44.0	65.0	-290.0	-190.0	9001											USA - Hawaii - Maui; Kahoolawe; Lanai; Molokai - onshore	-157.36	20.45	-155.93	21.26
+15828	Old Hawaiian to WGS 84 (7)	6135	Old Hawaiian	9603	14.0	58.0	-283.0	-182.0	9001											USA - Hawaii - Oahu - onshore	-158.33	21.2	-157.61	21.75
+1893	Puerto Rico to WGS 84 (3)	6139	Puerto Rico	9603	6.0	11.0	72.0	-101.0	9001											Caribbean - Puerto Rico and Virgin Islands - onshore	-67.97	17.62	-64.25	18.78
+1842	NAD83(CSRS) to WGS 84 (1)	6140	NAD83 Canadian Spatial Reference System	9603	2.0	0.0	0.0	0.0	9001											Canada	-141.01	38.21	-40.73	86.46
+1946	NAD83(CSRS) to WGS 84 (2)	6140	NAD83 Canadian Spatial Reference System	9607	1.0	-0.991	1.9072	0.5129	9001	-1.25033e-07	-4.6785e-08	-5.6529e-08	9101	0.0	9202					Canada	-141.01	38.21	-40.73	86.46
+1073	Israel 1993 to WGS 84 (1)	6141	Israel 1993	9603	2.0	-48.0	55.0	52.0	9001											Asia - Middle East - Israel and Palestine onshore	34.17	29.45	35.69	33.28
+9676	Israel 1993 to WGS 84 (2)	6141	Israel 1993	9607	0.5	23.772	17.49	17.859	9001	0.3132	1.85274	-1.67299	9104	-5.4262	9202					Asia - Middle East - Israel and Palestine onshore	34.17	29.45	35.69	33.28
+1469	Locodjo 1965 to WGS 84 (1)	6142	Locodjo 1965	9603	15.0	-125.0	53.0	467.0	9001											Cote d'Ivoire (Ivory Coast) - Abidjan area	-4.22	5.15	-3.85	5.54
+1470	Abidjan 1987 to WGS 84 (1)	6143	Abidjan 1987	9603	2.0	-124.76	53.0	466.79	9001											Cote d'Ivoire (Ivory Coast)	-8.61	1.02	-2.48	10.74
+6872	Abidjan 1987 to WGS 84 (2)	6143	Abidjan 1987	9603	2.0	-123.1	53.2	465.4	9001											Cote d'Ivoire (Ivory Coast) - offshore	-7.55	1.02	-3.11	5.19
+1155	Kalianpur 1937 to WGS 84 (1)	6144	Kalianpur 1937	9603	18.0	282.0	726.0	254.0	9001											Bangladesh - onshore	88.01	20.52	92.67	26.64
+1533	Kalianpur 1937 to WGS 84 (2)	6144	Kalianpur 1937	9603	5.0	214.0	804.0	268.0	9001											Myanmar (Burma) - Moattama area	93.94	9.48	99.66	17.87
+1247	Kalianpur 1962 to WGS 84 (1)	6145	Kalianpur 1962	9603	999.0	283.0	682.0	231.0	9001											Pakistan - onshore	60.86	23.64	77.83	37.07
+9234	Kalianpur 1962 to WGS 84 (5)	6145	Kalianpur 1962	9607	3.0	230.25	632.76	161.03	9001	-1.114	1.115	1.212	9104	12.584	9202					Pakistan - East Sind	68.27	24.16	71.14	28.61
+15494	Kalianpur 1962 to WGS 84 (6)	6145	Kalianpur 1962	9603	3.0	274.164	677.282	226.704	9001											Pakistan - Gambat	68.24	25.88	69.3	27.67
+15701	Kalianpur 1962 to WGS 84 (2)	6145	Kalianpur 1962	9603	1.0	275.57	676.78	229.6	9001											Pakistan - offshore Indus	64.0	21.05	68.24	25.39
+15702	Kalianpur 1962 to WGS 84 (3)	6145	Kalianpur 1962	9603	3.0	278.9	684.39	226.05	9001											Pakistan - Badin and Mehran	67.74	24.0	69.87	25.64
+15703	Kalianpur 1962 to WGS 84 (4)	6145	Kalianpur 1962	9603	3.0	271.905	669.593	231.495	9001											Pakistan - Karachi	66.83	24.69	68.0	25.76
+1156	Kalianpur 1975 to WGS 84 (1)	6146	Kalianpur 1975	9603	22.0	295.0	736.0	257.0	9001											Asia - India mainland and Nepal	68.13	8.02	97.42	35.51
+1544	Hanoi 1972 to WGS 84 (1)	6147	Hanoi 1972	9603	5.0	-17.51	-108.32	-62.39	9001											Vietnam - onshore Vung Tau area	105.49	9.03	107.58	11.04
+1505	Hartebeesthoek94 to WGS 84 (1)	6148	Hartebeesthoek94	9603	1.0	0.0	0.0	0.0	9001											South Africa - onshore	16.45	-34.88	32.95	-22.13
+1753	CH1903 to WGS 84 (1)	6149	CH1903	9607	1.0	660.077	13.551	369.344	9001	2.484	1.783	2.939	9113	5.66	9202					Europe - Liechtenstein and Switzerland	5.95	45.81	10.5	47.81
+1766	CH1903 to WGS 84 (2)	6149	CH1903	9603	1.5	674.374	15.056	405.346	9001											Europe - Liechtenstein and Switzerland	5.95	45.81	10.5	47.81
+1676	CH1903+ to WGS 84 (1)	6150	CH1903+	9603	1.0	674.374	15.056	405.346	9001											Europe - Liechtenstein and Switzerland	5.95	45.81	10.5	47.81
+1511	CHTRS95 to WGS 84 (1)	6151	Swiss Terrestrial Reference System 1995	9603	1.0	0.0	0.0	0.0	9001											Europe - Liechtenstein and Switzerland	5.95	45.81	10.5	47.81
+1580	NAD83(HARN) to WGS 84 (1)	6152	NAD83 (High Accuracy Reference Network)	9603	2.0	0.0	0.0	0.0	9001											USA - HARN	144.58	-14.59	-64.51	71.4
+1900	NAD83(HARN) to WGS 84 (2)	6152	NAD83 (High Accuracy Reference Network)	9607	1.0	-0.9738	1.9453	0.5486	9001	-1.3357e-07	-4.872e-08	-5.507e-08	9101	0.0	9202					USA - CONUS - onshore	-124.79	24.41	-66.91	49.38
+1901	NAD83(HARN) to WGS 84 (3)	6152	NAD83 (High Accuracy Reference Network)	9607	1.0	-0.991	1.9072	0.5129	9001	-1.25033e-07	-4.6785e-08	-5.6529e-08	9101	0.0	9202					USA - CONUS - onshore	-124.79	24.41	-66.91	49.38
+1512	Rassadiran to WGS 84 (1)	6153	Rassadiran	9603	0.5	-133.63	-157.5	-158.62	9001											Iran - Taheri refinery	52.5	27.39	52.71	27.61
+1141	ED50(ED77) to WGS 84 (2)	6154	European Datum 1950(1977)	9603	19.0	-117.0	-132.0	-164.0	9001											Iran	44.03	23.34	63.34	39.78
+1514	ED50(ED77) to WGS 84 (1)	6154	European Datum 1950(1977)	9606	1.0	-110.33	-97.73	-119.85	9001	0.3423	1.1634	0.2715	9104	0.063	9202					Iran	44.03	23.34	63.34	39.78
+1856	ED50(ED77) to WGS 84 (3)	6154	European Datum 1950(1977)	9603	0.5	-122.89	-159.08	-168.74	9001											Iran - South Pars blocks 2 and 3	52.07	26.58	52.28	26.71
+1857	ED50(ED77) to WGS 84 (4)	6154	European Datum 1950(1977)	9603	0.5	-84.78	-107.55	-137.25	9001											Iran - Lavan Island and Balal field	52.49	26.21	53.43	26.87
+1858	ED50(ED77) to WGS 84 (5)	6154	European Datum 1950(1977)	9603	0.5	-123.92	-155.515	-157.721	9001											Iran - Kharg Island	50.22	29.16	50.42	29.39
+15745	ED50(ED77) to WGS 84 (6)	6154	European Datum 1950(1977)	9603	0.2	-123.02	-158.95	-168.47	9001											Iran - South Pars block 11	52.22	26.46	52.41	26.64
+1518	Dabola 1981 to WGS 84 (1)	6155	Dabola 1981	9603	25.0	-83.0	37.0	124.0	9001											Guinea - onshore	-15.13	7.19	-7.65	12.68
+1623	S-JTSK to WGS 84 (1)	6156	System of the Unified Trigonometrical Cadastral Network	9606	1.0	570.8	85.7	462.8	9001	4.998	1.587	5.261	9104	3.56	9202					Czechia	12.09	48.58	18.86	51.06
+4836	S-JTSK to WGS 84 (4)	6156	System of the Unified Trigonometrical Cadastral Network	9606	1.0	485.0	169.5	483.8	9001	7.786	4.398	4.103	9104	0.0	9202					Slovakia	16.84	47.73	22.56	49.61
+5239	S-JTSK to WGS 84 (5)	6156	System of the Unified Trigonometrical Cadastral Network	9607	1.0	572.213	85.334	461.94	9001	-4.9732	-1.529	-5.2484	9104	3.5378	9202					Czechia	12.09	48.58	18.86	51.06
+15965	S-JTSK to WGS 84 (3)	6156	System of the Unified Trigonometrical Cadastral Network	9603	6.0	589.0	76.0	480.0	9001											Europe - Czechoslovakia	12.09	47.73	22.56	51.06
+1555	Naparima 1955 to WGS 84 (2)	6158	Naparima 1955	9603	1.0	-0.465	372.095	171.736	9001											Trinidad and Tobago - Trinidad - onshore	-61.98	9.99	-60.85	10.9
+1556	Naparima 1955 to WGS 84 (3)	6158	Naparima 1955	9603	26.0	-2.0	374.0	172.0	9001											Trinidad and Tobago - Trinidad - onshore	-61.98	9.99	-60.85	10.9
+1859	ELD79 to WGS 84 (1)	6159	European Libyan Datum 1979	9603	20.0	-69.06	-90.71	-142.56	9001											Libya - Murzuq and En Naga	18.37	27.32	18.72	27.67
+1860	ELD79 to WGS 84 (2)	6159	European Libyan Datum 1979	9603	0.5	-113.997	-97.076	-152.312	9001											Libya - Murzuq and En Naga	18.37	27.32	18.72	27.67
+1861	ELD79 to WGS 84 (3)	6159	European Libyan Datum 1979	9603	2.0	-114.5	-96.1	-151.9	9001											Libya - Mabruk	17.13	29.61	17.51	30.07
+1862	ELD79 to WGS 84 (4)	6159	European Libyan Datum 1979	9606	0.5	-194.513	-63.978	-25.759	9001	-3.4027	3.756	-3.352	9104	-0.9175	9202					Libya - Mabruk	17.13	29.61	17.51	30.07
+1863	ELD79 to WGS 84 (5)	6159	European Libyan Datum 1979	9607	6.0	-389.691	64.502	210.209	9001	-0.086	-14.314	6.39	9104	0.9264	9202					Libya - Mabruk	17.13	29.61	17.51	30.07
+15707	ELD79 to WGS 84 (6)	6159	European Libyan Datum 1979	9603	10.0	-118.996	-111.177	-198.687	9001											Libya - Amal	20.8	29.1	21.4	29.8
+15778	ELD79 to WGS 84 (7)	6159	European Libyan Datum 1979	9603	0.5	-114.7	-98.5	-150.7	9001											Libya - Sirte NC192	21.25	27.5	21.59	28.07
+15909	ELD79 to WGS 84 (8)	6159	European Libyan Datum 1979	9603	5.0	-115.8543	-99.0583	-152.4616	9001											Libya - onshore	9.31	19.5	25.21	33.23
+15923	ELD79 to WGS 84 (9)	6159	European Libyan Datum 1979	9603	2.0	-117.7	-100.3	-152.4	9001											Libya - Cyrenaica	22.49	32.0	23.0	32.8
+9257	Chos Malal 1914 to WGS 84 (2)	6160	Chos Malal 1914	9603	2.5	8.88	184.86	106.69	9001											Argentina - Mendoza - Cuyo basin	-69.4	-36.37	-66.42	-31.96
+9258	Chos Malal 1914 to WGS 84 (3)	6160	Chos Malal 1914	9603	2.5	15.75	164.93	126.18	9001											Argentina - Neuquen province	-71.19	-40.17	-66.52	-34.26
+9259	Pampa del Castillo to WGS 84 (2)	6161	Pampa del Castillo	9603	2.5	-233.43	6.65	173.64	9001											Argentina - 42.5°S to 50.3°S	-73.59	-50.34	-65.47	-42.49
+5191	Korean 1985 to WGS 84 (1)	6162	Korean Datum 1985	9636	1.0	-145.907	505.034	685.756	9001	-1.162	2.347	1.592	9104	6.342	9202	-3159521.31	4068151.32	3748113.85	9001	South Korea - onshore	124.53	33.14	131.01	38.64
+1540	Yemen NGN96 to WGS 84 (1)	6163	Yemen National Geodetic Network 1996	9603	1.0	0.0	0.0	0.0	9001											Yemen	41.08	8.95	57.96	19.0
+1682	South Yemen to WGS 84 (1)	6164	South Yemen	9603	5.0	-76.0	-138.0	67.0	9001											Yemen - South Yemen - mainland	43.37	12.54	53.14	19.0
+1547	Bissau to WGS 84 (1)	6165	Bissau	9603	25.0	-173.0	253.0	27.0	9001											Guinea-Bissau - onshore	-16.77	10.87	-13.64	12.69
+1558	Korean 1995 to WGS 84 (1)	6166	Korean Datum 1995	9603	2.0	0.0	0.0	0.0	9001											South Korea - onshore	124.53	33.14	131.01	38.64
+1565	NZGD2000 to WGS 84 (1)	6167	New Zealand Geodetic Datum 2000	9603	1.0	0.0	0.0	0.0	9001											New Zealand	160.6	-55.95	-171.2	-25.88
+1569	Accra to WGS 84 (1)	6168	Accra	9603	25.0	-199.0	32.0	322.0	9001											Ghana	-3.79	1.4	2.1	11.16
+6896	Accra to WGS 84 (4)	6168	Accra	9603	6.0	-170.0	33.0	326.0	9001											Ghana - onshore	-3.25	4.67	1.23	11.16
+15495	Accra to WGS 84 (3)	6168	Accra	9606	25.0	-171.16	17.29	325.21	9001	0.0	0.0	0.814	9104	-0.38	9202					Ghana - offshore	-3.79	1.4	2.1	6.06
+1577	American Samoa 1962 to WGS 84 (1)	6169	American Samoa 1962	9603	44.0	-115.0	118.0	426.0	9001											American Samoa - 2 main island groups	-170.9	-14.42	-169.36	-14.1
+1581	SIRGAS 1995 to WGS 84 (1)	6170	Sistema de Referencia Geocentrico para America del Sur 1995	9603	2.0	0.0	0.0	0.0	9001											South America - SIRGAS 1995 by country	-113.21	-59.87	-26.0	16.75
+1671	ETRS89-FRA [RGF93 v1] to WGS 84 (1)	6171	Reseau Geodesique Francais 1993 v1	9603	1.0	0.0	0.0	0.0	9001											France	-9.86	41.15	10.38	51.56
+1678	ETRS89-IRE [ETRF2000] to WGS 84 (1)	6173	ETRS89-IRE [ETRF2000]	9603	1.0	0.0	0.0	0.0	9001											Europe - Ireland (Republic and Ulster) - onshore	-10.56	51.39	-5.34	55.43
+1614	Sierra Leone 1968 to WGS 84 (1)	6175	Sierra Leone 1968	9603	26.0	-88.0	4.0	101.0	9001											Sierra Leone - onshore	-13.35	6.88	-10.26	10.0
+1890	Australian Antarctic to WGS 84 (1)	6176	Australian Antarctic Datum 1998	9603	1.0	0.0	0.0	0.0	9001											Antarctica - Australian sector	45.0	-90.0	160.0	-60.0
+1675	Pulkovo 1942(83) to WGS 84 (1)	6178	Pulkovo 1942(83)	9607	2.0	24.0	-123.0	-94.0	9001	-0.02	0.25	0.13	9104	1.1	9202					Germany - East Germany all states	9.92	50.2	15.04	54.74
+15996	Pulkovo 1942(83) to WGS 84 (3)	6178	Pulkovo 1942(83)	9603	4.0	28.0	-121.0	-77.0	9001											Hungary	16.11	45.74	22.9	48.58
+15998	Pulkovo 1942(83) to WGS 84 (5)	6178	Pulkovo 1942(83)	9603	5.0	26.0	-121.0	-78.0	9001											Europe - Czechoslovakia	12.09	47.73	22.56	51.06
+1645	Pulkovo 1942(58) to WGS 84 (1)	6179	Pulkovo 1942(58)	9606	1.0	33.4	-146.6	-76.3	9001	-0.359	-0.053	0.844	9104	-0.84	9202					Poland - onshore	14.14	49.0	24.15	54.89
+7835	Pulkovo 1942(58) to WGS 84 (22)	6179	Pulkovo 1942(58)	9603	2.0	74.5	-112.5	-44.3	9001											Albania - north of 41°18'N and east of 19°09'E	19.14	41.3	20.63	42.67
+15496	Pulkovo 1942(58) to WGS 84 (18)	6179	Pulkovo 1942(58)	9603	10.0	44.107	-116.147	-54.648	9001											Romania	20.26	43.44	31.41	48.27
+15497	Pulkovo 1942(58) to WGS 84 (9)	6179	Pulkovo 1942(58)	9603	7.0	28.0	-121.0	-77.0	9001											Romania	20.26	43.44	31.41	48.27
+15995	Pulkovo 1942(58) to WGS 84 (19)	6179	Pulkovo 1942(58)	9607	3.0	2.329	-147.042	-92.08	9001	0.309	-0.325	-0.497	9104	5.69	9202					Romania	20.26	43.44	31.41	48.27
+15997	Pulkovo 1942(58) to WGS 84 (4)	6179	Pulkovo 1942(58)	9603	6.0	23.0	-124.0	-82.0	9001											Poland - onshore	14.14	49.0	24.15	54.89
+15999	Pulkovo 1942(58) to WGS 84 (8)	6179	Pulkovo 1942(58)	9603	6.0	24.0	-130.0	-92.0	9001											Albania - onshore	19.22	39.64	21.06	42.67
+1649	ETRS89-EST [EST97] to WGS 84 (1)	6180	Estonia 1997	9603	1.0	0.0	0.0	0.0	9001											Estonia	20.37	57.52	28.2	60.0
+1079	LUREF to WGS 84 (2)	6181	Luxembourg Reference Frame	9636	1.0	-265.983	76.918	20.182	9001	0.4099	2.9332	-2.6881	9104	0.43	9202	4098647.674	442843.139	4851251.093	9001	Luxembourg	5.73	49.44	6.53	50.19
+1643	LUREF to WGS 84 (1)	6181	Luxembourg Reference Frame	9606	1.0	-193.0	13.7	-39.3	9001	-0.41	-2.933	2.688	9104	0.43	9202					Luxembourg	5.73	49.44	6.53	50.19
+5484	LUREF to WGS 84 (4)	6181	Luxembourg Reference Frame	9636	1.0	-265.8867	76.9851	20.2667	9001	0.33746	3.09264	-2.53861	9104	0.4598	9202	4103620.3943	440486.4235	4846923.4558	9001	Luxembourg	5.73	49.44	6.53	50.19
+5486	LUREF to WGS 84 (3)	6181	Luxembourg Reference Frame	9607	1.0	-189.6806	18.3463	-42.7695	9001	0.33746	3.09264	-2.53861	9104	0.4598	9202					Luxembourg	5.73	49.44	6.53	50.19
+1887	Azores Occidental 1939 to WGS 84 (1)	6182	Azores Occidental Islands 1939	9603	35.0	-425.0	-169.0	81.0	9001											Portugal - Azores W - onshore	-31.34	39.3	-31.02	39.77
+1982	Azores Occidental 1939 to WGS 84 (2)	6182	Azores Occidental Islands 1939	9603	5.0	-422.651	-172.995	84.02	9001											Portugal - Azores W - onshore	-31.34	39.3	-31.02	39.77
+1886	Azores Central 1948 to WGS 84 (1)	6183	Azores Central Islands 1948	9603	6.0	-104.0	167.0	-38.0	9001											Portugal - Azores C - onshore	-28.9	38.32	-26.97	39.14
+1885	Azores Oriental 1940 to WGS 84 (1)	6184	Azores Oriental Islands 1940	9603	44.0	-203.0	141.0	53.0	9001											Portugal - Azores E - onshore	-25.92	36.87	-24.72	37.96
+1955	OSNI 1952 to WGS 84 (1)	6188	OSNI 1952	9606	1.0	482.5	-130.6	564.6	9001	-1.042	-0.214	-0.631	9104	8.15	9202					UK - Northern Ireland - onshore	-8.18	53.96	-5.34	55.36
+1768	SIRGAS-REGVEN to WGS 84 (1)	6189	Red Geodesica Venezolana	9603	1.0	0.0	0.0	0.0	9001											Venezuela	-73.38	0.64	-58.95	16.75
+1773	POSGAR 98 to WGS 84 (1)	6190	Posiciones Geodesicas Argentinas 1998	9603	1.0	0.0	0.0	0.0	9001											Argentina	-73.59	-58.41	-52.63	-21.78
+7834	Albanian 1987 to WGS 84 (1)	6191	Albanian 1987	9607	1.0	-44.183	-0.58	-38.489	9001	-2.3867	-2.7072	3.5196	9104	-8.2703	9202					Albania - onshore	19.22	39.64	21.06	42.67
+15873	Douala 1948 to WGS 84 (1)	6192	Douala 1948	9603	10.0	-206.1	-174.7	-87.7	9001											Cameroon - coastal area	8.45	2.16	10.4	4.99
+1796	Manoca 1962 to WGS 84 (1)	6193	Manoca 1962	9603	0.5	-70.9	-151.8	-41.4	9001											Cameroon - coastal area	8.45	2.16	10.4	4.99
+1797	Qoornoq 1927 to WGS 84 (1)	6194	Qoornoq 1927	9603	48.0	164.0	138.0	-189.0	9001											Greenland - west coast	-73.29	59.74	-42.52	79.0
+1798	Qoornoq 1927 to WGS 84 (2)	6194	Qoornoq 1927	9606	1.0	163.511	127.533	-159.789	9001	0.0	0.0	0.814	9104	-0.6	9202					Greenland - west coast	-73.29	59.74	-42.52	79.0
+1799	Scoresbysund 1952 to WGS 84 (1)	6195	Scoresbysund 1952	9606	1.0	105.0	326.0	-102.5	9001	0.0	0.0	0.814	9104	-0.6	9202					Greenland - Scoresbysund area	-29.69	68.66	-19.89	74.58
+1800	Ammassalik 1958 to WGS 84 (1)	6196	Ammassalik 1958	9606	1.0	-45.0	417.0	-3.5	9001	0.0	0.0	0.814	9104	-0.6	9202					Greenland - Ammassalik area	-38.86	65.52	-36.81	65.91
+1281	Pulkovo 1995 to WGS 84 (1)	6200	Pulkovo 1995	9607	1.0	24.82	-131.21	-82.66	9001	0.0	0.0	-0.16	9104	-0.12	9202					Russia	18.92	39.87	-168.97	85.19
+5043	Pulkovo 1995 to WGS 84 (2)	6200	Pulkovo 1995	9607	1.0	24.47	-130.89	-81.56	9001	0.0	0.0	-0.13	9104	-0.22	9202					Russia	18.92	39.87	-168.97	85.19
+1100	Adindan to WGS 84 (1)	6201	Adindan	9603	9.0	-166.0	-15.0	204.0	9001											Africa - Eritrea, Ethiopia, South Sudan and Sudan	21.82	3.4	47.99	22.24
+1101	Adindan to WGS 84 (2)	6201	Adindan	9603	44.0	-118.0	-14.0	218.0	9001											Burkina Faso	-5.53	9.39	2.4	15.09
+1102	Adindan to WGS 84 (3)	6201	Adindan	9603	44.0	-134.0	-2.0	210.0	9001											Cameroon - onshore	8.45	1.65	16.21	13.09
+1103	Adindan to WGS 84 (4)	6201	Adindan	9603	6.0	-165.0	-11.0	206.0	9001											Ethiopia	32.99	3.4	47.99	14.89
+1104	Adindan to WGS 84 (5)	6201	Adindan	9603	44.0	-123.0	-20.0	220.0	9001											Mali	-12.25	10.14	4.26	25.01
+1105	Adindan to WGS 84 (6)	6201	Adindan	9603	44.0	-128.0	-18.0	224.0	9001											Senegal - onshore	-17.59	12.29	-11.36	16.7
+1106	Adindan to WGS 84 (7)	6201	Adindan	9603	7.0	-161.0	-14.0	205.0	9001											Africa - South Sudan and Sudan onshore	21.82	3.49	38.66	22.24
+1108	AGD66 to WGS 84 (1)	6202	Australian Geodetic Datum 1966	9603	6.0	-133.0	-48.0	148.0	9001											Australia - onshore	112.85	-43.7	153.69	-9.86
+1665	AGD66 to WGS 84 (12)	6202	Australian Geodetic Datum 1966	9607	3.0	-129.193	-41.212	130.73	9001	-0.246	-0.374	-0.329	9104	-2.955	9202					Australia - Australian Capital Territory	148.76	-35.93	149.4	-35.12
+1666	AGD66 to WGS 84 (13)	6202	Australian Geodetic Datum 1966	9607	3.0	-119.353	-48.301	139.484	9001	-0.415	-0.26	-0.437	9104	-0.613	9202					Australia - New South Wales and Victoria	140.96	-39.2	153.69	-28.15
+1667	AGD66 to WGS 84 (14)	6202	Australian Geodetic Datum 1966	9607	3.0	-120.271	-64.543	161.632	9001	-0.217	0.067	0.129	9104	2.499	9202					Australia - Tasmania	143.77	-43.7	148.55	-39.52
+1668	AGD66 to WGS 84 (15)	6202	Australian Geodetic Datum 1966	9607	3.0	-124.133	-42.003	137.4	9001	0.008	-0.557	-0.178	9104	-1.854	9202					Australia - Northern Territory	128.99	-26.01	138.0	-10.86
+5841	AGD66 to WGS 84 (19)	6202	Australian Geodetic Datum 1966	9603	2.0	-124.0	-60.0	154.0	9001											Papua New Guinea - PFTB	142.24	-8.28	144.75	-5.59
+6905	AGD66 to WGS 84 (20)	6202	Australian Geodetic Datum 1966	9603	9.0	-128.0	-52.0	153.0	9001											Australia - onshore	112.85	-43.7	153.69	-9.86
+6943	AGD66 to WGS 84 (21)	6202	Australian Geodetic Datum 1966	9603	5.0	-129.0	-58.0	152.0	9001											Papua New Guinea - mainland onshore	140.85	-10.76	150.96	-2.53
+6944	AGD66 to WGS 84 (22)	6202	Australian Geodetic Datum 1966	9603	4.0	-131.3	-55.3	151.8	9001											Papua New Guinea - PFTB	142.24	-8.28	144.75	-5.59
+6945	AGD66 to WGS 84 (23)	6202	Australian Geodetic Datum 1966	9603	4.0	-137.4	-58.9	150.4	9001											Papua New Guinea - North Fly	140.89	-6.6	141.54	-5.05
+15788	AGD66 to WGS 84 (16)	6202	Australian Geodetic Datum 1966	9603	5.0	-127.8	-52.3	152.9	9001											Australia - onshore	112.85	-43.7	153.69	-9.86
+15980	AGD66 to WGS 84 (18)	6202	Australian Geodetic Datum 1966	9607	3.0	-117.808	-51.536	137.784	9001	-0.303	-0.446	-0.234	9104	-0.29	9202					Australia - offshore	109.23	-47.2	163.2	-8.88
+1109	AGD84 to WGS 84 (1)	6203	Australian Geodetic Datum 1984	9603	4.0	-134.0	-48.0	149.0	9001											Australia - AGD84	109.23	-38.53	153.61	-9.37
+1236	AGD84 to WGS 84 (2)	6203	Australian Geodetic Datum 1984	9607	5.0	-116.0	-50.47	141.69	9001	-0.23	-0.39	-0.344	9104	0.0983	9202					Australia - AGD84	109.23	-38.53	153.61	-9.37
+1669	AGD84 to WGS 84 (7)	6203	Australian Geodetic Datum 1984	9607	3.0	-117.763	-51.51	139.061	9001	-0.292	-0.443	-0.277	9104	-0.191	9202					Australia - AGD84	109.23	-38.53	153.61	-9.37
+15789	AGD84 to WGS 84 (8)	6203	Australian Geodetic Datum 1984	9603	5.0	-128.5	-53.0	153.4	9001											Australia - AGD84	109.23	-38.53	153.61	-9.37
+1055	Ain el Abd to WGS 84 (3)	6204	Ain el Abd 1970	9603	1.0	-145.7	-249.1	1.5	9001											Kuwait - onshore	46.54	28.53	48.48	30.09
+1056	Ain el Abd to WGS 84 (4)	6204	Ain el Abd 1970	9607	1.0	-85.645	-273.077	-79.708	9001	-2.289	1.421	-2.532	9104	3.194	9202					Kuwait - onshore	46.54	28.53	48.48	30.09
+1057	Ain el Abd to WGS 84 (5)	6204	Ain el Abd 1970	9607	1.0	-202.234	-168.351	-63.51	9001	-3.545	-0.659	1.945	9104	2.1	9202					Kuwait - north of 29.25°N	46.54	29.1	48.42	30.09
+1058	Ain el Abd to WGS 84 (6)	6204	Ain el Abd 1970	9607	1.0	-18.944	-379.364	-24.063	9001	-0.04	0.764	-6.431	9104	3.657	9202					Kuwait - south of 29.25°N	46.54	28.53	48.48	29.45
+1110	Ain el Abd to WGS 84 (1)	6204	Ain el Abd 1970	9603	44.0	-150.0	-250.0	-1.0	9001											Bahrain - onshore	50.39	25.53	50.85	26.34
+1111	Ain el Abd to WGS 84 (2)	6204	Ain el Abd 1970	9603	18.0	-143.0	-236.0	7.0	9001											Saudi Arabia - onshore	34.51	16.37	55.67	32.16
+1107	Afgooye to WGS 84 (1)	6205	Afgooye	9603	44.0	-43.0	-163.0	45.0	9001											Somalia - onshore	40.98	-1.71	51.47	12.03
+1656	Lisbon to WGS 84 (1)	6207	Lisbon 1937	9606	3.0	-280.9	-89.8	130.2	9001	-1.721	0.355	-0.371	9104	-5.92	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1984	Lisbon to WGS 84 (3)	6207	Lisbon 1937	9603	5.0	-304.046	-60.576	103.64	9001											Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1988	Lisbon to WGS 84 (4)	6207	Lisbon 1937	9607	2.0	-288.885	-91.744	126.244	9001	1.691	-0.41	0.211	9104	-4.598	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+6898	Lisbon to WGS 84 (5)	6207	Lisbon 1937	9603	43.0	-306.0	-62.0	105.0	9001											Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1550	Aratu to WGS 84 (2)	6208	Aratu	9603	5.0	-139.62	290.53	-150.29	9001											Brazil - Tucano basin north	-39.04	-9.8	-37.09	-8.39
+1551	Aratu to WGS 84 (3)	6208	Aratu	9603	5.0	-141.15	293.44	-150.56	9001											Brazil - Tucano basin central	-39.14	-10.61	-37.99	-9.79
+1552	Aratu to WGS 84 (4)	6208	Aratu	9603	5.0	-142.48	296.03	-149.74	9001											Brazil - Tucano basin south	-39.07	-12.27	-37.98	-10.6
+5051	Aratu to WGS 84 (13)	6208	Aratu	9603	1.0	-157.84	308.54	-146.6	9001											Brazil - Santos and Pelotas	-53.38	-35.71	-40.2	-22.66
+5053	Aratu to WGS 84 (14)	6208	Aratu	9603	1.0	-160.31	314.82	-142.25	9001											Brazil - Campos	-42.04	-25.91	-37.11	-20.45
+5055	Aratu to WGS 84 (15)	6208	Aratu	9603	1.0	-161.11	310.25	-144.64	9001											Brazil - Espirito Santo and Mucuri	-40.37	-22.04	-35.18	-17.59
+5057	Aratu to WGS 84 (16)	6208	Aratu	9603	1.0	-160.4	302.29	-144.19	9001											Brazil - Cumuruxatiba, Jequitinhonha and Camamu-Almada	-39.22	-17.7	-34.6	-13.01
+5059	Aratu to WGS 84 (17)	6208	Aratu	9603	1.0	-153.54	302.33	-152.37	9001											Brazil - Reconcavo and Jacuipe	-39.09	-13.57	-35.31	-11.18
+5061	Aratu to WGS 84 (18)	6208	Aratu	9603	1.0	-151.5	300.09	-151.15	9001											Brazil - Tucano and Jatoba	-39.14	-12.27	-37.09	-8.39
+5063	Aratu to WGS 84 (19)	6208	Aratu	9603	1.0	-156.8	298.41	-147.41	9001											Brazil - Sergipe and Alagoas	-37.34	-13.58	-32.01	-8.73
+5065	Aratu to WGS 84 (20)	6208	Aratu	9603	1.0	-157.4	295.05	-150.19	9001											Brazil - Paraiba-Pernambuco	-35.1	-10.17	-29.13	-4.6
+5067	Aratu to WGS 84 (21)	6208	Aratu	9603	1.0	-151.99	287.04	-147.45	9001											Brazil - Potiguar, Ceara and Barreirinhas	-44.79	-6.5	-26.0	4.26
+10089	Aratu to WGS 84 (5)	6208	Aratu	9603	7.0	-163.466	317.396	-147.538	9001											Brazil - Santos	-48.8	-28.41	-40.2	-22.66
+10090	Aratu to WGS 84 (6)	6208	Aratu	9603	7.0	-170.0	305.0	-145.0	9001											Brazil - Campos	-42.04	-25.91	-37.11	-20.45
+10091	Aratu to WGS 84 (7)	6208	Aratu	9603	7.0	-162.904	312.531	-137.109	9001											Brazil - Espirito Santo and Mucuri	-40.37	-22.04	-35.18	-17.59
+10092	Aratu to WGS 84 (8)	6208	Aratu	9603	7.0	-158.0	309.0	-151.0	9001											Brazil - Pelotas	-53.38	-35.71	-44.71	-28.11
+10093	Aratu to WGS 84 (9)	6208	Aratu	9603	15.0	-161.0	308.0	-142.0	9001											Brazil - offshore 18°S to 34°S	-53.38	-34.0	-35.19	-18.0
+15710	Aratu to WGS 84 (10)	6208	Aratu	9603	5.0	-160.0	315.0	-142.0	9001											Brazil - Campos	-42.04	-25.91	-37.11	-20.45
+15711	Aratu to WGS 84 (11)	6208	Aratu	9603	5.0	-158.0	309.0	-147.0	9001											Brazil - Santos	-48.8	-28.41	-40.2	-22.66
+15712	Aratu to WGS 84 (12)	6208	Aratu	9603	5.0	-161.0	310.0	-145.0	9001											Brazil - Espirito Santo and Mucuri	-40.37	-22.04	-35.18	-17.59
+15754	Aratu to WGS 84 (1)	6208	Aratu	9603	10.0	-158.0	315.0	-148.0	9001											Brazil - Campos; Espirito Santo and Santos basins	-48.8	-28.41	-35.18	-17.59
+1113	Arc 1950 to WGS 84 (1)	6209	Arc 1950	9603	44.0	-143.0	-90.0	-294.0	9001											Africa - Botswana, Eswatini, Lesotho, Malawi, Zambia, Zimbabwe	19.99	-30.66	35.93	-8.19
+1114	Arc 1950 to WGS 84 (2)	6209	Arc 1950	9603	7.0	-138.0	-105.0	-289.0	9001											Botswana	19.99	-26.88	29.38	-17.78
+1116	Arc 1950 to WGS 84 (4)	6209	Arc 1950	9603	10.0	-125.0	-108.0	-295.0	9001											Lesotho	27.01	-30.66	29.46	-28.57
+1117	Arc 1950 to WGS 84 (5)	6209	Arc 1950	9603	27.0	-161.0	-73.0	-317.0	9001											Malawi	32.68	-17.14	35.93	-9.37
+1118	Arc 1950 to WGS 84 (6)	6209	Arc 1950	9603	26.0	-134.0	-105.0	-295.0	9001											Eswatini	30.79	-27.32	32.14	-25.72
+1120	Arc 1950 to WGS 84 (8)	6209	Arc 1950	9603	41.0	-147.0	-74.0	-283.0	9001											Zambia	21.99	-18.08	33.71	-8.19
+1121	Arc 1950 to WGS 84 (9)	6209	Arc 1950	9603	15.0	-142.0	-96.0	-293.0	9001											Zimbabwe	25.23	-22.42	33.08	-15.61
+6904	Arc 1950 to WGS 84 (11)	6209	Arc 1950	9603	29.0	-179.0	-81.0	-314.0	9001											Malawi	32.68	-17.14	35.93	-9.37
+6906	Arc 1950 to WGS 84 (10)	6209	Arc 1950	9603	17.0	-145.0	-97.0	-292.0	9001											Zimbabwe	25.23	-22.42	33.08	-15.61
+1122	Arc 1960 to WGS 84 (1)	6210	Arc 1960	9603	35.0	-160.0	-6.0	-302.0	9001											Africa - Kenya and Tanzania	29.34	-11.75	41.91	4.63
+1284	Arc 1960 to WGS 84 (2)	6210	Arc 1960	9603	6.0	-157.0	-2.0	-299.0	9001											Kenya - onshore	33.9	-4.72	41.91	4.63
+1285	Arc 1960 to WGS 84 (3)	6210	Arc 1960	9603	15.0	-175.0	-23.0	-303.0	9001											Tanzania - onshore	29.34	-11.75	40.48	-0.99
+3998	Arc 1960 to WGS 84 (4)	6210	Arc 1960	9603	35.0	-153.0	-5.0	-292.0	9001											Burundi	28.98	-4.45	30.86	-2.3
+1813	Batavia to WGS 84 (2)	6211	Batavia	9603	5.0	-378.873	676.002	-46.255	9001											Indonesia - Java Sea - offshore northwest Java	105.77	-6.89	110.01	-4.07
+1814	Batavia to WGS 84 (3)	6211	Batavia	9603	5.0	-377.7	675.1	-52.2	9001											Indonesia - Bali Sea west	112.8	-8.46	117.01	-6.8
+8452	Batavia to WGS 84 (1)	6211	Batavia	9603	6.0	-377.0	681.0	-50.0	9001											Indonesia - Bali, Java and western Sumatra onshore	95.16	-8.91	115.77	5.97
+15793	Barbados 1938 to WGS 84 (1)	6212	Barbados 1938	9603	3.0	31.95	300.99	419.19	9001											Barbados - onshore	-59.71	13.0	-59.37	13.39
+15849	Beduaram to WGS 84 (2)	6213	Beduaram	9603	15.0	-106.0	-87.0	188.0	9001											Niger - southeast	7.81	12.8	14.9	16.7
+15918	Beijing 1954 to WGS 84 (1)	6214	Beijing 1954	9603	1.0	12.646	-155.176	-80.863	9001											China - Ordos basin	107.0	35.0	110.01	39.0
+15919	Beijing 1954 to WGS 84 (2)	6214	Beijing 1954	9606	15.0	15.53	-113.82	-41.38	9001	0.0	0.0	0.814	9104	-0.38	9202					China - offshore - Yellow Sea	119.23	31.23	125.06	37.4
+15920	Beijing 1954 to WGS 84 (3)	6214	Beijing 1954	9606	15.0	31.4	-144.3	-74.8	9001	0.0	0.0	0.814	9104	-0.38	9202					China - offshore - Pearl River basin	110.13	18.31	116.76	22.89
+15921	Beijing 1954 to WGS 84 (4)	6214	Beijing 1954	9603	1.0	15.8	-154.4	-82.3	9001											China - Tarim - 77.5°E to 88°E and 37°N to 42°N	77.45	37.0	88.0	41.99
+15935	Beijing 1954 to WGS 84 (5)	6214	Beijing 1954	9606	10.0	18.0	-136.8	-73.7	9001	0.0	0.0	0.814	9104	-0.38	9202					China - offshore - Bei Bu	107.15	17.81	110.17	21.69
+15936	Beijing 1954 to WGS 84 (6)	6214	Beijing 1954	9603	1.0	11.911	-154.833	-80.079	9001											China - Ordos basin	107.0	35.0	110.01	39.0
+1124	Bermuda 1957 to WGS 84 (1)	6216	Bermuda 1957	9603	35.0	-73.0	213.0	296.0	9001											Bermuda - onshore	-64.89	32.21	-64.61	32.43
+15970	Bermuda 1957 to WGS 84 (2)	6216	Bermuda 1957	9607	1.0	-292.295	248.758	429.447	9001	-4.9971	-2.99	-6.6906	9104	1.0289	9202					Bermuda - onshore	-64.89	32.21	-64.61	32.43
+1125	Bogota 1975 to WGS 84 (1)	6218	Bogota 1975	9603	10.0	307.0	304.0	-318.0	9001											Colombia - mainland and offshore Caribbean	-79.1	-4.23	-66.87	13.68
+1597	Bogota 1975 to WGS 84 (2)	6218	Bogota 1975	9603	0.2	304.5	306.5	-318.1	9001											Colombia - Cusiana	-73.0	4.75	-72.25	5.68
+15715	Bogota 1975 to WGS 84 (3)	6218	Bogota 1975	9607	1.0	-806.413	-263.5	-622.671	9001	6.018583e-05	-1.450001e-05	-0.0001892455	9101	-20.81616	9202					Colombia region 1	-73.0	9.8	-71.06	12.52
+15717	Bogota 1975 to WGS 84 (4)	6218	Bogota 1975	9607	1.0	100.783	187.382	-47.0	9001	-4.471839e-05	1.175093e-05	-4.027967e-05	9101	-13.56561	9202					Colombia region 2	-76.08	9.39	-73.0	11.59
+15719	Bogota 1975 to WGS 84 (5)	6218	Bogota 1975	9607	1.0	336.026	348.565	252.978	9001	-8.358813e-05	-3.057474e-05	7.573031e-06	9101	-5.771909	9202					Colombia region 3	-77.48	8.0	-74.39	9.4
+15721	Bogota 1975 to WGS 84 (6)	6218	Bogota 1975	9607	1.0	963.273	486.386	190.997	9001	-7.992171e-05	-8.090696e-06	0.0001051699	9101	-13.89914	9202					Colombia region 4	-74.4	5.0	-71.99	9.4
+15723	Bogota 1975 to WGS 84 (7)	6218	Bogota 1975	9607	1.0	-90.29	247.559	-21.989	9001	-4.216369e-05	-2.030416e-05	-6.209623e-05	9101	2.181658	9202					Colombia region 5	-77.92	5.0	-74.39	8.01
+15725	Bogota 1975 to WGS 84 (8)	6218	Bogota 1975	9607	1.0	-0.562	244.299	-456.938	9001	3.329153e-05	-4.001009e-05	-4.507206e-05	9101	3.74656	9202					Colombia region 6	-77.68	3.0	-74.39	5.01
+15727	Bogota 1975 to WGS 84 (9)	6218	Bogota 1975	9607	1.0	-305.356	222.004	-30.023	9001	-4.698084e-05	5.003123e-06	-9.578655e-05	9101	6.325747	9202					Colombia region 7	-79.1	-1.13	-74.0	3.01
+15729	Bogota 1975 to WGS 84 (10)	6218	Bogota 1975	9607	1.0	221.899	274.136	-397.554	9001	1.361573e-05	-2.174431e-06	-1.36241e-05	9101	-2.199943	9202					Colombia region 8	-74.4	-4.23	-66.87	7.1
+1126	Bukit Rimpah to WGS 84 (1)	6219	Bukit Rimpah	9603	999.0	-384.0	664.0	-48.0	9001											Indonesia - Banga & Belitung Islands	105.07	-3.3	108.35	-1.44
+1318	Camacupa 1948 to WGS 84 (1)	6220	Camacupa 1948	9603	10.0	-42.01	-332.21	-229.75	9001											Angola - offshore block 5	12.58	-8.59	13.4	-7.75
+1319	Camacupa 1948 to WGS 84 (2)	6220	Camacupa 1948	9603	25.0	-40.0	-354.0	-224.0	9001											Angola - offshore block 2	12.08	-7.01	12.84	-6.01
+1320	Camacupa 1948 to WGS 84 (3)	6220	Camacupa 1948	9606	10.0	-37.2	-370.6	-224.0	9001	0.0	0.0	0.554	9104	0.219	9202					Angola - offshore blocks 1 and 16	11.08	-7.26	12.09	-6.03
+1321	Camacupa 1948 to WGS 84 (4)	6220	Camacupa 1948	9603	10.0	-41.8	-342.2	-228.2	9001											Angola - offshore blocks 7 8 24 + WGC spec	8.2	-17.26	13.86	-6.01
+1322	Camacupa 1948 to WGS 84 (5)	6220	Camacupa 1948	9603	3.0	-55.5	-348.0	-229.2	9001											Angola - offshore block 3	11.74	-7.34	12.5	-6.66
+1323	Camacupa 1948 to WGS 84 (6)	6220	Camacupa 1948	9603	8.0	-43.0	-337.0	-233.0	9001											Angola - offshore block 7	12.66	-10.09	13.39	-9.41
+1324	Camacupa 1948 to WGS 84 (7)	6220	Camacupa 1948	9603	3.0	-48.0	-345.0	-231.0	9001											Angola - offshore blocks 3 7 15 and 17	10.83	-10.09	13.39	-6.03
+1325	Camacupa 1948 to WGS 84 (8)	6220	Camacupa 1948	9603	3.0	-48.6	-345.1	-230.8	9001											Angola - offshore block 2	12.08	-7.01	12.84	-6.01
+1326	Camacupa 1948 to WGS 84 (9)	6220	Camacupa 1948	9606	10.0	-41.057	-374.564	-226.287	9001	0.0	0.0	0.554	9104	0.219	9202					Angola - offshore blocks 1 16 and 18	11.08	-8.34	12.75	-6.03
+1327	Camacupa 1948 to WGS 84 (10)	6220	Camacupa 1948	9603	5.0	-50.9	-347.6	-231.0	9001											Angola - offshore blocks 2 3 17-18 and 31-33	10.41	-8.59	12.84	-6.01
+1127	Campo Inchauspe to WGS 84 (1)	6221	Campo Inchauspe	9603	9.0	-148.0	136.0	90.0	9001											Argentina - mainland onshore and offshore TdF	-73.59	-54.93	-53.65	-21.78
+1527	Campo Inchauspe to WGS 84 (2)	6221	Campo Inchauspe	9603	0.5	-154.5	150.7	100.4	9001											Argentina - Neuquen province Auca Mahuida area	-69.5	-38.75	-68.25	-37.5
+1128	Cape to WGS 84 (1)	6222	Cape	9603	9.0	-136.0	-108.0	-292.0	9001											South Africa - onshore	16.45	-34.88	32.95	-22.13
+1129	Cape to WGS 84 (2)	6222	Cape	9603	15.0	-134.73	-110.92	-292.66	9001											South Africa - onshore	16.45	-34.88	32.95	-22.13
+1130	Carthage to WGS 84 (1)	6223	Carthage	9603	14.0	-263.0	6.0	431.0	9001											Tunisia	7.49	30.23	13.67	38.41
+1538	Carthage to WGS 84 (2)	6223	Carthage	9603	1.0	-260.1	5.5	432.2	9001											Tunisia - offshore	7.81	33.22	13.67	38.41
+1131	Chua to WGS 84 (1)	6224	Chua	9603	12.0	-134.0	229.0	-29.0	9001											Paraguay - north of 22°S	-62.57	-22.0	-57.81	-19.29
+3972	Chua to WGS 84 (2)	6224	Chua	9603	5.0	-143.87	243.37	-33.52	9001											Brazil - Distrito Federal	-48.1	-15.94	-47.1	-15.37
+4834	Chua to WGS 84 (3)	6224	Chua	9603	5.0	-144.35	242.88	-33.2	9001											Brazil - Distrito Federal	-48.1	-15.94	-47.1	-15.37
+1132	Corrego Alegre 1970-72 to WGS 84 (1)	6225	Corrego Alegre 1970-72	9603	8.0	-206.0	172.0	-6.0	9001											Brazil - Corrego Alegre 1970-1972	-58.16	-32.75	-34.74	-2.68
+6192	Corrego Alegre 1970-72 to WGS 84 (3)	6225	Corrego Alegre 1970-72	9603	5.0	-205.57	168.77	-4.12	9001											Brazil - Corrego Alegre 1970-1972	-58.16	-32.75	-34.74	-2.68
+6194	Corrego Alegre 1970-72 to WGS 84 (4)	6225	Corrego Alegre 1970-72	9603	5.0	-206.05	168.28	-3.82	9001											Brazil - Corrego Alegre 1970-1972	-58.16	-32.75	-34.74	-2.68
+1586	Deir ez Zor to WGS 84 (3)	6227	Deir ez Zor	9606	999.0	-175.09	1.218	238.831	9001	-0.047	0.019	0.808	9104	0.1698	9202					Syria - Al Whaleed area	39.15	35.33	40.41	35.9
+1587	Deir ez Zor to WGS 84 (4)	6227	Deir ez Zor	9603	1.0	-191.77	15.01	235.07	9001											Syria - Shaddadeh area	40.5	35.79	41.39	36.5
+15741	Deir ez Zor to WGS 84 (2)	6227	Deir ez Zor	9603	5.0	-187.5	14.1	237.6	9001											Syria - Deir area	39.3	34.49	40.81	35.9
+15742	Deir ez Zor to WGS 84 (5)	6227	Deir ez Zor	9603	5.0	-190.421	8.532	238.69	9001											Syria - onshore	35.61	32.31	42.38	37.3
+15743	Deir ez Zor to WGS 84 (6)	6227	Deir ez Zor	9606	0.5	-83.58	-397.54	458.78	9001	-17.595	-2.847	4.256	9104	3.225	9202					Syria - Deir area	39.3	34.49	40.81	35.9
+1148	Egypt 1907 to WGS 84 (1)	6229	Egypt 1907	9603	11.0	-130.0	110.0	-13.0	9001											Egypt	24.7	21.89	37.91	33.82
+7697	Egypt 1907 to WGS 84 (4)	6229	Egypt 1907	9636	1.2	-127.535	113.495	-12.7	9001	1.603747	-0.153612	-5.364408	9104	5.33745	9202	4854969.728	2945552.013	2868447.61	9001	Egypt	24.7	21.89	37.91	33.82
+1075	ED50 to WGS 84 (38)	6230	European Datum 1950	9603	10.0	-89.05	-87.03	-124.56	9001											Asia - Middle East - Israel, Palestine, Turkey - offshore	28.03	31.35	41.47	43.45
+1087	ED50 to WGS 84 (37)	6230	European Datum 1950	9603	2.5	-112.0	-110.3	-140.2	9001											Jordan	34.88	29.18	39.31	33.38
+1133	ED50 to WGS 84 (1)	6230	European Datum 1950	9603	10.0	-87.0	-98.0	-121.0	9001											Europe - west (DMA ED50 mean)	-9.56	34.88	31.59	71.24
+1134	ED50 to WGS 84 (2)	6230	European Datum 1950	9603	6.0	-87.0	-96.0	-120.0	9001											Europe - west central (by country)	-4.87	42.33	17.17	57.8
+1135	ED50 to WGS 84 (3)	6230	European Datum 1950	9603	999.0	-103.0	-106.0	-141.0	9001											Asia - Middle East - Iraq; Israel; Jordan; Lebanon; Kuwait; Saudi Arabia; Syria	34.17	16.37	55.67	37.39
+1136	ED50 to WGS 84 (4)	6230	European Datum 1950	9603	26.0	-104.0	-101.0	-140.0	9001											Cyprus	29.83	32.88	35.2	36.21
+1137	ED50 to WGS 84 (5)	6230	European Datum 1950	9603	13.0	-130.0	-117.0	-151.0	9001											Egypt - Western Desert	24.7	25.71	30.0	31.68
+1138	ED50 to WGS 84 (6)	6230	European Datum 1950	9603	6.0	-86.0	-96.0	-120.0	9001											Europe - British Isles and Channel Islands onshore	-10.56	49.11	1.84	60.9
+1139	ED50 to WGS 84 (7)	6230	European Datum 1950	9603	7.0	-87.0	-95.0	-120.0	9001											Europe - Finland and Norway - onshore	4.39	57.9	31.59	71.24
+1140	ED50 to WGS 84 (8)	6230	European Datum 1950	9603	44.0	-84.0	-95.0	-130.0	9001											Greece - onshore	19.57	34.75	29.69	41.75
+1142	ED50 to WGS 84 (10)	6230	European Datum 1950	9603	44.0	-97.0	-103.0	-120.0	9001											Italy - Sardinia onshore	8.08	38.82	9.89	41.31
+1143	ED50 to WGS 84 (11)	6230	European Datum 1950	9603	35.0	-97.0	-88.0	-135.0	9001											Italy - Sicily onshore	12.36	36.59	15.71	38.35
+1144	ED50 to WGS 84 (12)	6230	European Datum 1950	9603	44.0	-107.0	-88.0	-149.0	9001											Malta - onshore	14.27	35.74	14.63	36.05
+1145	ED50 to WGS 84 (13)	6230	European Datum 1950	9603	9.0	-84.0	-107.0	-120.0	9001											Europe - Portugal and Spain	-9.56	35.26	3.39	43.82
+1245	ED50 to WGS 84 (16)	6230	European Datum 1950	9603	44.0	-112.0	-77.0	-145.0	9001											Tunisia	7.49	30.23	13.67	38.41
+1275	ED50 to WGS 84 (17)	6230	European Datum 1950	9603	2.0	-84.0	-97.0	-117.0	9001											France	-9.86	41.15	10.38	51.56
+1311	ED50 to WGS 84 (18)	6230	European Datum 1950	9606	1.0	-89.5	-93.8	-123.1	9001	0.0	0.0	-0.156	9104	1.2	9202					Europe - common offshore	-16.1	47.42	10.86	63.89
+1440	ED50 to WGS 84 (19)	6230	European Datum 1950	9603	999.0	-86.0	-92.2	-127.5	9001											Greece - onshore	19.57	34.75	29.69	41.75
+1612	ED50 to WGS 84 (23)	6230	European Datum 1950	9606	1.0	-116.641	-56.931	-110.559	9001	0.893	0.921	-0.917	9104	-3.52	9202					Norway - offshore north of 62°N; Svalbard	-3.35	62.0	38.01	84.73
+1613	ED50 to WGS 84 (24)	6230	European Datum 1950	9606	1.0	-90.365	-101.13	-123.384	9001	0.333	0.077	0.894	9104	1.994	9202					Norway - North Sea - offshore south of 62°N	1.37	56.08	10.81	62.01
+1627	ED50 to WGS 84 (25)	6230	European Datum 1950	9606	1.0	-81.1	-89.4	-115.8	9001	0.485	0.024	0.413	9104	-0.54	9202					Denmark - onshore	7.98	54.5	15.28	57.81
+1629	ED50 to WGS 84 (26)	6230	European Datum 1950	9603	1.0	-116.8	-106.4	-154.4	9001											Gibraltar	-5.42	36.0	-4.89	36.16
+1631	ED50 to WGS 84 (27)	6230	European Datum 1950	9606	1.5	-181.5	-90.3	-187.2	9001	0.144	0.492	-0.394	9104	17.57	9202					Spain - Balearic Islands	1.12	38.59	4.39	40.15
+1633	ED50 to WGS 84 (28)	6230	European Datum 1950	9606	1.5	-131.0	-100.3	-163.4	9001	-1.244	-0.02	-1.144	9104	9.39	9202					Spain - mainland except northwest	-7.54	35.95	3.39	43.56
+1635	ED50 to WGS 84 (29)	6230	European Datum 1950	9606	1.5	-178.4	-83.2	-221.3	9001	0.54	-0.532	-0.126	9104	21.2	9202					Spain - mainland northwest	-9.37	41.5	-4.5	43.82
+1784	ED50 to WGS 84 (30)	6230	European Datum 1950	9606	2.0	-84.1	-101.8	-129.7	9001	0.0	0.0	0.468	9104	1.05	9202					Turkey	25.62	34.2	44.83	43.45
+1810	ED50 to WGS 84 (31)	6230	European Datum 1950	9606	15.0	-84.0	-103.0	-122.5	9001	0.0	0.0	0.554	9104	0.2263	9202					Egypt - Western Desert	24.7	25.71	30.0	31.68
+1853	ED50 to WGS 84 (39)	6230	European Datum 1950	9603	5.0	-82.31	-95.23	-114.96	9001											Ireland - Corrib and Errigal	-12.5	53.75	-9.49	55.76
+1985	ED50 to WGS 84 (33)	6230	European Datum 1950	9603	5.0	-87.987	-108.639	-121.593	9001											Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1989	ED50 to WGS 84 (34)	6230	European Datum 1950	9607	1.0	-74.292	-135.889	-104.967	9001	0.524	0.136	-0.61	9104	-3.761	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1998	ED50 to WGS 84 (36)	6230	European Datum 1950	9606	1.0	-157.89	-17.16	-78.41	9001	2.118	2.697	-1.434	9104	-5.38	9202					Germany - offshore North Sea	3.34	53.58	8.88	55.92
+3904	ED50 to WGS 84 (32)	6230	European Datum 1950	9606	5.0	-83.11	-97.38	-117.22	9001	0.0276	-0.2167	0.2147	9109	0.1218	9202					Netherlands - offshore	2.53	51.44	6.37	55.77
+15964	ED50 to WGS 84 (42)	6230	European Datum 1950	9603	5.0	-86.277	-108.879	-120.181	9001											Portugal - mainland - offshore	-13.87	34.91	-7.24	41.88
+1146	ED87 to WGS 84 (1)	6231	European Datum 1987	9606	0.8	-82.981	-99.719	-110.709	9001	-0.5076	0.1503	0.3898	9109	-0.3143	9202					Europe - North Sea	-5.05	51.03	10.86	62.0
+3905	ED87 to WGS 84 (2)	6231	European Datum 1987	9606	1.0	-83.11	-97.38	-117.22	9001	0.0276	-0.2167	0.2147	9109	0.1218	9202					Europe - west	-10.56	34.75	38.0	84.73
+1256	Fahud to WGS 84 (1)	6232	Fahud	9603	10.0	-346.0	-1.0	224.0	9001											Oman - mainland	51.99	16.59	59.91	26.42
+1438	Fahud to WGS 84 (2)	6232	Fahud	9606	25.0	-333.102	-11.02	230.69	9001	0.0	0.0	0.554	9104	0.219	9202					Oman - mainland	51.99	16.59	59.91	26.42
+6908	Fahud to WGS 84 (3)	6232	Fahud	9603	7.0	-345.0	3.0	223.0	9001											Oman - mainland	51.99	16.59	59.91	26.42
+1152	Hu Tzu Shan 1950 to WGS 84 (1)	6236	Hu Tzu Shan 1950	9603	26.0	-637.0	-549.0	-203.0	9001											Taiwan - onshore - mainland and Penghu	119.25	21.87	122.06	25.34
+1242	HD72 to WGS 84 (4)	6237	Hungarian Datum 1972	9603	1.0	52.17	-71.82	-14.9	9001											Hungary	16.11	45.74	22.9	48.58
+1448	HD72 to WGS 84 (3)	6237	Hungarian Datum 1972	9607	1.0	52.684	-71.194	-13.975	9001	0.312	0.1063	0.3729	9104	1.0191	9202					Hungary	16.11	45.74	22.9	48.58
+1830	HD72 to WGS 84 (1)	6237	Hungarian Datum 1972	9607	1.0	56.0	-75.77	-15.31	9001	0.37	0.2	0.21	9104	1.01	9202					Hungary	16.11	45.74	22.9	48.58
+1831	HD72 to WGS 84 (2)	6237	Hungarian Datum 1972	9603	1.0	57.01	-69.97	-9.29	9001											Hungary	16.11	45.74	22.9	48.58
+1248	ID74 to WGS 84 (1)	6238	Indonesian Datum 1974	9603	44.0	-24.0	-15.0	5.0	9001											Indonesia - onshore	95.16	-10.98	141.01	5.97
+1832	ID74 to WGS 84 (2)	6238	Indonesian Datum 1974	9606	25.0	2.691	-14.757	4.724	9001	0.0	0.0	0.774	9104	-0.6	9202					Indonesia - onshore	95.16	-10.98	141.01	5.97
+1833	ID74 to WGS 84 (3)	6238	Indonesian Datum 1974	9607	3.0	-1.977	-13.06	-9.993	9001	-0.364	-0.254	-0.689	9104	-1.037	9202					Indonesia - onshore	95.16	-10.98	141.01	5.97
+1153	Indian 1954 to WGS 84 (1)	6239	Indian 1954	9603	21.0	217.0	823.0	299.0	9001											Thailand - onshore	97.34	5.63	105.64	20.46
+1154	Indian 1975 to WGS 84 (1)	6240	Indian 1975	9603	5.0	209.0	818.0	290.0	9001											Thailand - onshore and Gulf of Thailand	97.34	5.63	105.64	20.46
+1304	Indian 1975 to WGS 84 (2)	6240	Indian 1975	9603	5.0	210.0	814.0	289.0	9001											Thailand - onshore and Gulf of Thailand	97.34	5.63	105.64	20.46
+1537	Indian 1975 to WGS 84 (3)	6240	Indian 1975	9603	1.0	204.64	834.74	293.8	9001											Thailand - Bongkot field	102.16	6.74	103.05	8.16
+1812	Indian 1975 to WGS 84 (4)	6240	Indian 1975	9606	3.0	293.0	836.0	318.0	9001	0.5	1.6	-2.8	9104	2.1	9202					Thailand - onshore	97.34	5.63	105.64	20.46
+1084	JAD69 to WGS 84 (1)	6242	Jamaica 1969	9603	5.0	70.0	207.0	389.5	9001											Jamaica - onshore	-78.43	17.64	-76.17	18.58
+1085	JAD69 to WGS 84 (2)	6242	Jamaica 1969	9603	2.0	65.334	212.46	387.63	9001											Jamaica - onshore	-78.43	17.64	-76.17	18.58
+15927	JAD69 to WGS 84 (3)	6242	Jamaica 1969	9607	1.0	-33.722	153.789	94.959	9001	8.581	4.478	-4.54	9104	8.95	9202					Jamaica - onshore	-78.43	17.64	-76.17	18.58
+1157	Kandawala to WGS 84 (1)	6244	Kandawala	9603	35.0	-97.0	787.0	86.0	9001											Sri Lanka - onshore	79.64	5.86	81.95	9.88
+1158	Kertau 1968 to WGS 84 (1)	6245	Kertau 1968	9603	15.0	-11.0	851.0	5.0	9001											Asia - Malaysia (Peninsular including SCS) and Singapore	99.59	1.13	105.82	7.81
+1059	KOC to WGS 84 (1)	6246	Kuwait Oil Company	9603	1.0	-294.7	-200.1	525.5	9001											Kuwait - onshore	46.54	28.53	48.48	30.09
+1096	La Canoa to WGS 84 (13)	6247	La Canoa	9636	15.0	-270.933	115.599	-360.226	9001	-5.266	-1.238	2.381	9104	-5.109	9202	2464351.59	-5783466.61	974809.81	9001	Venezuela - onshore	-73.38	0.64	-59.8	12.25
+1516	La Canoa to WGS 84 (18)	6247	La Canoa	9603	2.5	-273.5	110.6	-357.9	9001											Venezuela - east	-67.49	3.56	-59.8	10.8
+1095	PSAD56 to WGS 84 (13)	6248	Provisional South American Datum 1956	9636	15.0	-270.933	115.599	-360.226	9001	-5.266	-1.238	2.381	9104	-5.109	9202	2464351.59	-5783466.61	974809.81	9001	Venezuela - onshore	-73.38	0.64	-59.8	12.25
+1201	PSAD56 to WGS 84 (1)	6248	Provisional South American Datum 1956	9603	42.0	-288.0	175.0	-376.0	9001											South America - Bolivia; Chile; Ecuador; Guyana; Peru; Venezuela	-81.41	-43.5	-56.47	12.25
+1202	PSAD56 to WGS 84 (2)	6248	Provisional South American Datum 1956	9603	19.0	-270.0	188.0	-388.0	9001											Bolivia	-69.66	-22.91	-57.52	-9.67
+1203	PSAD56 to WGS 84 (3)	6248	Provisional South American Datum 1956	9603	44.0	-270.0	183.0	-390.0	9001											Chile - onshore north of 21°30'S	-70.49	-21.51	-68.18	-17.5
+1204	PSAD56 to WGS 84 (4)	6248	Provisional South American Datum 1956	9603	35.0	-305.0	243.0	-442.0	9001											Chile - onshore 39°S to 43°30'S	-74.48	-43.5	-71.38	-38.99
+1205	PSAD56 to WGS 84 (5)	6248	Provisional South American Datum 1956	9603	26.0	-282.0	169.0	-371.0	9001											Colombia - mainland	-79.1	-4.23	-66.87	12.52
+1206	PSAD56 to WGS 84 (6)	6248	Provisional South American Datum 1956	9603	7.0	-278.0	171.0	-367.0	9001											Ecuador - mainland onshore	-81.03	-5.01	-75.21	1.45
+1207	PSAD56 to WGS 84 (7)	6248	Provisional South American Datum 1956	9603	17.0	-298.0	159.0	-369.0	9001											Guyana	-61.39	1.18	-55.77	10.7
+1208	PSAD56 to WGS 84 (8)	6248	Provisional South American Datum 1956	9603	16.0	-279.0	175.0	-379.0	9001											Peru - onshore	-81.41	-18.35	-68.67	-0.03
+1209	PSAD56 to WGS 84 (9)	6248	Provisional South American Datum 1956	9603	23.0	-295.0	173.0	-371.0	9001											Venezuela - onshore	-73.38	0.64	-59.8	12.25
+1582	PSAD56 to WGS 84 (10)	6248	Provisional South American Datum 1956	9603	3.0	-259.73	173.12	-398.27	9001											Bolivia - Madidi	-68.96	-14.43	-67.79	-13.56
+1583	PSAD56 to WGS 84 (11)	6248	Provisional South American Datum 1956	9603	0.5	-307.7	265.3	-363.5	9001											Bolivia - Block 20	-63.44	-21.71	-62.95	-21.09
+1811	PSAD56 to WGS 84 (12)	6248	Provisional South American Datum 1956	9603	10.0	-291.87	106.37	-364.52	9001											Brazil - Amazon cone shelf	-51.64	-1.05	-48.0	5.6
+3990	PSAD56 to WGS 84 (14)	6248	Provisional South American Datum 1956	9607	5.0	-60.31	245.935	31.008	9001	-12.324	-3.755	7.37	9104	0.447	9202					Ecuador - mainland onshore	-81.03	-5.01	-75.21	1.45
+6971	PSAD56 to WGS 84 (15)	6248	Provisional South American Datum 1956	9603	17.0	-302.0	272.0	-360.0	9001											Chile - onshore north of 26°S	-70.79	-26.0	-67.0	-17.5
+6972	PSAD56 to WGS 84 (16)	6248	Provisional South American Datum 1956	9603	17.0	-328.0	340.0	-329.0	9001											Chile - onshore 26°S to 36°S	-72.87	-36.0	-68.28	-26.0
+6973	PSAD56 to WGS 84 (17)	6248	Provisional South American Datum 1956	9603	17.0	-352.0	403.0	-287.0	9001											Chile - onshore 36°S to 43.5°S	-74.48	-43.5	-70.39	-35.99
+1159	Leigon to WGS 84 (1)	6250	Leigon	9603	5.0	-130.0	29.0	364.0	9001											Ghana	-3.79	1.4	2.1	11.16
+1160	Liberia 1964 to WGS 84 (1)	6251	Liberia 1964	9603	26.0	-90.0	40.0	88.0	9001											Liberia - onshore	-11.52	4.29	-7.36	8.52
+1161	Luzon 1911 to WGS 84 (1)	6253	Luzon 1911	9603	17.0	-133.0	-77.0	-51.0	9001											Philippines - onshore excluding Mindanao	116.89	7.75	125.88	19.45
+1162	Luzon 1911 to WGS 84 (2)	6253	Luzon 1911	9603	44.0	-133.0	-79.0	-72.0	9001											Philippines - Mindanao onshore	119.76	4.99	126.65	10.52
+1529	Hito XVIII to WGS 84 (1)	6254	Hito XVIII 1963	9606	0.5	18.38	192.45	96.82	9001	0.056	-0.142	-0.2	9104	-0.0013	9202					Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
+1892	Hito XVIII 1963 to WGS 84 (2)	6254	Hito XVIII 1963	9603	44.0	16.0	196.0	93.0	9001											Chile - Tierra del Fuego	-74.83	-55.96	-66.33	-51.99
+9263	Hito XVIII 1963 to WGS 84 (3)	6254	Hito XVIII 1963	9603	2.5	18.2	190.7	100.9	9001											Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
+1246	Herat North to WGS 84 (1)	6255	Herat North	9603	999.0	-333.0	-222.0	114.0	9001											Afghanistan	60.5	29.4	74.92	38.48
+1164	Mahe 1971 to WGS 84 (1)	6256	Mahe 1971	9603	44.0	41.0	-220.0	-134.0	9001											Seychelles - Mahe Island	55.3	-4.86	55.59	-4.5
+1837	Makassar to WGS 84 (1)	6257	Makassar	9603	999.0	-587.8	519.75	145.76	9001											Indonesia - Sulawesi SW	118.71	-6.54	120.78	-1.88
+1149	ETRS89 to WGS 84 (1)	6258	European Terrestrial Reference System 1989 ensemble	9603	1.0	0.0	0.0	0.0	9001											Europe - ETRF by country	-16.1	33.26	38.0	84.73
+1330	Malongo 1987 to WGS 84 (1)	6259	Malongo 1987	9603	10.0	-252.95	-4.11	-96.38	9001											Africa - Angola (Cabinda) and DR Congo (Zaire) - offshore	10.53	-6.04	12.37	-5.05
+1557	Malongo 1987 to WGS 84 (2)	6259	Malongo 1987	9603	5.0	-254.1	-5.36	-100.29	9001											Africa - Angola (Cabinda) and DR Congo (Zaire) - offshore	10.53	-6.04	12.37	-5.05
+15791	Malongo 1987 to WGS 84 (3)	6259	Malongo 1987	9603	10.0	-259.99	-5.28	-97.09	9001											Africa - Angola (Cabinda) and DR Congo (Zaire) - offshore	10.53	-6.04	12.37	-5.05
+1166	Merchich to WGS 84 (1)	6261	Merchich	9603	7.0	31.0	146.0	47.0	9001											Morocco - onshore	-13.24	27.66	-1.01	35.97
+1165	Massawa to WGS 84 (1)	6262	Massawa	9603	44.0	639.0	405.0	60.0	9001											Eritrea	36.44	12.36	43.31	18.1
+1067	Minna to WGS 84 (11)	6263	Minna	9603	8.0	-92.1	-89.9	114.9	9001											Nigeria - offshore blocks OPL 210, 213, 217 and 218	4.41	3.24	6.29	5.54
+1167	Minna to WGS 84 (1)	6263	Minna	9603	44.0	-81.0	-84.0	115.0	9001											Cameroon - onshore	8.45	1.65	16.21	13.09
+1168	Minna to WGS 84 (2)	6263	Minna	9603	15.0	-92.0	-93.0	122.0	9001											Nigeria	2.66	1.92	14.65	13.9
+1754	Minna to WGS 84 (3)	6263	Minna	9606	5.0	-111.92	-87.85	114.5	9001	1.875	0.202	0.219	9104	0.032	9202					Nigeria - south	4.35	4.22	9.45	6.95
+1818	Minna to WGS 84 (4)	6263	Minna	9606	12.0	-89.0	-112.0	125.9	9001	0.0	0.0	0.814	9104	-0.38	9202					Nigeria - offshore deep water	2.66	1.92	7.82	6.14
+1820	Minna to WGS 84 (6)	6263	Minna	9603	12.0	-93.2	-93.31	121.156	9001											Nigeria - offshore blocks OPL 209, 219 and 220	4.01	3.25	6.96	5.54
+1821	Minna to WGS 84 (7)	6263	Minna	9603	6.0	-88.98	-83.23	113.55	9001											Nigeria - offshore blocks OML 99-102 and OPL 222 and 223	7.16	3.25	8.25	4.51
+1822	Minna to WGS 84 (8)	6263	Minna	9603	10.0	-92.726	-90.304	115.735	9001											Nigeria - offshore blocks OPL 209-213 and 316	3.83	4.22	5.17	6.31
+1823	Minna to WGS 84 (9)	6263	Minna	9603	8.0	-93.134	-86.647	114.196	9001											Nigeria - offshore blocks OPL 217-223	5.58	3.24	8.0	3.86
+1824	Minna to WGS 84 (10)	6263	Minna	9603	25.0	-93.0	-94.0	124.0	9001											Nigeria - Gongola Basin	9.41	8.78	12.13	11.63
+6196	Minna to WGS 84 (16)	6263	Minna	9603	5.0	-93.179	-87.124	114.338	9001											Nigeria - OML 124	6.72	5.56	6.97	5.74
+15493	Minna to WGS 84 (15)	6263	Minna	9603	5.0	-94.031	-83.317	116.708	9001											Nigeria - 4°N to 5°N, 6°E to 8°E	5.99	3.99	8.01	5.01
+15705	Minna to WGS 84 (12)	6263	Minna	9606	8.0	-83.13	-104.95	114.63	9001	0.0	0.0	0.554	9104	0.0	9202					Nigeria - offshore blocks OPL 215 and 221	5.02	3.25	7.31	4.23
+15706	Minna to WGS 84 (13)	6263	Minna	9603	7.0	-93.6	-83.7	113.8	9001											Nigeria - offshore deep water	2.66	1.92	7.82	6.14
+15755	Minna to WGS 84 (14)	6263	Minna	9603	7.0	-90.2	-87.32	114.17	9001											Nigeria - OML 58	6.53	5.05	6.84	5.36
+1088	Monte Mario to WGS 84 (5)	6265	Monte Mario	9603	10.0	-223.7	-67.38	1.34	9001											Italy - Adriatic - North Ancona	12.22	43.62	13.96	45.73
+1089	Monte Mario to WGS 84 (6)	6265	Monte Mario	9603	10.0	-225.4	-67.7	7.85	9001											Italy - Adriatic - South Ancona / North Gargano	13.61	41.95	16.14	44.04
+1090	Monte Mario to WGS 84 (7)	6265	Monte Mario	9603	10.0	-227.1	-68.1	14.4	9001											Italy - Adriatic - South Gargano	15.95	40.72	18.63	42.28
+1091	Monte Mario to WGS 84 (8)	6265	Monte Mario	9603	10.0	-231.61	-68.21	13.93	9001											Italy - Otranto channel	17.95	39.77	18.99	41.03
+1092	Monte Mario to WGS 84 (9)	6265	Monte Mario	9603	10.0	-225.06	-67.37	14.61	9001											Italy - north Ionian Sea	16.55	37.67	18.93	40.47
+1093	Monte Mario to WGS 84 (10)	6265	Monte Mario	9603	10.0	-229.08	-65.73	20.21	9001											Italy - Sicily Strait east of 13°E	13.0	35.22	15.16	37.48
+1094	Monte Mario to WGS 84 (11)	6265	Monte Mario	9603	10.0	-230.47	-56.08	22.43	9001											Italy - Sicily Strait west of 13°E	10.68	35.28	13.01	38.45
+1169	Monte Mario to WGS 84 (1)	6265	Monte Mario	9603	44.0	-225.0	-65.0	9.0	9001											Italy - Sardinia onshore	8.08	38.82	9.89	41.31
+1660	Monte Mario to WGS 84 (4)	6265	Monte Mario	9606	4.0	-104.1	-49.1	-9.9	9001	0.971	-2.917	0.714	9104	-11.68	9202					Italy - mainland	6.62	37.86	18.58	47.1
+1662	Monte Mario to WGS 84 (2)	6265	Monte Mario	9606	4.0	-168.6	-34.0	38.6	9001	-0.374	-0.679	-1.379	9104	-9.48	9202					Italy - Sardinia onshore	8.08	38.82	9.89	41.31
+1664	Monte Mario to WGS 84 (3)	6265	Monte Mario	9606	4.0	-50.2	-50.4	84.8	9001	-0.69	-2.012	0.459	9104	-28.08	9202					Italy - Sicily onshore	12.36	36.59	15.71	38.35
+1163	M'poraloko to WGS 84 (1)	6266	M'poraloko	9603	44.0	-74.0	-130.0	42.0	9001											Gabon	7.03	-6.37	14.52	2.32
+1532	M'poraloko to WGS 84 (2)	6266	M'poraloko	9603	0.5	-80.7	-132.5	41.1	9001											Gabon	7.03	-6.37	14.52	2.32
+1170	NAD27 to WGS 84 (1)	6267	North American Datum 1927	9603	16.0	-3.0	142.0	183.0	9001											Caribbean - central (DMA tfm)	-85.01	13.0	-59.37	23.25
+1171	NAD27 to WGS 84 (2)	6267	North American Datum 1927	9603	10.0	0.0	125.0	194.0	9001											Central America - Belize to Costa Rica	-92.29	7.98	-82.53	18.49
+1172	NAD27 to WGS 84 (3)	6267	North American Datum 1927	9603	20.0	-10.0	158.0	187.0	9001											Canada - NAD27	-141.01	40.0	-44.0	83.17
+1173	NAD27 to WGS 84 (4)	6267	North American Datum 1927	9603	10.0	-8.0	160.0	176.0	9001											USA - CONUS - onshore	-124.79	24.41	-66.91	49.38
+1174	NAD27 to WGS 84 (5)	6267	North American Datum 1927	9603	11.0	-9.0	161.0	179.0	9001											USA - CONUS east of Mississippi River - onshore	-97.22	24.41	-66.91	49.38
+1175	NAD27 to WGS 84 (6)	6267	North American Datum 1927	9603	7.0	-8.0	159.0	175.0	9001											USA - CONUS west of Mississippi River - onshore	-124.79	25.83	-89.64	49.05
+1176	NAD27 to WGS 84 (7)	6267	North American Datum 1927	9603	12.0	-5.0	135.0	172.0	9001											USA - Alaska mainland	-168.26	54.34	-129.99	71.4
+1177	NAD27 to WGS 84 (8)	6267	North American Datum 1927	9603	8.0	-4.0	154.0	178.0	9001											Bahamas - main islands onshore	-79.04	20.86	-72.68	27.29
+1178	NAD27 to WGS 84 (9)	6267	North American Datum 1927	9603	44.0	1.0	140.0	165.0	9001											Bahamas (San Salvador Island) - onshore	-74.6	23.9	-74.37	24.19
+1179	NAD27 to WGS 84 (10)	6267	North American Datum 1927	9603	13.0	-7.0	162.0	188.0	9001											Canada - Alberta and British Columbia	-139.04	48.25	-109.98	60.01
+1180	NAD27 to WGS 84 (11)	6267	North American Datum 1927	9603	12.0	-9.0	157.0	184.0	9001											Canada - Manitoba and Ontario	-102.0	41.67	-74.35	60.01
+1181	NAD27 to WGS 84 (12)	6267	North American Datum 1927	9603	9.0	-22.0	160.0	190.0	9001											Canada - eastern provinces	-79.85	43.41	-52.54	62.62
+1182	NAD27 to WGS 84 (13)	6267	North American Datum 1927	9603	8.0	4.0	159.0	188.0	9001											Canada - NWT; Nunavut; Saskatchewan	-136.46	49.0	-60.72	83.17
+1183	NAD27 to WGS 84 (14)	6267	North American Datum 1927	9603	10.0	-7.0	139.0	181.0	9001											Canada - Yukon	-141.01	59.99	-123.91	69.7
+1184	NAD27 to WGS 84 (15)	6267	North American Datum 1927	9603	35.0	0.0	125.0	201.0	9001											Panama - Canal Zone	-80.07	8.82	-79.46	9.45
+1185	NAD27 to WGS 84 (16)	6267	North American Datum 1927	9603	44.0	-9.0	152.0	178.0	9001											Cuba - onshore	-85.01	19.77	-74.07	23.25
+1186	NAD27 to WGS 84 (17)	6267	North American Datum 1927	9603	44.0	11.0	114.0	195.0	9001											Greenland - Hayes Peninsula	-73.29	75.86	-60.98	79.2
+1187	NAD27 to WGS 84 (18)	6267	North American Datum 1927	9603	12.0	-12.0	130.0	190.0	9001											Mexico - onshore	-118.47	14.51	-86.68	32.72
+1249	NAD27 to WGS 84 (21)	6267	North American Datum 1927	9603	15.0	-2.0	152.0	149.0	9001											USA - Alaska - Aleutian Islands east of 180°E	-178.3	51.54	-164.84	54.34
+1250	NAD27 to WGS 84 (22)	6267	North American Datum 1927	9603	18.0	2.0	204.0	105.0	9001											USA - Alaska - Aleutian Islands west of 180°W	172.42	51.3	179.86	53.07
+1530	NAD27 to WGS 84 (30)	6267	North American Datum 1927	9603	3.0	-4.2	135.4	181.9	9001											Cuba	-87.01	18.83	-73.57	25.51
+7698	NAD27 to WGS 84 (89)	6267	North American Datum 1927	9607	1.0	-32.3841359	180.4090461	120.8442577	9001	2.1545854	0.1498782	-0.5742915	9104	8.1049164	9202					Panama - onshore	-83.04	7.15	-77.19	9.68
+15699	NAD27 to WGS 84 (87)	6267	North American Datum 1927	9603	5.0	-2.0	124.7	196.0	9001											Mexico - offshore GoM - Campeche area S	-94.79	17.85	-89.75	20.89
+15852	NAD27 to WGS 84 (80)	6267	North American Datum 1927	9603	5.0	-3.0	154.0	177.0	9001											USA - GoM - east of 87.25°W	-87.25	23.82	-81.17	30.25
+15853	NAD27 to WGS 84 (81)	6267	North American Datum 1927	9603	5.0	-7.0	151.0	175.0	9001											USA - GoM - 95°W to 87.25°W	-95.0	25.61	-87.25	30.23
+15854	NAD27 to WGS 84 (82)	6267	North American Datum 1927	9603	5.0	-7.0	151.0	178.0	9001											USA - GoM - west of 95°W	-97.22	25.97	-95.0	28.97
+15855	NAD27 to WGS 84 (83)	6267	North American Datum 1927	9603	5.0	-8.0	125.0	190.0	9001											Mexico - offshore GoM - Tampico area	-98.1	21.51	-96.89	22.75
+15856	NAD27 to WGS 84 (84)	6267	North American Datum 1927	9603	8.0	-7.0	158.0	172.0	9001											USA - GoM OCS	-97.22	23.82	-81.17	30.25
+15913	NAD27 to WGS 84 (86)	6267	North American Datum 1927	9603	5.0	0.0	125.0	196.0	9001											Mexico - offshore GoM - Campeche area N	-94.33	20.87	-88.67	23.01
+15978	NAD27 to WGS 84 (88)	6267	North American Datum 1927	9607	1.0	2.478	149.752	197.726	9001	-0.526	-0.498	0.501	9104	0.685	9202					Cuba	-87.01	18.83	-73.57	25.51
+1188	NAD83 to WGS 84 (1)	6269	North American Datum 1983	9603	4.0	0.0	0.0	0.0	9001											North America - Canada and USA (CONUS, Alaska mainland)	-172.54	23.81	-47.74	86.46
+1251	NAD83 to WGS 84 (2)	6269	North American Datum 1983	9603	8.0	-2.0	0.0	4.0	9001											USA - Alaska - Aleutian Islands	172.42	51.3	-164.84	54.34
+1252	NAD83 to WGS 84 (3)	6269	North American Datum 1983	9603	4.0	1.0	1.0	-1.0	9001											USA - Hawaii - main islands	-163.74	15.56	-151.27	25.58
+1189	Nahrwan 1967 to WGS 84 (1)	6270	Nahrwan 1967	9603	44.0	-247.0	-148.0	369.0	9001											Oman - Masirah Island	58.58	20.12	59.01	20.74
+1190	Nahrwan 1967 to WGS 84 (2)	6270	Nahrwan 1967	9603	35.0	-243.0	-192.0	477.0	9001											Saudi Arabia - onshore Gulf coast	47.95	24.63	50.81	28.57
+1191	Nahrwan 1967 to WGS 84 (3)	6270	Nahrwan 1967	9603	44.0	-249.0	-156.0	381.0	9001											UAE	51.5	22.63	57.13	26.27
+1531	Nahrwan 1967 to WGS 84 (4)	6270	Nahrwan 1967	9603	0.5	-245.0	-153.9	382.8	9001											UAE - Abu al Bu Khoosh	53.03	25.33	53.4	25.54
+1536	Nahrwan 1967 to WGS 84 (5)	6270	Nahrwan 1967	9603	1.0	-250.2	-153.09	391.7	9001											Qatar - offshore	50.55	24.64	53.04	27.05
+6998	Nahrwan 1967 to WGS 84 (11)	6270	Nahrwan 1967	9607	5.0	-233.4	-160.7	381.5	9001	0.0	0.0	-0.554	9104	0.2263	9202					UAE - Abu Dhabi	51.5	22.63	56.03	25.64
+6999	Nahrwan 1967 to WGS 84 (12)	6270	Nahrwan 1967	9607	0.15	-253.4392	-148.452	386.5267	9001	-0.15605	-0.43	0.1013	9104	-0.0424	9202					UAE - Abu Dhabi - onshore	51.56	22.63	56.03	24.95
+7002	Nahrwan 1967 to WGS 84 (13)	6270	Nahrwan 1967	9607	1.0	-246.1633	-152.9047	382.6047	9001	-0.0989	-0.1382	-0.0768	9104	2.1e-06	9202					UAE - Abu Dhabi island	54.2	24.24	54.71	24.64
+7003	Nahrwan 1967 to WGS 84 (14)	6270	Nahrwan 1967	9607	1.0	-242.8907	-149.0671	384.416	9001	-0.19044	-0.24987	-0.13925	9104	0.0001746	9202					UAE - Abu Dhabi - onshore west of 54°E	51.56	22.76	54.01	24.32
+7004	Nahrwan 1967 to WGS 84 (15)	6270	Nahrwan 1967	9607	1.0	-246.734	-153.4345	382.1477	9001	0.116617	0.165167	0.091327	9104	1.94e-05	9202					UAE - Abu Dhabi - onshore east of 54°E	53.99	22.63	56.03	24.95
+15937	Nahrwan 1967 to WGS 84 (7)	6270	Nahrwan 1967	9603	2.0	-245.8	-152.2	382.9	9001											UAE - Abu Dhabi - offshore	51.5	24.0	54.85	25.64
+15938	Nahrwan 1967 to WGS 84 (8)	6270	Nahrwan 1967	9606	5.0	-225.4	-158.7	380.8	9001	0.0	0.0	0.814	9104	-0.38	9202					UAE - Abu Dhabi - offshore	51.5	24.0	54.85	25.64
+15952	Nahrwan 1967 to WGS 84 (9)	6270	Nahrwan 1967	9603	5.0	-244.2	-149.8	379.3	9001											UAE - Dubai - offshore	54.06	24.94	55.3	25.8
+15953	Nahrwan 1967 to WGS 84 (10)	6270	Nahrwan 1967	9603	5.0	-250.7	-157.9	380.4	9001											UAE - Dubai municipality	54.84	24.85	55.55	25.34
+1192	Naparima 1972 to WGS 84 (1)	6271	Naparima 1972	9603	33.0	-10.0	375.0	165.0	9001											Trinidad and Tobago - Tobago - onshore	-60.9	11.08	-60.44	11.41
+1307	Naparima 1972 to WGS 84 (3)	6271	Naparima 1972	9603	26.0	-2.0	374.0	172.0	9001											Trinidad and Tobago - Tobago - onshore	-60.9	11.08	-60.44	11.41
+1151	NZGD49 to WGS 84 (1)	6272	New Zealand Geodetic Datum 1949	9603	8.0	84.0	-22.0	209.0	9001											New Zealand - onshore and nearshore	165.87	-47.65	179.27	-33.89
+1564	NZGD49 to WGS 84 (2)	6272	New Zealand Geodetic Datum 1949	9607	4.0	59.47	-5.04	187.44	9001	-0.47	0.1	-1.024	9104	-4.5993	9202					New Zealand - onshore and nearshore	165.87	-47.65	179.27	-33.89
+15975	NZGD49 to WGS 84 (4)	6272	New Zealand Geodetic Datum 1949	9603	5.0	54.4	-20.1	183.1	9001											New Zealand - onshore and nearshore	165.87	-47.65	179.27	-33.89
+1654	NGO 1948 to WGS 84 (1)	6273	NGO 1948	9606	3.0	278.3	93.0	474.5	9001	7.889	0.05	-6.61	9104	6.21	9202					Norway - onshore	4.39	57.9	31.32	71.24
+1658	Datum 73 to WGS 84 (1)	6274	Datum 73	9606	2.0	-238.2	85.2	29.9	9001	0.166	0.046	1.248	9104	2.03	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1983	Datum 73 to WGS 84 (3)	6274	Datum 73	9603	5.0	-223.237	110.193	36.649	9001											Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1987	Datum 73 to WGS 84 (4)	6274	Datum 73	9607	1.0	-239.749	88.181	30.488	9001	-0.263	-0.082	-1.211	9104	2.229	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1193	NTF to WGS 84 (1)	6275	Nouvelle Triangulation Francaise	9603	2.0	-168.0	-60.0	320.0	9001											France - onshore - mainland and Corsica	-4.87	41.31	9.63	51.14
+1195	OSGB36 to WGS 84 (1)	6277	Ordnance Survey of Great Britain 1936	9603	21.0	375.0	-111.0	431.0	9001											UK - Great Britain onshore and nearshore; Isle of Man	-8.82	49.79	1.92	60.94
+1196	OSGB36 to WGS 84 (2)	6277	Ordnance Survey of Great Britain 1936	9603	10.0	371.0	-112.0	434.0	9001											UK - England	-6.5	49.81	1.84	55.85
+1197	OSGB36 to WGS 84 (3)	6277	Ordnance Survey of Great Britain 1936	9603	21.0	371.0	-111.0	434.0	9001											UK - England and Wales, Isle of Man	-6.5	49.81	1.84	55.85
+1198	OSGB36 to WGS 84 (4)	6277	Ordnance Survey of Great Britain 1936	9603	18.0	384.0	-111.0	425.0	9001											UK - Scotland	-8.74	54.57	-0.65	60.9
+1199	OSGB36 to WGS 84 (5)	6277	Ordnance Survey of Great Britain 1936	9603	35.0	370.0	-108.0	434.0	9001											UK - Wales	-5.34	51.28	-2.65	53.48
+1314	OSGB36 to WGS 84 (6)	6277	Ordnance Survey of Great Britain 1936	9606	2.0	446.448	-125.157	542.06	9001	0.15	0.247	0.842	9104	-20.489	9202					UK - Great Britain onshore and nearshore; Isle of Man	-8.82	49.79	1.92	60.94
+5622	OSGB36 to WGS 84 (8)	6277	Ordnance Survey of Great Britain 1936	9603	3.0	370.936	-108.938	435.682	9001											UK - Wytch Farm	-2.2	50.53	-1.68	50.8
+1074	Palestine 1923 to WGS 84 (1)	6281	Palestine 1923	9606	2.0	-275.7224	94.7824	340.8944	9001	-8.001	-4.42	-11.821	9104	1.0	9202					Asia - Middle East - Israel and Palestine onshore	34.17	29.45	35.69	33.28
+1200	Pointe Noire to WGS 84 (1)	6282	Congo 1960 Pointe Noire	9603	44.0	-148.0	51.0	-291.0	9001											Congo	8.84	-6.91	18.65	3.72
+1801	Pointe Noire to WGS 84 (2)	6282	Congo 1960 Pointe Noire	9603	4.0	-145.0	52.7	-291.6	9001											Congo - coastal area and offshore	8.84	-6.91	12.34	-3.55
+1802	Pointe Noire to WGS 84 (3)	6282	Congo 1960 Pointe Noire	9606	0.15	-178.3	-316.7	-131.5	9001	5.278	6.077	10.979	9104	19.166	9202					Congo - coastal area and offshore	8.84	-6.91	12.34	-3.55
+1150	GDA94 to WGS 84 (1)	6283	Geocentric Datum of Australia 1994	9603	3.0	0.0	0.0	0.0	9001											Australia - GDA	93.41	-60.55	173.34	-8.47
+9688	GDA94 to WGS 84 (2)	6283	Geocentric Datum of Australia 1994	9607	3.0	61.55	-10.87	-40.19	1025	-39.4924	-32.7221	-32.8979	1031	-9.994	1028					Australia - GDA	93.41	-60.55	173.34	-8.47
+1254	Pulkovo 1942 to WGS 84 (1)	6284	Pulkovo 1942	9603	999.0	28.0	-130.0	-95.0	9001											Russia - onshore	19.58	41.19	-168.97	81.91
+1267	Pulkovo 1942 to WGS 84 (17)	6284	Pulkovo 1942	9607	4.0	23.92	-141.27	-80.9	9001	0.0	-0.35	-0.82	9104	-0.12	9202					Russia - onshore	19.58	41.19	-168.97	81.91
+1290	Pulkovo 1942 to WGS 84 (6)	6284	Pulkovo 1942	9603	4.0	24.0	-124.0	-82.0	9001											Latvia - onshore	20.87	55.67	28.24	58.09
+1291	Pulkovo 1942 to WGS 84 (7)	6284	Pulkovo 1942	9603	44.0	15.0	-130.0	-84.0	9001											Kazakhstan	46.49	40.59	87.35	55.45
+1303	Pulkovo 1942 to WGS 84 (10)	6284	Pulkovo 1942	9606	2.0	43.822	-108.842	-119.585	9001	1.455	-0.761	0.737	9104	0.549	9202					Kazakhstan - Caspian Sea	48.9	41.15	53.15	46.97
+1334	Pulkovo 1942 to WGS 84 (12)	6284	Pulkovo 1942	9607	9.0	21.58719	-97.54127	-60.92546	9001	-1.01378	-0.58117	-0.2348	9104	-4.6121	9202					Estonia - onshore	21.74	57.52	28.2	59.75
+1679	Pulkovo 1942 to WGS 84 (2)	6284	Pulkovo 1942	9607	9.0	-40.595	-18.55	-69.339	9001	-2.508	-1.832	2.611	9104	-4.299	9202					Lithuania - onshore	20.86	53.89	26.82	56.45
+1807	Pulkovo 1942 to WGS 84 (13)	6284	Pulkovo 1942	9606	10.0	27.0	-135.0	-84.5	9001	0.0	0.0	0.554	9104	0.2263	9202					Azerbaijan	44.77	37.89	51.73	42.59
+1808	Pulkovo 1942 to WGS 84 (14)	6284	Pulkovo 1942	9606	5.0	686.1	-123.5	-574.4	9001	8.045	-23.366	10.791	9104	-2.926	9202					Asia - FSU - Azerbaijan and Georgia	39.99	37.89	51.73	43.59
+1809	Pulkovo 1942 to WGS 84 (15)	6284	Pulkovo 1942	9606	2.0	926.4	-715.9	-186.4	9001	-10.364	-20.78	26.452	9104	-7.224	9202					Azerbaijan - coastal area Baku to Astara	48.93	38.31	50.4	40.33
+5044	Pulkovo 1942 to WGS 84 (20)	6284	Pulkovo 1942	9607	3.0	23.57	-140.95	-79.8	9001	0.0	-0.35	-0.79	9104	-0.22	9202					Russia - onshore	19.58	41.19	-168.97	81.91
+6899	Pulkovo 1942 to WGS 84 (21)	6284	Pulkovo 1942	9603	5.0	22.0	-126.0	-85.0	9001											Estonia - onshore	21.74	57.52	28.2	59.75
+15865	Pulkovo 1942 to WGS 84 (16)	6284	Pulkovo 1942	9607	4.5	25.0	-141.0	-78.5	9001	0.0	-0.35	-0.736	9104	0.0	9202					Europe - FSU onshore	19.57	35.14	-168.97	81.91
+1561	Qatar 1974 to WGS 84 (1)	6285	Qatar 1974	9603	35.0	-128.0	-283.0	22.0	9001											Qatar - onshore	50.69	24.55	51.68	26.2
+1562	Qatar 1974 to WGS 84 (2)	6285	Qatar 1974	9603	1.0	-128.16	-282.42	21.93	9001											Qatar - offshore	50.55	24.64	53.04	27.05
+1563	Qatar 1974 to WGS 84 (3)	6285	Qatar 1974	9603	1.0	-128.033	-283.697	21.052	9001											Qatar - onshore	50.69	24.55	51.68	26.2
+1112	Amersfoort to WGS 84 (1)	6289	Amersfoort	9606	1.0	593.16	26.15	478.54	9001	-6.3239	-0.5008	-5.5487	9109	4.0775	9202					Netherlands - onshore	3.2	50.75	7.22	53.7
+1672	Amersfoort to WGS 84 (2)	6289	Amersfoort	9607	1.0	565.04	49.91	465.84	9001	1.9848	-1.7439	9.0587	9109	4.0772	9202					Netherlands - onshore	3.2	50.75	7.22	53.7
+4833	Amersfoort to WGS 84 (4)	6289	Amersfoort	9607	1.5	565.4171	50.3319	465.5524	9001	1.9342	-1.6677	9.1019	9109	4.0725	9202					Netherlands	2.53	50.75	7.22	55.77
+15934	Amersfoort to WGS 84 (3)	6289	Amersfoort	9607	1.0	565.2369	50.0087	465.658	9001	1.9725	-1.7004	9.0677	9109	4.0812	9202					Netherlands - onshore	3.2	50.75	7.22	53.7
+1225	Sapper Hill 1943 to WGS 84 (1)	6292	Sapper Hill 1943	9603	2.0	-355.0	21.0	72.0	9001											Falkland Islands - East Falkland Island	-59.98	-52.51	-57.6	-51.16
+1226	Schwarzeck to WGS 84 (1)	6293	Schwarzeck	9603	35.0	616.0	97.0	-251.0	9001											Namibia	8.24	-30.64	25.27	-16.95
+1271	Schwarzeck to WGS 84 (2)	6293	Schwarzeck	9603	999.0	615.64	102.08	-255.81	9001											Namibia	8.24	-30.64	25.27	-16.95
+1227	Tananarive to WGS 84 (1)	6297	Tananarive 1925	9603	999.0	-189.0	-242.0	-91.0	9001											Madagascar - onshore and nearshore	42.53	-26.59	51.03	-11.69
+6873	Tananarive to WGS 84 (2)	6297	Tananarive 1925	9603	3.0	-198.383	-240.517	-107.909	9001											Madagascar - onshore and nearshore	42.53	-26.59	51.03	-11.69
+1228	Timbalai 1948 to WGS 84 (1)	6298	Timbalai 1948	9603	19.0	-679.0	669.0	-48.0	9001											Asia - Brunei and Malaysia (Sabah and Sarawak)	109.31	0.85	119.61	7.67
+1592	Timbalai 1948 to WGS 84 (2)	6298	Timbalai 1948	9603	5.0	-678.0	670.0	-48.0	9001											Brunei	112.37	4.01	115.37	6.31
+1615	Timbalai 1948 to WGS 84 (3)	6298	Timbalai 1948	9603	100.0	-726.282	703.611	-48.999	9001											Brunei - onshore	114.09	4.01	115.37	5.11
+1852	Timbalai 1948 to WGS 84 (4)	6298	Timbalai 1948	9606	5.0	-533.4	669.2	-52.5	9001	0.0	0.0	4.28	9104	9.4	9202					Malaysia - Sabah and Sarawak - offshore SCS	109.31	1.56	117.31	7.67
+5249	Timbalai 1948 to WGS 84 (5)	6298	Timbalai 1948	9607	1.0	-689.5937	623.84046	-65.93566	9001	0.02331	-1.17094	0.80054	9104	5.88536	9202					Brunei	112.37	4.01	115.37	6.31
+6902	Timbalai 1948 to WGS 84 (6)	6298	Timbalai 1948	9603	6.0	-679.0	667.0	-49.0	9001											Brunei - onshore	114.09	4.01	115.37	5.11
+1641	TM65 to WGS 84 (2)	6299	TM65	9606	1.0	482.5	-130.6	564.6	9001	-1.042	-0.214	-0.631	9104	8.15	9202					Europe - Ireland (Republic and Ulster) - onshore	-10.56	51.39	-5.34	55.43
+1954	TM75 to WGS 84 (2)	6300	Geodetic Datum of 1965	9606	1.0	482.5	-130.6	564.6	9001	-1.042	-0.214	-0.631	9104	8.15	9202					Europe - Ireland (Republic and Ulster) - onshore	-10.56	51.39	-5.34	55.43
+1956	TM75 to WGS 84 (3)	6300	Geodetic Datum of 1965	9603	6.0	506.0	-122.0	611.0	9001											Europe - Ireland (Republic and Ulster) - onshore	-10.56	51.39	-5.34	55.43
+1230	Tokyo to WGS 84 (1)	6301	Tokyo	9603	29.0	-148.0	507.0	685.0	9001											Asia - Japan and South Korea	122.83	20.37	145.87	45.54
+1231	Tokyo to WGS 84 (2)	6301	Tokyo	9603	13.0	-148.0	507.0	685.0	9001											Japan - onshore mainland and adjacent islands	128.31	30.18	145.87	45.54
+1232	Tokyo to WGS 84 (3)	6301	Tokyo	9603	13.0	-146.0	507.0	687.0	9001											South Korea - onshore	124.53	33.14	131.01	38.64
+1233	Tokyo to WGS 84 (4)	6301	Tokyo	9603	29.0	-158.0	507.0	676.0	9001											Japan - Okinawa	122.83	23.98	131.38	26.91
+1305	Tokyo to WGS 84 (5)	6301	Tokyo	9603	4.0	-147.0	506.0	687.0	9001											South Korea - onshore	124.53	33.14	131.01	38.64
+15484	Tokyo to WGS 84 (108)	6301	Tokyo	9603	9.0	-146.414	507.337	680.507	9001											Japan - onshore	122.83	20.37	154.05	45.54
+1296	Trinidad 1903 to WGS 84 (1)	6302	Trinidad 1903	9603	2.0	-61.702	284.488	472.052	9001											Trinidad and Tobago - Trinidad	-62.09	9.83	-60.0	11.51
+10085	Trinidad 1903 to WGS 84 (2)	6302	Trinidad 1903	9603	3.0	-61.0	285.2	471.6	9001											Trinidad and Tobago - Trinidad	-62.09	9.83	-60.0	11.51
+1294	Voirol 1875 to WGS 84 (1)	6304	Voirol 1875	9603	999.0	-73.0	-247.0	227.0	9001											Algeria - north of 32°N	-2.95	31.99	9.09	37.14
+1253	Nord Sahara 1959 to WGS 84 (1)	6307	Nord Sahara 1959	9603	44.0	-186.0	-93.0	310.0	9001											Algeria - onshore	-8.67	18.97	11.99	37.14
+1255	Nord Sahara 1959 to WGS 84 (2)	6307	Nord Sahara 1959	9603	44.0	-123.0	-206.0	219.0	9001											Algeria - north of 32°N	-2.95	31.99	9.09	37.14
+1815	Nord Sahara 1959 to WGS 84 (4)	6307	Nord Sahara 1959	9606	5.0	-152.9	43.8	358.3	9001	2.714	1.386	-2.788	9104	-6.743	9202					Algeria - District 3	1.0	25.0	3.3	32.0
+1816	Nord Sahara 1959 to WGS 84 (5)	6307	Nord Sahara 1959	9603	100.0	-95.7	10.2	158.9	9001											Algeria - In Amenas	8.83	27.5	9.92	28.3
+1817	Nord Sahara 1959 to WGS 84 (6)	6307	Nord Sahara 1959	9603	100.0	-165.914	-70.607	305.009	9001											Algeria - Hassi Bir Reikaz	7.16	31.75	8.0	32.42
+5630	Nord Sahara 1959 to WGS 84 (8)	6307	Nord Sahara 1959	9603	5.0	-168.52	-72.05	304.3	9001											Algeria - Ahnet licence area	1.24	26.06	2.92	27.51
+5660	Nord Sahara 1959 to WGS 84 (9)	6307	Nord Sahara 1959	9606	1.0	-209.3622	-87.8162	404.6198	9001	0.0046	3.4784	0.5805	9104	-1.4547	9202					Algeria	-8.67	18.97	11.99	38.8
+7442	Nord Sahara 1959 to WGS 84 (10)	6307	Nord Sahara 1959	9603	100.0	-181.7	64.7	247.2	9001											Algeria - Ain Tsila	7.66	27.4	8.27	28.1
+10296	Nord Sahara 1959 to WGS 84 (11)	6307	Nord Sahara 1959	9606	1.0	-267.407	-47.068	446.357	9001	-0.179423	5.577661	-1.27762	9104	1.204866	9202					Algeria	-8.67	18.97	11.99	38.8
+15874	Nord Sahara 1959 to WGS 84 (7)	6307	Nord Sahara 1959	9603	5.0	-169.559	-72.34	303.102	9001											Algeria - Hassi Mouina licence area	0.0	29.25	1.25	31.0
+1234	Yacare to WGS 84 (1)	6309	Yacare	9603	999.0	-155.0	171.0	37.0	9001											Uruguay - onshore	-58.49	-35.0	-53.09	-30.09
+5386	Yacare to WGS 84 (2)	6309	Yacare	9606	1.5	-124.45	183.74	44.64	9001	-0.4384	0.5446	-0.9706	9104	-2.1365	9202					Uruguay - onshore	-58.49	-35.0	-53.09	-30.09
+6903	Yoff to WGS 84 (2)	6310	Yoff	9603	5.0	-30.0	190.0	89.0	9001											Senegal	-20.22	10.64	-11.36	16.7
+1235	Zanderij to WGS 84 (1)	6311	Zanderij	9603	11.0	-265.0	120.0	-358.0	9001											Suriname	-58.08	1.83	-52.66	9.35
+1194	MGI to WGS 84 (8)	6312	Militar-Geographische Institut	9607	0.5	601.705	84.263	485.227	9001	-4.7354	-1.3145	-5.393	9104	-2.3887	9202					Austria - Styria	13.58	46.64	16.17	47.84
+1618	MGI to WGS 84 (3)	6312	Militar-Geographische Institut	9606	1.5	577.326	90.129	463.919	9001	5.137	1.474	5.297	9104	2.4232	9202					Austria	9.53	46.4	17.17	49.02
+1609	BD72 to WGS 84 (1)	6313	Reseau National Belge 1972	9607	1.0	-99.059	53.322	-112.486	9001	-0.419	0.83	-1.885	9104	-1.0	9202					Belgium - onshore	2.5	49.5	6.4	51.51
+1610	BD72 to WGS 84 (2)	6313	Reseau National Belge 1972	9603	5.0	-125.8	79.9	-100.5	9001											Belgium - onshore	2.5	49.5	6.4	51.51
+15929	BD72 to WGS 84 (3)	6313	Reseau National Belge 1972	9607	1.0	-106.8686	52.2978	-103.7239	9001	-0.3366	0.457	-1.8422	9104	-1.2747	9202					Belgium - onshore	2.5	49.5	6.4	51.51
+1673	DHDN to WGS 84 (1)	6314	Deutsches Hauptdreiecksnetz	9607	5.0	582.0	105.0	414.0	9001	-1.04	-0.35	3.08	9104	8.3	9202					Germany - West Germany all states	5.86	47.27	13.84	55.09
+1777	DHDN to WGS 84 (2)	6314	Deutsches Hauptdreiecksnetz	9606	3.0	598.1	73.7	418.2	9001	0.202	0.045	-2.455	9104	6.7	9202					Germany - West Germany all states	5.86	47.27	13.84	55.09
+15869	DHDN to WGS 84 (3)	6314	Deutsches Hauptdreiecksnetz	9606	2.0	612.4	77.0	440.2	9001	-0.054	0.057	-2.797	9104	2.55	9202					Germany - East Germany all states	9.92	50.2	15.04	54.74
+1517	Conakry 1905 to WGS 84 (1)	6315	Conakry 1905	9603	30.0	-23.0	259.0	-9.0	9001											Guinea - onshore	-15.13	7.19	-7.65	12.68
+1995	Dealul Piscului 1930 to WGS 84 (1)	6316	Dealul Piscului 1930	9603	10.0	103.25	-100.4	-307.19	9001											Romania - onshore	20.26	43.62	29.74	48.27
+1060	NGN to WGS 84 (1)	6318	National Geodetic Network	9603	1.0	-3.2	-5.7	2.8	9001											Kuwait - onshore	46.54	28.53	48.48	30.09
+1061	Kudams to WGS 84 (1)	6319	Kuwait Utility	9603	1.0	-20.8	11.3	2.4	9001											Kuwait - Kuwait City	47.78	29.17	48.16	29.45
+1062	Kudams to WGS 84 (2)	6319	Kuwait Utility	9607	1.0	226.702	-193.337	-35.371	9001	2.229	4.391	-9.238	9104	0.9798	9202					Kuwait - Kuwait City	47.78	29.17	48.16	29.45
+1237	WGS 72 to WGS 84 (1)	6322	World Geodetic System 1972	9606	2.0	0.0	0.0	4.5	9001	0.0	0.0	0.554	9104	0.2263	9202					World	-180.0	-90.0	180.0	90.0
+1238	WGS 72 to WGS 84 (2)	6322	World Geodetic System 1972	9606	2.0	0.0	0.0	4.5	9001	0.0	0.0	0.554	9104	0.219	9202					World	-180.0	-90.0	180.0	90.0
+1240	WGS 72BE to WGS 84 (1)	6324	WGS 72 Transit Broadcast Ephemeris	9606	2.0	0.0	0.0	1.9	9001	0.0	0.0	0.814	9104	-0.38	9202					World	-180.0	-90.0	180.0	90.0
+1441	Antigua 1943 to WGS 84 (1)	6601	Antigua 1943	9603	10.0	-255.0	-15.0	71.0	9001											Antigua - onshore	-61.95	16.94	-61.61	17.22
+15811	Antigua 1943 to WGS 84 (2)	6601	Antigua 1943	9603	44.0	-270.0	13.0	62.0	9001											Antigua - onshore	-61.95	16.94	-61.61	17.22
+1442	Dominica 1945 to WGS 84 (1)	6602	Dominica 1945	9603	10.0	725.0	685.0	536.0	9001											Dominica - onshore	-61.55	15.14	-61.2	15.69
+1443	Grenada 1953 to WGS 84 (1)	6603	Grenada 1953	9603	10.0	72.0	213.7	93.0	9001											Grenada - main island - onshore	-61.84	11.94	-61.54	12.29
+1444	Montserrat 1958 to WGS 84 (1)	6604	Montserrat 1958	9603	44.0	174.0	359.0	365.0	9001											Montserrat - onshore	-62.29	16.62	-62.08	16.87
+1445	St. Kitts 1955 to WGS 84 (1)	6605	St. Kitts 1955	9603	10.0	9.0	183.0	236.0	9001											St Kitts and Nevis - onshore	-62.92	17.06	-62.5	17.46
+15750	St. Kitts 1955 to WGS 84 (2)	6605	St. Kitts 1955	9603	44.0	-7.0	215.0	225.0	9001											St Kitts and Nevis - onshore	-62.92	17.06	-62.5	17.46
+1446	St. Lucia 1955 to WGS 84 (1)	6606	St. Lucia 1955	9603	10.0	-149.0	128.0	296.0	9001											St Lucia - onshore	-61.13	13.66	-60.82	14.16
+6897	St. Lucia 1955 to WGS 84 (2)	6606	St. Lucia 1955	9603	2.0	-153.0	153.0	307.0	9001											St Lucia - onshore	-61.13	13.66	-60.82	14.16
+1959	St. Vincent 1945 to WGS 84 (1)	6607	St. Vincent 1945	9603	1.0	195.671	332.517	274.607	9001											St Vincent and the Grenadines - onshore	-61.52	12.54	-61.07	13.44
+1825	Hong Kong 1980 to WGS 84 (1)	6611	Hong Kong 1980	9607	1.0	-162.619	-276.959	-161.764	9001	-0.067753	2.243648	1.158828	9104	-1.094246	9202					Hong Kong	113.76	22.13	114.51	22.58
+1826	JGD2000 to WGS 84 (1)	6612	Japanese Geodetic Datum 2000	9603	1.0	0.0	0.0	0.0	9001											Japan excluding northern main province	122.38	17.09	157.65	46.05
+1838	Segara to WGS 84 (4)	6613	Gunung Segara	9603	1.0	-404.78	685.68	45.47	9001											Indonesia - Kalimantan - Mahakam delta	116.72	-1.24	117.99	0.0
+1897	Segara to WGS 84 (1)	6613	Gunung Segara	9603	999.0	-403.0	684.0	41.0	9001											Indonesia - Kalimantan E	114.55	-4.24	119.06	4.29
+1898	Segara to WGS 84 (2)	6613	Gunung Segara	9603	5.0	-387.06	636.53	46.29	9001											Indonesia - Kalimantan SE	114.55	-4.24	117.99	0.0
+1899	Segara to WGS 84 (3)	6613	Gunung Segara	9603	10.0	-403.4	681.12	46.56	9001											Indonesia - northeast Kalimantan	116.96	-0.06	119.06	4.29
+1840	QND95 to WGS 84 (1)	6614	Qatar National Datum 1995	9606	0.0	-119.4248	-303.65872	-11.00061	9001	1.164298	0.174458	1.096259	9104	3.657065	9202					Qatar - onshore	50.69	24.55	51.68	26.2
+1888	Porto Santo to WGS 84 (1)	6615	Porto Santo 1936	9603	44.0	-499.0	-249.0	314.0	9001											Portugal - Madeira archipelago onshore	-17.31	32.35	-16.23	33.15
+1965	Selvagem Grande to WGS 84 (1)	6616	Selvagem Grande	9603	44.0	-289.0	-124.0	60.0	9001											Portugal - Selvagens onshore	-16.11	29.98	-15.79	30.21
+1864	SAD69 to WGS 84 (1)	6618	South American Datum 1969	9603	19.0	-57.0	1.0	-41.0	9001											South America - onshore north of 45°S	-81.41	-45.0	-34.74	12.52
+1865	SAD69 to WGS 84 (2)	6618	South American Datum 1969	9603	9.0	-62.0	-1.0	-37.0	9001											Argentina - mainland onshore	-73.59	-52.43	-53.65	-21.78
+1866	SAD69 to WGS 84 (3)	6618	South American Datum 1969	9603	26.0	-61.0	2.0	-48.0	9001											Bolivia	-69.66	-22.91	-57.52	-9.67
+1867	SAD69 to WGS 84 (4)	6618	South American Datum 1969	9603	8.0	-60.0	-2.0	-41.0	9001											Brazil - onshore south of 14°S and east of 53°W	-60.58	-33.78	-34.74	4.44
+1868	SAD69 to WGS 84 (5)	6618	South American Datum 1969	9603	21.0	-75.0	-1.0	-44.0	9001											Chile - onshore north of 45°S	-75.22	-45.0	-67.0	-17.5
+1869	SAD69 to WGS 84 (6)	6618	South American Datum 1969	9603	10.0	-44.0	6.0	-36.0	9001											Colombia - mainland	-79.1	-4.23	-66.87	12.52
+1870	SAD69 to WGS 84 (7)	6618	South American Datum 1969	9603	6.0	-48.0	3.0	-44.0	9001											Ecuador - mainland onshore	-81.03	-5.01	-75.21	1.45
+1871	SAD69 to WGS 84 (8)	6618	South American Datum 1969	9603	44.0	-47.0	26.0	-42.0	9001											Ecuador - Galapagos onshore	-91.72	-1.41	-89.19	0.18
+1872	SAD69 to WGS 84 (9)	6618	South American Datum 1969	9603	12.0	-53.0	3.0	-47.0	9001											Guyana - onshore	-61.39	1.18	-56.47	8.58
+1873	SAD69 to WGS 84 (10)	6618	South American Datum 1969	9603	26.0	-61.0	2.0	-33.0	9001											Paraguay	-62.65	-27.59	-54.24	-19.29
+1874	SAD69 to WGS 84 (11)	6618	South American Datum 1969	9603	9.0	-58.0	0.0	-44.0	9001											Peru - onshore	-81.41	-18.35	-68.67	-0.03
+1875	SAD69 to WGS 84 (12)	6618	South American Datum 1969	9603	44.0	-45.0	12.0	-33.0	9001											Trinidad and Tobago - Trinidad - onshore	-61.98	9.99	-60.85	10.9
+1876	SAD69 to WGS 84 (13)	6618	South American Datum 1969	9603	8.0	-45.0	8.0	-33.0	9001											Venezuela - onshore	-73.38	0.64	-59.8	12.25
+1877	SAD69 to WGS 84 (14)	6618	South American Datum 1969	9603	5.0	-66.87	4.37	-38.52	9001											Brazil	-74.01	-35.71	-25.28	7.04
+5882	SAD69 to WGS 84 (16)	6618	South American Datum 1969	9603	5.0	-67.35	3.88	-38.22	9001											Brazil	-74.01	-35.71	-25.28	7.04
+6974	SAD69 to WGS 84 (17)	6618	South American Datum 1969	9603	4.0	-59.0	-11.0	-52.0	9001											Chile - onshore north of 32°S	-71.77	-32.0	-67.0	-17.5
+6975	SAD69 to WGS 84 (18)	6618	South American Datum 1969	9603	4.0	-64.0	0.0	-32.0	9001											Chile - onshore 32°S to 36°S	-72.87	-36.0	-69.77	-31.99
+6976	SAD69 to WGS 84 (19)	6618	South American Datum 1969	9603	7.0	-72.0	10.0	-32.0	9001											Chile - onshore 36°S to 43.5°S	-74.48	-43.5	-70.39	-35.99
+6977	SAD69 to WGS 84 (20)	6618	South American Datum 1969	9603	6.0	-79.0	13.0	-14.0	9001											Chile - Tierra del Fuego	-74.83	-55.96	-66.33	-51.99
+1879	ETRS89-SWE [SWEREF 99] to WGS 84 (1)	6619	SWEREF 99	9603	1.0	0.0	0.0	0.0	9001											Sweden	10.03	54.96	24.17	69.07
+1880	Point 58 to WGS 84 (1)	6620	Point 58	9603	44.0	-106.0	-129.0	165.0	9001											Africa - Burkina Faso and SW Niger	-4.64	11.83	4.0	14.23
+1903	Fort Marigot to WGS 84 (1)	6621	Fort Marigot	9603	10.0	137.0	248.0	-430.0	9001											Guadeloupe - St Martin and St Barthelemy - onshore	-63.21	17.82	-62.73	18.17
+1904	Guadeloupe 1948 to WGS 84 (1)	6622	Guadeloupe 1948	9603	10.0	-467.0	-16.0	-300.0	9001											Guadeloupe - Grande-Terre and surrounding islands - onshore	-61.85	15.8	-60.97	16.55
+1905	Guadeloupe 1948 to WGS 84 (2)	6622	Guadeloupe 1948	9606	0.1	-472.29	-5.63	-304.12	9001	0.4362	-0.8374	0.2563	9104	1.8984	9202					Guadeloupe - Grande-Terre and surrounding islands - onshore	-61.85	15.8	-60.97	16.55
+1906	CSG67 to WGS 84 (1)	6623	Centre Spatial Guyanais 1967	9603	10.0	-186.0	230.0	110.0	9001											French Guiana - coastal area	-54.45	3.43	-51.61	5.81
+4840	RGFG95 to WGS 84 (2)	6624	Reseau Geodesique Francais Guyane 1995	9603	1.0	0.0	0.0	0.0	9001											French Guiana	-54.61	2.11	-49.45	8.88
+1909	Martinique 1938 to WGS 84 (1)	6625	Martinique 1938	9603	10.0	186.0	482.0	151.0	9001											Martinique - onshore	-61.29	14.35	-60.76	14.93
+1910	Martinique 1938 to WGS 84 (2)	6625	Martinique 1938	9606	0.1	126.93	547.94	130.41	9001	-2.7867	5.1612	-0.8584	9104	13.8227	9202					Martinique - onshore	-61.29	14.35	-60.76	14.93
+15751	Reunion 1947 to WGS 84 (2)	6626	Reunion 1947	9603	44.0	94.0	-948.0	-1262.0	9001											Reunion - onshore	55.16	-21.42	55.91	-20.81
+1912	RGR92 to WGS 84 (1)	6627	Reseau Geodesique de la Reunion 1992	9603	1.0	0.0	0.0	0.0	9001											Reunion	51.83	-24.72	58.24	-18.28
+1924	Tahiti 52 to WGS 84 (1)	6628	Tahiti 52	9603	10.0	162.0	117.0	154.0	9001											French Polynesia - Society Islands - Moorea and Tahiti	-150.0	-17.93	-149.09	-17.41
+1913	Tahaa 54 to WGS 84 (1)	6629	Tahaa 54	9603	10.0	65.0	342.0	77.0	9001											French Polynesia - Society Islands - Bora Bora, Huahine, Raiatea, Tahaa	-151.91	-16.96	-150.89	-16.17
+8834	Tahaa 54 to WGS 84 (3)	6629	Tahaa 54	9606	1.0	72.51	345.411	79.241	9001	-1.5862	-0.8826	-0.5495	9104	1.3653	9202					French Polynesia - Society Islands - Bora Bora, Huahine, Raiatea, Tahaa	-151.91	-16.96	-150.89	-16.17
+1914	IGN72 Nuku Hiva to WGS 84 (1)	6630	IGN72 Nuku Hiva	9603	10.0	84.0	274.0	65.0	9001											French Polynesia - Marquesas Islands - Nuku Hiva, Ua Huka and Ua Pou	-140.31	-9.57	-139.44	-8.72
+8848	IGN72 Nuku Hiva to WGS 84 (5)	6630	IGN72 Nuku Hiva	9606	1.0	165.804	216.213	180.26	9001	-0.6251	-0.4515	-0.0721	9104	7.4111	9202					French Polynesia - Marquesas Islands - Nuku Hiva	-140.31	-9.01	-139.96	-8.72
+8850	IGN72 Nuku Hiva to WGS 84 (6)	6630	IGN72 Nuku Hiva	9606	2.0	1363.857	1362.18	398.566	9001	-4.5139	-6.7582	-1.0504	9104	268.3517	9202					French Polynesia - Marquesas Islands - Ua Huka	-139.66	-9.0	-139.44	-8.81
+8852	IGN72 Nuku Hiva to WGS 84 (7)	6630	IGN72 Nuku Hiva	9606	1.0	259.623	297.105	197.588	9001	1.5049	2.1221	0.4682	9104	27.0156	9202					French Polynesia - Marquesas Islands - Ua Pou	-140.21	-9.57	-139.95	-9.27
+1916	Combani 1950 to WGS 84 (1)	6632	Combani 1950	9603	10.0	-382.0	-59.0	-262.0	9001											Mayotte - onshore	44.98	-13.05	45.35	-12.61
+1917	IGN56 Lifou to WGS 84 (1)	6633	IGN56 Lifou	9603	10.0	336.0	223.0	-231.0	9001											New Caledonia - Lifou	166.98	-21.24	167.52	-20.62
+1927	IGN56 Lifou to WGS 84 (2)	6633	IGN56 Lifou	9606	1.0	137.092	131.66	91.475	9001	-1.9436	-11.5993	-4.3321	9104	-7.4824	9202					New Caledonia - Lifou	166.98	-21.24	167.52	-20.62
+15902	IGN56 Lifou to WGS 84 (3)	6633	IGN56 Lifou	9603	1.0	335.47	222.58	-230.94	9001											New Caledonia - Lifou	166.98	-21.24	167.52	-20.62
+1962	IGN72 Grande Terre to WGS 84 (1)	6634	IGN72 Grande Terre	9603	10.0	-13.0	-348.0	292.0	9001											New Caledonia - Grande Terre	163.92	-22.45	167.09	-20.03
+1963	IGN72 Grande Terre to WGS 84 (2)	6634	IGN72 Grande Terre	9606	1.0	97.295	-263.247	310.882	9001	-1.5999	0.8386	3.1409	9104	13.3259	9202					New Caledonia - Grande Terre	163.92	-22.45	167.09	-20.03
+15903	IGN72 Grande Terre to WGS 84 (3)	6634	IGN72 Grande Terre	9603	2.0	-11.64	-348.6	291.98	9001											New Caledonia - Grande Terre	163.92	-22.45	167.09	-20.03
+1921	Petrels 1972 to WGS 84 (1)	6636	Petrels 1972	9603	10.0	365.0	194.0	166.0	9001											Antarctica - Adelie Land - Petrels island	139.44	-66.78	141.5	-66.1
+1922	Perroud 1950 to WGS 84 (1)	6637	Pointe Geologie Perroud 1950	9603	10.0	325.0	154.0	172.0	9001											Antarctica - Adelie Land coastal area	136.0	-67.13	142.0	-65.61
+1923	Saint Pierre et Miquelon 1950 to WGS 84 (1)	6638	Saint Pierre et Miquelon 1950	9603	10.0	30.0	430.0	368.0	9001											St Pierre and Miquelon - onshore	-56.48	46.69	-56.07	47.19
+8270	Saint Pierre et Miquelon 1950 to WGS 84 (2)	6638	Saint Pierre et Miquelon 1950	9603	1.0	11.363	424.148	373.13	9001											St Pierre and Miquelon - onshore	-56.48	46.69	-56.07	47.19
+15847	MOP78 to WGS 84 (2)	6639	MOP78	9603	10.0	253.0	-132.0	-127.0	9001											Wallis and Futuna - Wallis	-176.29	-13.42	-176.11	-13.17
+1928	IGN53 Mare to WGS 84 (1)	6641	IGN53 Mare	9606	1.0	-408.809	366.856	-412.987	9001	1.8842	-0.5308	2.1655	9104	-121.0993	9202					New Caledonia - Mare	167.75	-21.71	168.19	-21.32
+15783	IGN53 Mare to WGS 84 (2)	6641	IGN53 Mare	9603	5.0	287.0	178.0	-136.0	9001											New Caledonia - Mare	167.75	-21.71	168.19	-21.32
+15901	IGN53 Mare to WGS 84 (3)	6641	IGN53 Mare	9603	2.0	287.58	177.78	-135.41	9001											New Caledonia - Mare	167.75	-21.71	168.19	-21.32
+15848	ST84 Ile des Pins to WGS 84 (2)	6642	ST84 Ile des Pins	9603	10.0	-13.0	-348.0	292.0	9001											New Caledonia - Ile des Pins	167.36	-22.73	167.61	-22.49
+1931	ST71 Belep to WGS 84 (1)	6643	ST71 Belep	9606	1.0	-480.26	-438.32	-643.429	9001	16.3119	20.1721	-4.0349	9104	-111.7002	9202					New Caledonia - Belep	163.54	-19.85	163.75	-19.5
+15904	NEA74 Noumea to WGS 84 (2)	6644	NEA74 Noumea	9603	1.0	-10.18	-350.43	291.37	9001											New Caledonia - Grande Terre - Noumea	166.35	-22.37	166.54	-22.19
+5521	Grand Comoros to WGS 84 (1)	6646	Grand Comoros	9603	999.0	-963.0	510.0	-359.0	9001											Comoros - Njazidja (Grande Comore)	43.16	-11.99	43.55	-11.31
+1994	Reykjavik 1900 to WGS 84 (1)	6657	Reykjavik 1900	9603	10.0	-28.0	199.0	5.0	9001											Iceland - mainland	-24.63	63.34	-13.38	66.59
+1951	Hjorsey 1955 to WGS 84 (1)	6658	Hjorsey 1955	9603	7.0	-73.0	46.0	-86.0	9001											Iceland - mainland	-24.63	63.34	-13.38	66.59
+6909	Hjorsey 1955 to WGS 84 (2)	6658	Hjorsey 1955	9603	7.0	-73.0	47.0	-83.0	9001											Iceland - mainland	-24.63	63.34	-13.38	66.59
+1952	ISN93 to WGS 84 (1)	6659	Islands Net 1993	9603	1.0	0.0	0.0	0.0	9001											Iceland	-30.87	59.96	-5.55	69.59
+1957	Helle 1954 to WGS 84 (1)	6660	Helle 1954	9606	1.0	982.6087	552.753	-540.873	9001	32.39344	-153.25684	-96.2266	9109	16.805	9202					Jan Mayen - onshore	-9.17	70.75	-7.87	71.24
+1958	ETRS89-LVA [LKS-92] to WGS 84 (1)	6661	Latvian geodetic coordinate system 1992	9603	1.0	0.0	0.0	0.0	9001											Latvia	19.06	55.67	28.24	58.09
+1966	Porto Santo 1995 to WGS 84 (2)	6663	Porto Santo 1995	9603	5.0	-502.862	-247.438	312.724	9001											Portugal - Madeira and Porto Santo islands onshore	-17.31	32.58	-16.23	33.15
+1967	Porto Santo 1995 to WGS 84 (3)	6663	Porto Santo 1995	9607	1.0	-210.502	-66.902	-48.476	9001	-2.094	15.067	5.817	9104	0.485	9202					Portugal - Madeira and Porto Santo islands onshore	-17.31	32.58	-16.23	33.15
+1968	Azores Oriental 1995 to WGS 84 (2)	6664	Azores Oriental Islands 1995	9603	5.0	-204.633	140.216	55.199	9001											Portugal - Azores E - S Miguel onshore	-25.92	37.65	-25.08	37.96
+1969	Azores Oriental 1995 to WGS 84 (3)	6664	Azores Oriental Islands 1995	9607	1.0	-211.939	137.626	58.3	9001	0.089	-0.251	-0.079	9104	0.384	9202					Portugal - Azores E - S Miguel onshore	-25.92	37.65	-25.08	37.96
+1970	Azores Oriental 1995 to WGS 84 (4)	6664	Azores Oriental Islands 1995	9603	5.0	-204.619	140.176	55.226	9001											Portugal - Azores E - onshore	-25.92	36.87	-24.72	37.96
+1971	Azores Oriental 1995 to WGS 84 (5)	6664	Azores Oriental Islands 1995	9607	1.0	-208.719	129.685	52.092	9001	0.195	0.014	-0.327	9104	0.198	9202					Portugal - Azores E - onshore	-25.92	36.87	-24.72	37.96
+1972	Azores Central 1995 to WGS 84 (2)	6665	Azores Central Islands 1995	9603	5.0	-106.301	166.27	-37.916	9001											Portugal - Azores C - Terceira onshore	-27.44	38.57	-26.97	38.86
+1973	Azores Central 1995 to WGS 84 (3)	6665	Azores Central Islands 1995	9607	1.0	-105.854	165.589	-38.312	9001	0.003	0.026	-0.024	9104	-0.048	9202					Portugal - Azores C - Terceira onshore	-27.44	38.57	-26.97	38.86
+1974	Azores Central 1995 to WGS 84 (4)	6665	Azores Central Islands 1995	9603	5.0	-106.248	166.244	-37.845	9001											Portugal - Azores C - Faial onshore	-28.9	38.46	-28.54	38.7
+1975	Azores Central 1995 to WGS 84 (5)	6665	Azores Central Islands 1995	9607	1.0	-104.0	162.924	-38.882	9001	0.075	0.071	-0.051	9104	-0.338	9202					Portugal - Azores C - Faial onshore	-28.9	38.46	-28.54	38.7
+1976	Azores Central 1995 to WGS 84 (6)	6665	Azores Central Islands 1995	9603	5.0	-106.044	166.655	-37.876	9001											Portugal - Azores C - Pico onshore	-28.61	38.32	-27.98	38.61
+1977	Azores Central 1995 to WGS 84 (7)	6665	Azores Central Islands 1995	9607	1.0	-95.323	166.098	-69.942	9001	0.215	1.031	-0.047	9104	1.922	9202					Portugal - Azores C - Pico onshore	-28.61	38.32	-27.98	38.61
+1978	Azores Central 1995 to WGS 84 (8)	6665	Azores Central Islands 1995	9603	5.0	-106.253	166.239	-37.854	9001											Portugal - Azores C - S Jorge onshore	-28.37	38.48	-27.71	38.8
+1979	Azores Central 1995 to WGS 84 (9)	6665	Azores Central Islands 1995	9607	1.0	-100.306	161.246	-48.761	9001	0.192	0.385	-0.076	9104	0.131	9202					Portugal - Azores C - S Jorge onshore	-28.37	38.48	-27.71	38.8
+1980	Azores Central 1995 to WGS 84 (10)	6665	Azores Central Islands 1995	9603	5.0	-106.226	166.366	-37.893	9001											Portugal - Azores C - onshore	-28.9	38.32	-26.97	39.14
+1981	Azores Central 1995 to WGS 84 (11)	6665	Azores Central Islands 1995	9607	1.0	-103.088	162.481	-28.276	9001	-0.167	-0.082	-0.168	9104	-1.504	9202					Portugal - Azores C - onshore	-28.9	38.32	-26.97	39.14
+1986	Lisbon 1890 to WGS 84 (1)	6666	Lisbon 1890	9603	5.0	508.088	-191.042	565.223	9001											Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1990	Lisbon 1890 to WGS 84 (2)	6666	Lisbon 1890	9607	1.0	631.392	-66.551	481.442	9001	-1.09	4.445	4.487	9104	-4.43	9202					Portugal - mainland - onshore	-9.56	36.95	-6.19	42.16
+1993	IKBD-92 to WGS 84 (4)	6667	Iraq-Kuwait Boundary Datum 1992	9603	1.0	0.0	0.0	0.0	9001											Asia - Middle East - Iraq-Kuwait boundary	46.36	29.06	48.61	30.32
+15752	ED79 to WGS 84 (1)	6668	European Datum 1979	9603	6.0	-86.0	-98.0	-119.0	9001											Europe - west	-10.56	34.75	38.0	84.73
+1099	ETRS89-ITA [IGM95] to WGS 84 (1)	6670	Istituto Geografico Militare 1995	9603	1.0	0.0	0.0	0.0	9001											Italy - including San Marino and Vatican	5.93	34.76	18.99	47.1
+1080	CI1971 to WGS 84 (1)	6672	Chatham Islands Datum 1971	9603	26.0	175.0	-38.0	113.0	9001											New Zealand - Chatham Islands group	-177.25	-44.64	-175.54	-43.3
+1081	CI1979 to WGS 84 (1)	6673	Chatham Islands Datum 1979	9607	2.0	174.05	-25.49	112.57	9001	0.0	0.0	-0.554	9104	0.2263	9202					New Zealand - Chatham Islands group	-177.25	-44.64	-175.54	-43.3
+15894	SIRGAS 2000 to WGS 84 (1)	6674	Sistema de Referencia Geocentrico para las AmericaS 2000	9603	1.0	0.0	0.0	0.0	9001											Latin America - SIRGAS 2000 by country	-122.19	-59.87	-25.28	32.72
+1070	Guam 1963 to WGS 84 (1)	6675	Guam 1963	9603	6.0	-100.0	-248.0	259.0	9001											Guam - onshore	144.58	13.18	145.01	13.7
+1065	Lao 1997 to WGS 84 (1)	6678	Lao National Datum 1997	9603	5.0	44.585	-131.212	-39.544	9001											Laos	100.09	13.92	107.64	22.5
+15870	Jouik 1961 to WGS 84 (1)	6679	Jouik 1961	9603	1.0	-80.01	253.26	291.19	9001											Mauritania - north coast	-17.08	19.37	-15.88	21.34
+15709	Nouakchott 1965 to WGS 84 (1)	6680	Nouakchott 1965	9603	5.0	124.5	-63.5	-281.0	9001											Mauritania - Nouakchutt	-16.11	17.89	-15.83	18.25
+9679	Gulshan 303 to WGS 84 (2)	6682	Gulshan 303	9603	1.0	283.729	735.942	261.143	9001											Bangladesh	88.01	18.56	92.67	26.64
+15779	Gulshan 303 to WGS 84 (1)	6682	Gulshan 303	9603	1.0	283.7	735.9	261.1	9001											Bangladesh	88.01	18.56	92.67	26.64
+15708	PRS92 to WGS 84 (1)	6683	Philippine Reference System 1992	9607	0.05	-127.62	-67.24	-47.04	9001	3.068	-4.903	-1.578	9104	-1.06	9202					Philippines	116.04	3.0	129.95	22.18
+15713	Gan 1970 to WGS 84 (1)	6684	Gan 1970	9603	44.0	-133.0	-321.0	50.0	9001											Maldives - onshore	72.81	-0.69	73.69	7.08
+15738	MAGNA-SIRGAS to WGS 84 (1)	6686	Marco Geocentrico Nacional de Referencia	9603	1.0	0.0	0.0	0.0	9001											Colombia	-84.77	-4.23	-66.87	15.51
+8828	RGPF to WGS 84 (1)	6687	Reseau Geodesique de la Polynesie Francaise	9606	0.5	0.072	-0.507	-0.245	9001	0.0183	-0.0003	0.007	9104	-0.0093	9202					French Polynesia	-158.13	-31.24	-131.97	-4.52
+15833	RGPF to WGS 84 (2)	6687	Reseau Geodesique de la Polynesie Francaise	9603	1.0	0.0	0.0	0.0	9001											French Polynesia	-158.13	-31.24	-131.97	-4.52
+8842	Fatu Iva 72 to WGS 84 (2)	6688	Fatu Iva 72	9606	2.0	347.175	1077.618	2623.677	9001	33.9058	-70.6776	9.4013	9104	186.0647	9202					French Polynesia - Marquesas Islands - Fatu Hiva	-138.75	-10.6	-138.54	-10.36
+8844	IGN63 Hiva Oa to WGS 84 (3)	6689	IGN63 Hiva Oa	9606	2.0	410.793	54.542	80.501	9001	-2.5596	-2.3517	-0.6594	9104	17.3218	9202					French Polynesia - Marquesas Islands - Hiva Oa	-139.23	-9.89	-138.75	-9.64
+8846	IGN63 Hiva Oa to WGS 84 (4)	6689	IGN63 Hiva Oa	9606	2.0	374.787	-58.914	-1.202	9001	-16.1928	-11.4629	-5.5287	9104	-0.5502	9202					French Polynesia - Marquesas Islands - Tahuata	-139.19	-10.08	-138.98	-9.86
+8830	Tahiti 79 to WGS 84 (2)	6690	Tahiti 79	9606	1.0	221.597	152.441	176.523	9001	2.403	1.3893	0.884	9104	11.4648	9202					French Polynesia - Society Islands - Tahiti	-149.7	-17.93	-149.09	-17.44
+8832	Moorea 87 to WGS 84 (2)	6691	Moorea 87	9606	1.0	218.769	150.75	176.75	9001	3.5231	2.0037	1.288	9104	10.9817	9202					French Polynesia - Society Islands - Moorea	-150.0	-17.63	-149.73	-17.41
+8853	Maupiti 83 to WGS 84 (2)	6692	Maupiti 83	9606	1.0	217.109	86.452	23.711	9001	0.0183	-0.0003	0.007	9104	-0.0093	9202					French Polynesia - Society Islands - Maupiti	-152.39	-16.57	-152.14	-16.34
+15746	Nakhl-e Ghanem to WGS 84 (6)	6693	Nakhl-e Ghanem	9603	0.2	0.0	-0.15	0.68	9001											Iran - Tombak LNG plant	52.09	27.63	52.26	27.81
+1210	POSGAR 94 to WGS 84 (1)	6694	Posiciones Geodesicas Argentinas 1994	9603	1.0	0.0	0.0	0.0	9001											Argentina	-73.59	-58.41	-52.63	-21.78
+4066	Katanga 1955 to WGS 84 (1)	6695	Katanga 1955	9603	1.5	-103.746	-9.614	-255.95	9001											Congo DR (Zaire) - Katanga - Lubumbashi area	26.38	-12.01	27.75	-11.13
+4068	Katanga 1955 to WGS 84 (2)	6695	Katanga 1955	9636	1.0	-102.283	-10.277	-257.396	9001	-3.976	-0.002	-6.203	9104	12.315	9202	5580868.818	2826402.46	-1243557.996	9001	Congo DR (Zaire) - Katanga - Lubumbashi area	26.38	-12.01	27.75	-11.13
+15850	IGN 1962 Kerguelen to WGS 84 (1)	6698	IGN 1962 Kerguelen	9603	10.0	145.0	-187.0	103.0	9001											French Southern Territories - Kerguelen onshore	68.69	-49.78	70.62	-48.6
+15784	Le Pouce 1934 to WGS 84 (1)	6699	Le Pouce 1934	9603	2.0	-770.1	158.4	-498.2	9001											Mauritius - mainland	57.25	-20.57	57.85	-19.94
+15787	IGCB 1955 to WGS 84 (1)	6701	Institut Geographique du Congo Belge 1955	9603	5.0	-79.9	-158.0	-168.9	9001											Congo DR (Zaire) - Bas Congo	12.17	-6.04	16.28	-4.28
+15860	Mauritania 1999 to WGS 84 (1)	6702	Mauritania 1999	9603	1.0	0.0	0.0	0.0	9001											Mauritania	-20.04	14.72	-4.8	27.3
+15846	Egypt Gulf of Suez S-650 TL to WGS 84 (2)	6706	Egypt Gulf of Suez S-650 TL	9603	5.0	-146.21	112.63	4.05	9001											Egypt - Gulf of Suez	32.34	27.19	34.27	30.01
+15795	Tern Island 1961 to WGS 84 (1)	6707	Tern Island 1961	9603	44.0	114.0	-116.0	-333.0	9001											USA - Hawaii NW islands - Tern Island	-166.36	23.69	-166.03	23.93
+15794	Cocos Islands 1965 to WGS 84 (1)	6708	Cocos Islands 1965	9603	44.0	-491.0	-22.0	435.0	9001											Cocos (Keeling) Islands - onshore	96.76	-12.27	96.99	-11.76
+15796	Iwo Jima 1945 to WGS 84 (1)	6709	Iwo Jima 1945	9603	44.0	145.0	75.0	-272.0	9001											Japan - Iwo Jima	141.2	24.67	141.42	24.89
+7894	Astro DOS 71 to WGS 84 (2)	6710	Astro DOS 71	9603	1.0	-323.65	551.39	-491.22	9001											St Helena - St Helena Island	-5.85	-16.08	-5.59	-15.85
+15798	Astro DOS 71 to WGS 84 (1)	6710	Astro DOS 71	9603	44.0	-320.0	550.0	-494.0	9001											St Helena - St Helena Island	-5.85	-16.08	-5.59	-15.85
+15799	Marcus Island 1952 to WGS 84 (1)	6711	Marcus Island 1952	9603	44.0	124.0	-234.0	-25.0	9001											Japan - Minamitori-shima (Marcus Island) - onshore	153.91	24.22	154.05	24.35
+15797	Ascension Island 1958 to WGS 84 (1)	6712	Ascension Island 1958	9603	44.0	-205.0	107.0	53.0	9001											St Helena - Ascension Island	-14.46	-8.03	-14.24	-7.83
+6907	Ayabelle Lighthouse to WGS 84 (2)	6713	Ayabelle Lighthouse	9603	17.0	-77.0	-128.0	142.0	9001											Djibouti - onshore	41.75	10.94	43.48	12.72
+15800	Ayabelle Lighthouse to WGS 84 (1)	6713	Ayabelle Lighthouse	9603	44.0	-79.0	-129.0	145.0	9001											Djibouti	41.75	10.94	44.15	12.72
+15801	Bellevue to WGS 84 (1)	6714	Bellevue	9603	35.0	-127.0	-769.0	472.0	9001											Vanuatu - southern islands	168.09	-20.31	169.95	-17.37
+15802	Camp Area Astro to WGS 84 (1)	6715	Camp Area Astro	9603	999.0	-104.0	-129.0	239.0	9001											Antarctica - Camp McMurdo area	165.73	-77.94	167.43	-77.17
+15803	Phoenix Islands 1966 to WGS 84 (1)	6716	Phoenix Islands 1966	9603	26.0	298.0	-304.0	-375.0	9001											Kiribati - Phoenix Islands	-174.6	-4.76	-170.66	-2.68
+15804	Cape Canaveral to WGS 84 (1)	6717	Cape Canaveral	9603	6.0	-2.0	151.0	181.0	9001											North America - Bahamas and USA - Florida - onshore	-82.33	20.86	-72.68	30.83
+15805	Solomon 1968 to WGS 84 (1)	6718	Solomon 1968	9603	44.0	230.0	-199.0	-752.0	9001											Solomon Islands - New Georgia - Ghizo (Gizo)	156.44	-8.86	158.2	-7.52
+15807	Solomon 1968 to WGS 84 (2)	6718	Solomon 1968	9603	44.0	252.0	-209.0	-751.0	9001											Solomon Islands - Guadalcanal Island	159.55	-9.98	160.88	-9.2
+15806	Easter Island 1967 to WGS 84 (1)	6719	Easter Island 1967	9603	44.0	211.0	147.0	111.0	9001											Chile - Easter Island onshore	-109.51	-27.25	-109.16	-27.01
+15876	Fiji 1986 to WGS 84 (1)	6720	Fiji Geodetic Datum 1986	9606	2.0	0.0	0.0	4.5	9001	0.0	0.0	0.554	9104	0.2263	9202					Fiji - onshore	176.81	-20.81	-178.15	-12.42
+15877	Fiji 1986 to WGS 84 (2)	6720	Fiji Geodetic Datum 1986	9607	40.0	-35.173	136.571	-36.964	9001	1.37	-0.842	-4.718	9104	-1.537	9202					Fiji - main islands	176.81	-19.22	-179.77	-16.1
+15875	Fiji 1956 to WGS 84 (1)	6721	Fiji 1956	9603	7.0	265.025	384.929	-194.046	9001											Fiji - main islands	176.81	-19.22	-179.77	-16.1
+15813	South Georgia 1968 to WGS 84 (1)	6722	South Georgia 1968	9603	44.0	-794.0	119.0	-298.0	9001											South Georgia - onshore	-38.08	-54.95	-35.74	-53.93
+6142	GCGD59 to WGS 84 (2)	6723	Grand Cayman Geodetic Datum 1959	9607	1.0	-179.483	-69.379	-27.584	9001	7.862	-8.163	-6.042	9104	-13.925	9202					Cayman Islands - Grand Cayman	-81.46	19.21	-81.04	19.41
+15830	GCGD59 to WGS 84 (1)	6723	Grand Cayman Geodetic Datum 1959	9603	1.0	67.8	106.1	138.8	9001											Cayman Islands - Grand Cayman	-81.46	19.21	-81.04	19.41
+15808	Diego Garcia 1969 to WGS 84 (1)	6724	Diego Garcia 1969	9603	44.0	208.0	-435.0	-229.0	9001											British Indian Ocean Territory - Diego Garcia	72.3	-7.49	72.55	-7.18
+15809	Johnston Island 1961 to WGS 84 (1)	6725	Johnston Island 1961	9603	44.0	189.0	-79.0	-202.0	9001											United States Minor Outlying Islands - Johnston Atoll	-169.59	16.67	-169.47	16.79
+6143	SIGD61 to WGS 84 (3)	6726	Sister Islands Geodetic Datum 1961	9607	1.0	8.853	-52.644	180.304	9001	0.393	2.323	-2.96	9104	-24.081	9202					Cayman Islands - Little Cayman and Cayman Brac	-80.14	19.63	-79.69	19.78
+15814	SIGD61 to WGS 84 (1)	6726	Sister Islands Geodetic Datum 1961	9603	44.0	42.0	124.0	147.0	9001											Cayman Islands - Little Cayman and Cayman Brac	-80.14	19.63	-79.69	19.78
+15829	SIGD61 to WGS 84 (2)	6726	Sister Islands Geodetic Datum 1961	9603	1.0	44.4	109.0	151.7	9001											Cayman Islands - Little Cayman and Cayman Brac	-80.14	19.63	-79.69	19.78
+15817	Midway 1961 to WGS 84 (1)	6727	Midway 1961	9603	44.0	912.0	-58.0	1227.0	9001											United States Minor Outlying Islands - Midway Islands	-177.45	28.13	-177.31	28.28
+15818	Midway 1961 to WGS 84 (2)	6727	Midway 1961	9603	44.0	403.0	-81.0	277.0	9001											United States Minor Outlying Islands - Midway Islands	-177.45	28.13	-177.31	28.28
+15815	PN84 to WGS 84 (1)	6728	Pico de las Nieves 1984	9603	44.0	-307.0	-92.0	127.0	9001											Spain - Canary Islands western	-18.22	27.58	-16.08	28.9
+15819	Pitcairn 1967 to WGS 84 (1)	6729	Pitcairn 1967	9603	44.0	185.0	165.0	42.0	9001											Pitcairn - Pitcairn Island	-130.16	-25.14	-130.01	-25.0
+15820	Santo 1965 to WGS 84 (1)	6730	Santo 1965	9603	44.0	170.0	42.0	84.0	9001											Vanuatu - northern islands	166.47	-17.32	168.71	-14.57
+15822	Marshall Islands 1960 to WGS 84 (1)	6732	Marshall Islands 1960	9603	6.0	102.0	52.0	-38.0	9001											Pacific - Marshall Islands, Wake - onshore	162.27	8.66	167.82	19.38
+15823	Wake Island 1952 to WGS 84 (1)	6733	Wake Island 1952	9603	44.0	276.0	-57.0	149.0	9001											Wake - onshore	166.55	19.22	166.72	19.38
+15816	Tristan 1968 to WGS 84 (1)	6734	Tristan 1968	9603	44.0	-632.0	438.0	-609.0	9001											St Helena - Tristan da Cunha	-12.76	-40.42	-9.8	-37.0
+15810	Kusaie 1951 to WGS 84 (1)	6735	Kusaie 1951	9603	44.0	647.0	1777.0	-1124.0	9001											Micronesia - Kosrae (Kusaie)	162.85	5.21	163.1	5.43
+15812	Deception Island to WGS 84 (1)	6736	Deception Island	9603	35.0	260.0	12.0	-147.0	9001											Antarctica - Deception Island	-60.89	-63.08	-60.35	-62.82
+15831	KGD2002 to WGS 84 (1)	6737	Korean Geodetic Datum 2002	9603	1.0	0.0	0.0	0.0	9001											South Korea	122.71	28.6	134.28	40.27
+15842	Hong Kong 1963(67) to WGS 84 (1)	6739	Hong Kong 1963(67)	9603	1.0	-156.0	-271.0	-189.0	9001											Hong Kong	113.76	22.13	114.51	22.58
+1244	PZ-90 to WGS 84 (2)	6740	Parametry Zemli 1990	9607	0.5	-1.08	-0.27	-0.9	9001	0.0	0.0	-0.16	9104	-0.12	9202					Russia	18.92	39.87	-168.97	85.19
+15843	PZ-90 to WGS 84 (1)	6740	Parametry Zemli 1990	9607	1.5	0.0	0.0	1.5	9001	0.0	0.0	-0.076	9104	0.0	9202					World	-180.0	-90.0	180.0	90.0
+10543	GDM2000 to WGS 84 (1)	6742	Geocentric Datum of Malaysia 2000	9603	1.0	0.0	0.0	0.0	9001											Malaysia	98.02	0.85	119.61	7.81
+5078	Karbala 1979 to WGS 84 (2)	6743	Karbala 1979	9603	1.0	70.995	-335.916	262.898	9001											Iraq - onshore	38.79	29.06	48.61	37.39
+15872	Karbala 1979 to WGS 84 (1)	6743	Karbala 1979	9603	5.0	84.1	-320.1	218.7	9001											Iraq - Basra area	46.46	29.87	48.61	31.09
+7033	Nahrwan 1934 to WGS 84 (6)	6744	Nahrwan 1934	9603	30.0	-242.2	-144.9	370.3	9001											Iraq - onshore	38.79	29.06	48.61	37.39
+15878	Vanua Levu 1915 to WGS 84 (1)	6748	Vanua Levu 1915	9603	50.0	51.0	391.0	-36.0	9001											Fiji - Vanua Levu and Taveuni	178.42	-17.07	-179.77	-16.1
+15880	RGNC91-93 to WGS 84 (1)	6749	Reseau Geodesique de Nouvelle Caledonie 91-93	9603	1.0	0.0	0.0	0.0	9001											New Caledonia	156.25	-26.45	174.28	-14.83
+15881	ST87 Ouvea to WGS 84 (2)	6750	ST87 Ouvea	9603	1.0	-56.263	16.136	-22.856	9001											New Caledonia - Ouvea	166.44	-20.77	166.71	-20.34
+6895	Viti Levu 1912 to WGS 84 (2)	6752	Viti Levu 1912	9603	5.0	98.0	390.0	-22.0	9001											Fiji - Viti Levu	177.19	-18.32	178.75	-17.25
+15897	Viti Levu 1912 to WGS 84 (1)	6752	Viti Levu 1912	9603	44.0	51.0	391.0	-36.0	9001											Fiji - Viti Levu	177.19	-18.32	178.75	-17.25
+15908	LGD2006 to WGS 84 (1)	6754	Libyan Geodetic Datum 2006	9603	0.1	-208.4058	-109.8777	-2.5764	9001											Libya	9.31	19.5	26.21	35.23
+15912	DGN95 to WGS 84 (1)	6755	Datum Geodesi Nasional 1995	9603	1.0	0.0	0.0	0.0	9001											Indonesia	92.01	-13.95	141.46	7.79
+5194	VN-2000 to WGS 84 (1)	6756	Vietnam 2000	9607	1.0	-192.873	-39.382	-111.202	9001	0.00205	0.0005	-0.00335	9104	0.0188	9202					Vietnam - DBSCL 02 and 03	104.24	9.35	107.11	11.04
+6960	VN-2000 to WGS 84 (2)	6756	Vietnam 2000	9607	1.0	-191.90441429	-39.30318279	-111.45032835	9001	-0.00928836	0.01975479	-0.00427372	9104	0.252906278	9202					Vietnam - onshore	102.14	8.33	109.53	23.4
+8886	SVY21 to WGS 84 (1)	6757	SVY21	9603	1.0	0.0	0.0	0.0	9001											Singapore	103.59	1.13	104.07	1.47
+15925	JAD2001 to WGS 84 (1)	6758	Jamaica 2001	9603	0.0	0.0	0.0	0.0	9001											Jamaica	-80.6	14.08	-74.51	19.36
+15931	NAD83(NSRS2007) to WGS 84 (1)	6759	NAD83 (National Spatial Reference System 2007)	9603	2.0	0.0	0.0	0.0	9001											USA - CONUS and Alaska; PRVI	167.65	14.92	-63.88	74.71
+15967	ETRS89-HRV [HTRS96] to WGS 84 (1)	6761	Croatian Terrestrial Reference System 1996	9603	1.0	0.0	0.0	0.0	9001											Croatia	13.0	41.62	19.43	46.54
+15971	BDA2000 to WGS 84 (1)	6762	Bermuda 2000	9603	1.0	0.0	0.0	0.0	9001											Bermuda	-68.83	28.91	-60.7	35.73
+15972	Pitcairn 2006 to WGS 84 (1)	6763	Pitcairn 2006	9603	1.0	0.0	0.0	0.0	9001											Pitcairn - Pitcairn Island	-130.16	-25.14	-130.01	-25.0
+15974	RSRGD2000 to WGS 84 (1)	6764	Ross Sea Region Geodetic Datum 2000	9603	1.0	0.0	0.0	0.0	9001											Antarctica - Ross Sea Region	144.99	-90.0	-144.99	-59.99
+15976	ETRS89-SVN [D96] to WGS 84 (1)	6765	Slovenia Geodetic Datum 1996	9603	1.0	0.0	0.0	0.0	9001											Slovenia	13.38	45.42	16.61	46.88

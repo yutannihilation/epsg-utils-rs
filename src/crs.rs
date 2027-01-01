@@ -572,6 +572,14 @@ pub enum Datum {
 
 #[cfg(feature = "definitions")]
 impl Datum {
+    /// The name, which both kinds of datum have.
+    pub(crate) fn name(&self) -> &str {
+        match self {
+            Datum::ReferenceFrame(frame) => &frame.name,
+            Datum::Ensemble(ensemble) => &ensemble.name,
+        }
+    }
+
     /// The identifiers, the ellipsoid, and the prime meridian, which both
     /// kinds of datum have.
     pub(crate) fn parts(&self) -> (&[Identifier], Option<&Ellipsoid>, Option<&PrimeMeridian>) {
