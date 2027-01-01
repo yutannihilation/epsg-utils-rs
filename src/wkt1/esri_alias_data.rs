@@ -249,10 +249,11 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
         "Geocentric Datum Brunei Darussalam 2009",
         1056,
     ),
-    ("D_GDM_2000", "Geodetic Datum of Malaysia 2000", 6742),
+    ("D_GDM_2000", "Geocentric Datum of Malaysia 2000", 6742),
     ("D_GGRS_1987", "Greek Geodetic Reference System 1987", 6121),
     ("D_Gambia", "Gambia", 1139),
     ("D_Gan_1970", "Gan 1970", 6684),
+    ("D_Garoua", "Garoua", 6197),
     (
         "D_Grand_Cayman_1959",
         "Grand Cayman Geodetic Datum 1959",
@@ -260,6 +261,11 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
     ),
     ("D_Grand_Comoros", "Grand Comoros", 6646),
     ("D_Greek", "Greek", 6120),
+    (
+        "D_Greenland_1996",
+        "Greenland Reference 1996 ensemble",
+        1421,
+    ),
     ("D_Grenada_1953", "Grenada 1953", 6603),
     ("D_Guam_1963", "Guam 1963", 6675),
     ("D_Gulshan_303", "Gulshan 303", 6682),
@@ -274,6 +280,7 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
     ("D_Hong_Kong_1963_67", "Hong Kong 1963(67)", 6739),
     ("D_Hong_Kong_1980", "Hong Kong 1980", 6611),
     ("D_Hu_Tzu_Shan", "Hu Tzu Shan 1950", 6236),
+    ("D_Hughes_1980", "Hughes 1980", 1359),
     ("D_Hungarian_1972", "Hungarian Datum 1972", 6237),
     ("D_Hungarian_Datum_1909", "Hungarian Datum 1909", 1024),
     (
@@ -389,6 +396,7 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
     ("D_Karbala_1979_Polservice", "Karbala 1979", 6743),
     ("D_Kasai_1953", "Kasai 1953", 6696),
     ("D_Katanga_1955", "Katanga 1955", 6695),
+    ("D_Kerguelen_Island_1949", "IGN 1962 Kerguelen", 6698),
     ("D_Kertau", "Kertau 1968", 6245),
     ("D_Kertau_RSO", "Kertau (RSO)", 6751),
     (
@@ -751,6 +759,7 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
         6765,
     ),
     ("D_Solomon_1968", "Solomon 1968", 6718),
+    ("D_South_American_1969", "South American Datum 1969", 6618),
     (
         "D_South_American_Datum_1969_96",
         "South American Datum 1969(96)",
@@ -1014,6 +1023,16 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
     ),
     ("Islands_Net_2016", "Islands Net 2016", 1187),
     (
+        "Israel_Geodetic_Datum_2005",
+        "Israeli Geodetic Datum 2005",
+        1114,
+    ),
+    (
+        "Israeli_Geodetic_Datum_2005(2012)",
+        "Israeli Geodetic Datum 2005(2012)",
+        1115,
+    ),
+    (
         "Kazakhstan_Terrestrial_Reference_Frame_2023",
         "Kazakhstan Terrestrial Reference Frame 2023",
         1417,
@@ -1237,6 +1256,11 @@ pub(crate) static GEODETIC_DATUM_ALIASES: &[(&str, &str, i32)] = &[
         "SCM22_Intermediate_Reference_Frame",
         "SCM22 Intermediate Reference Frame",
         1320,
+    ),
+    (
+        "SIRGAS-Chile_realization_1_epoch_2002",
+        "SIRGAS-Chile 2002",
+        1064,
     ),
     (
         "SIRGAS-Chile_realization_3_epoch_2013",
@@ -2228,6 +2252,20 @@ pub(crate) static UNIT_ALIASES: &[(&str, &str, i32)] = &[
     ("Yard_Clarke", "Clarke's yard", 9037),
     ("Yard_Indian", "Indian yard", 9084),
     ("Yard_Sears", "British yard (Sears 1922)", 9040),
+];
+
+/// The datums in [`GEODETIC_DATUM_ALIASES`] whose ESRI name also stands for a
+/// deprecated datum: the EPSG code, the semi-major axis in metres, and the
+/// inverse flattening.
+pub(crate) static DATUMS_WITH_SHARED_NAMES: &[(i32, f64, f64)] = &[
+    (1064, 6378137.0, 298.257222101),
+    (1114, 6378137.0, 298.257223563),
+    (1115, 6378137.0, 298.257223563),
+    (1359, 6378273.0, 298.279411123061),
+    (1421, 6378137.0, 298.257222101),
+    (6197, 6378249.145, 293.465),
+    (6618, 6378160.0, 298.25),
+    (6698, 6378388.0, 297.0),
 ];
 
 pub(crate) static DATA_METHOD_NAME_CODES: &[(&str, i32)] = &[

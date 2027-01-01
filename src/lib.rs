@@ -10,8 +10,10 @@
 //!    ([`parse_geokeys`]) into structured Rust types.
 //! 3. **Conversion** -- convert between WKT2 and PROJJSON using
 //!    [`Crs::to_wkt2`] and [`Crs::to_projjson`], or write a PROJ string with
-//!    [`Crs::to_proj_string`]. Parsed WKT1 uses the same [`Crs`] types, so
-//!    WKT1 -> WKT2 / PROJJSON / PROJ string conversion works the same way.
+//!    [`Crs::to_proj_string`], or [`Crs::to_proj_string_with_towgs84`] and a
+//!    datum shift found by [`shifts_to_wgs84`]. Parsed WKT1 uses the same [`Crs`]
+//!    types, so WKT1 -> WKT2 / PROJJSON / PROJ string conversion works the same
+//!    way.
 //!
 //! # Crate structure
 //!
@@ -30,8 +32,9 @@
 //! # Features
 //!
 //! - **`definitions`** (enabled by default) -- embeds the definitions of all
-//!   supported EPSG codes (about 170 KB), enabling [`epsg_to_wkt2`],
-//!   [`epsg_to_projjson`], and [`parse_geokeys`]. The definitions are stored in
+//!   supported EPSG codes (about 170 KB) and the datum shifts (about 27 KB),
+//!   enabling [`epsg_to_wkt2`], [`epsg_to_projjson`], [`parse_geokeys`], and
+//!   [`shifts_to_wgs84`]. The definitions are stored in
 //!   a compact form, so these functions build their result on each lookup.
 //!
 //! # Examples
@@ -106,15 +109,22 @@
 //!
 //! # EPSG Dataset
 //!
-//! The definitions in this crate are based on the EPSG Dataset v13.113, and
-//! include 9,429 CRS definitions (engineering CRS and derived projected CRS are
-//! not supported).
+//! The data in this crate is based on the EPSG Dataset v13.113. It includes 9,429
+//! CRS definitions (engineering CRS and derived projected CRS are not supported)
+//! and 833 datum shifts.
 //!
 //! The EPSG Dataset is owned by the [International Association of Oil & Gas
-//! Producers (IOGP)](https://www.iogp.org/). The source definitions included
-//! in this crate were downloaded from <https://epsg.org/download-dataset.html>.
+//! Producers (IOGP)](https://www.iogp.org/). The source files were
+//! downloaded from <https://epsg.org/download-dataset.html>.
+//!
+//! The data is not under the license of this crate, but under the [EPSG Dataset
+//! Terms of Use](https://epsg.org/terms-of-use.html), which also apply to what you
+//! pass on. It comes without warranty. Of the datum shifts, this crate changed the
+//! signs of the rotations and the units where needed, as the terms permit.
 
 pub mod crs;
+#[cfg(feature = "definitions")]
+mod datum_shifts;
 #[cfg(feature = "definitions")]
 mod definitions;
 mod error;
@@ -126,6 +136,8 @@ mod wkt1;
 mod wkt2;
 
 pub use crs::{CompoundCrs, Crs, GeodCrs, GeogCrs, ProjectedCrs, VertCrs};
+#[cfg(feature = "definitions")]
+pub use datum_shifts::{DatumShift, shifts_to_wgs84};
 pub use error::{ParseError, ProjStringError};
 
 /// Parse a WKT2 string into a [`Crs`].

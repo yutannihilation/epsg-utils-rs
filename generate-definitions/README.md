@@ -37,11 +37,15 @@ Run all commands from the root of the repository.
    ```
 
 5. Run the tests. Some compare with values of the dataset, so check whether a
-   failure is a change that EPSG made, and update the test if it is.
+   failure is a change that EPSG made, and update the test if it is. For
+   example, `table_is_sound` in `src/datum_shifts/tests.rs` expects an exact
+   number of datum shifts.
 
    ```sh
    cargo test --workspace
    ```
 
-6. Update the version and the number of definitions in `README.md` and
-   `src/lib.rs`, and add the new version to `CHANGELOG.md`.
+6. Update the version and the numbers of definitions and datum shifts in
+   `README.md` and `src/lib.rs`, and add the new version to `CHANGELOG.md`. The
+   generator prints both numbers, and the transformations that it leaves out:
+   `README.md` and the documentation of `shifts_to_wgs84()` name their datums.

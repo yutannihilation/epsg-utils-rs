@@ -7,8 +7,9 @@
 //! themselves, so no external database is needed.
 //!
 //! Rows are dropped (and counted) when:
-//! - the EPSG code does not appear anywhere in the embedded definitions, or
-//! - the same ESRI name maps to more than one distinct EPSG code (ambiguous).
+//! - the EPSG code does not appear anywhere in the embedded definitions, which
+//!   have no deprecated datums, or
+//! - the same ESRI name maps to more than one of the other codes (ambiguous).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -51,9 +52,15 @@ fn parse_sql_values(line: &str) -> Option<Vec<String>> {
     Some(values)
 }
 
+/// The deprecated datum of GR96, and the ensemble that it is on now.
+const GREENLAND_1996: i32 = 6747;
+const GREENLAND_1996_ENSEMBLE: i32 = 1421;
+
 #[derive(Default)]
 struct NameMaps {
     geodetic_datum: BTreeMap<i32, String>,
+    /// The semi-major axis and the inverse flattening of each geodetic datum.
+    datum_ellipsoid: BTreeMap<i32, (f64, f64)>,
     vertical_datum: BTreeMap<i32, String>,
     ellipsoid: BTreeMap<i32, String>,
     unit: BTreeMap<i32, String>,
@@ -95,6 +102,7 @@ impl NameMaps {
                     self.geodetic_datum
                         .entry(code)
                         .or_insert_with(|| rf.name.clone());
+                    self.note_datum_ellipsoid(code, &rf.ellipsoid);
                 }
                 self.note_ellipsoid(&rf.ellipsoid);
             }
@@ -103,12 +111,22 @@ impl NameMaps {
                     self.geodetic_datum
                         .entry(code)
                         .or_insert_with(|| e.name.clone());
+                    if let Some(el) = &e.ellipsoid {
+                        self.note_datum_ellipsoid(code, el);
+                    }
                 }
                 if let Some(el) = &e.ellipsoid {
                     self.note_ellipsoid(el);
                 }
             }
         }
+    }
+
+    fn note_datum_ellipsoid(&mut self, datum: i32, e: &Ellipsoid) {
+        let metres = e.unit.as_ref().and_then(|unit| unit.conversion_factor);
+        let semi_major_axis = e.semi_major_axis * metres.unwrap_or(1.0);
+        self.datum_ellipsoid
+            .insert(datum, (semi_major_axis, e.inverse_flattening));
     }
 
     fn note_vertical_datum(&mut self, d: &VerticalDatum) {
@@ -194,11 +212,13 @@ fn build_table(
     rows: &[(String, i32)], // (esri_name, epsg_code)
     names: &BTreeMap<i32, String>,
 ) -> (String, usize, usize) {
-    // Group by ESRI name to detect ambiguity.
+    // Group by ESRI name to detect ambiguity. A code that is not embedded does
+    // not make a name ambiguous: `D_South_American_1969` is both the current
+    // datum and a deprecated one.
     let mut by_name: BTreeMap<&str, Vec<i32>> = BTreeMap::new();
     for (esri_name, code) in rows {
         let v = by_name.entry(esri_name.as_str()).or_default();
-        if !v.contains(code) {
+        if names.contains_key(code) && !v.contains(code) {
             v.push(*code);
         }
     }
@@ -207,16 +227,14 @@ fn build_table(
     let mut unresolved = 0usize;
     let mut ambiguous = 0usize;
     for (esri_name, codes) in &by_name {
-        if codes.len() > 1 {
-            ambiguous += 1;
-            continue;
+        match codes.as_slice() {
+            [] => unresolved += 1,
+            [code] => {
+                let official = &names[code];
+                writeln!(out, "    ({esri_name:?}, {official:?}, {code}),").unwrap();
+            }
+            _ => ambiguous += 1,
         }
-        let code = codes[0];
-        let Some(official) = names.get(&code) else {
-            unresolved += 1;
-            continue;
-        };
-        writeln!(out, "    ({esri_name:?}, {official:?}, {code}),").unwrap();
     }
     let kept = by_name.len() - unresolved - ambiguous;
     println!(
@@ -224,6 +242,17 @@ fn build_table(
         by_name.len()
     );
     (out, kept, unresolved + ambiguous)
+}
+
+/// The embedded datums with an ESRI name that also stands for a datum that is not
+/// embedded, and so deprecated. Only the ellipsoid can tell which one is meant.
+fn datums_with_shared_names(rows: &[(String, i32)], names: &NameMaps) -> BTreeMap<i32, (f64, f64)> {
+    let is_embedded = |code: &i32| names.geodetic_datum.contains_key(code);
+    rows.iter()
+        .filter(|(_, code)| is_embedded(code))
+        .filter(|(name, _)| (rows.iter()).any(|(other, code)| other == name && !is_embedded(code)))
+        .map(|(_, code)| (*code, names.datum_ellipsoid[code]))
+        .collect()
 }
 
 fn main() {
@@ -263,6 +292,11 @@ fn main() {
         };
         if let Some(bucket) = rows.get_mut(v[0].as_str()) {
             bucket.push((v[3].clone(), code));
+            // EPSG replaced the datum by an ensemble, as it did for WGS 84.
+            // The names of the other ensembles lead to the new code already.
+            if (v[0].as_str(), code) == ("geodetic_datum", GREENLAND_1996) {
+                bucket.push((v[3].clone(), GREENLAND_1996_ENSEMBLE));
+            }
         }
     }
 
@@ -321,6 +355,25 @@ fn main() {
         )
         .unwrap();
     }
+
+    let shared = datums_with_shared_names(&rows["geodetic_datum"], &names);
+    println!("DATUMS_WITH_SHARED_NAMES: {} entries", shared.len());
+    writeln!(
+        out,
+        "/// The datums in [`GEODETIC_DATUM_ALIASES`] whose ESRI name also stands for a\n\
+         /// deprecated datum: the EPSG code, the semi-major axis in metres, and the\n\
+         /// inverse flattening.\n\
+         pub(crate) static DATUMS_WITH_SHARED_NAMES: &[(i32, f64, f64)] = &["
+    )
+    .unwrap();
+    for (code, (semi_major_axis, inverse_flattening)) in &shared {
+        writeln!(
+            out,
+            "    ({code}, {semi_major_axis:?}, {inverse_flattening:?}),"
+        )
+        .unwrap();
+    }
+    writeln!(out, "];\n").unwrap();
 
     // Method and parameter (name, code) pairs from the embedded definitions,
     // complementing the PROJ-derived name-code lists for methods that only
