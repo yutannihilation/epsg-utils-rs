@@ -55,9 +55,12 @@ impl Database {
             script.push_str(text.trim_start_matches('\u{feff}'));
             script.push_str("\n;\n");
         }
+        Self::parse(&script, tables)
+    }
 
+    fn parse(script: &str, tables: &[&'static str]) -> Self {
         // The file with the rows can come before the one with the columns.
-        let tokens = tokenize(&script);
+        let tokens = tokenize(script);
         let statements: Vec<&[Token]> = tokens.split(|t| *t == Token::Symbol(';')).collect();
         let mut columns: HashMap<&str, Vec<String>> = HashMap::new();
         for statement in &statements {
@@ -81,8 +84,7 @@ impl Database {
         for table in tables {
             assert!(
                 rows.contains_key(table),
-                "{} has no .sql file with rows for {table}",
-                directory.display()
+                "no .sql file has rows for {table}"
             );
         }
         Database(rows)
@@ -238,5 +240,55 @@ fn inserted_rows(columns: Option<&[String]>, mut tokens: &[Token]) -> Vec<Row> {
             None => return rows,
             Some((other, _)) => panic!("unexpected {other:?} after a row"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TABLE: &str = "CREATE TABLE epsg_extent (
+        extent_code INTEGER NOT NULL, extent_name VARCHAR(80), west FLOAT,
+        CONSTRAINT pk_extent PRIMARY KEY ( extent_code, west ) );";
+
+    fn rows(script: &str) -> Vec<[Option<String>; 3]> {
+        let db = Database::parse(script, &["epsg_extent"]);
+        (db.rows("epsg_extent").iter())
+            .map(|row| ["extent_code", "extent_name", "west"].map(|c| row.get(c).map(Into::into)))
+            .collect()
+    }
+
+    fn row(code: &str, name: &str, west: Option<&str>) -> [Option<String>; 3] {
+        [Some(code), Some(name), west].map(|value| value.map(Into::into))
+    }
+
+    #[test]
+    fn rows_in_the_order_of_the_table() {
+        let data = "-- it's a comment;
+            INSERT INTO epsg_other VALUES ( 9, 'x' );\r
+            INSERT INTO epsg_extent VALUES ( 1, 'Cote d''Ivoire; (on, off) -- shore', -8.61 );\r
+            INSERT INTO epsg_extent VALUES ( 2, '', NULL );";
+        let expected = [
+            row("1", "Cote d'Ivoire; (on, off) -- shore", Some("-8.61")),
+            row("2", "", None),
+        ];
+        assert_eq!(rows(&format!("{TABLE}{data}")), expected);
+        // The data script comes first by name.
+        assert_eq!(rows(&format!("{data}{TABLE}")), expected);
+    }
+
+    #[test]
+    fn rows_with_their_own_column_names() {
+        let data = r#"insert into "epsg"."epsg_extent" ("west", "extent_code", "extent_name")
+            values (1.5, 1, 'a'), (2, 2, 'b')"#;
+        let expected = [row("1", "a", Some("1.5")), row("2", "b", Some("2"))];
+        assert_eq!(rows(data), expected);
+        assert_eq!(rows(&format!("{TABLE}{data}")), expected);
+    }
+
+    #[test]
+    #[should_panic(expected = "no .sql file has rows for epsg_extent")]
+    fn missing_table() {
+        rows(TABLE);
     }
 }
