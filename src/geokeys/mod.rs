@@ -7,6 +7,7 @@ use std::collections::HashSet;
 
 use crate::crs::*;
 use crate::error::ParseError;
+use crate::proj_string::mappings::epsg_code;
 use crate::wkt1::esri_alias_data::GEODETIC_DATUM_ALIASES;
 use crate::wkt1::mappings::{MethodMapping, UnitType};
 use crate::wkt1::mappings_data::PROJECTION_METHODS;
@@ -30,6 +31,7 @@ const GEOG_PRIME_MERIDIAN: u16 = 2051;
 const GEOG_LINEAR_UNITS: u16 = 2052;
 const GEOG_ANGULAR_UNITS: u16 = 2054;
 const GEOG_SEMI_MAJOR_AXIS: u16 = 2057;
+const GEOG_SEMI_MINOR_AXIS: u16 = 2058;
 const GEOG_INV_FLATTENING: u16 = 2059;
 const GEOG_PRIME_MERIDIAN_LONG: u16 = 2061;
 const PROJECTED_CS_TYPE: u16 = 3072;
@@ -72,6 +74,15 @@ const FOOT: u16 = 9002;
 const US_SURVEY_FOOT: u16 = 9003;
 const DEGREE: u16 = 9102;
 
+/// How far two longitudes of a prime meridian can be apart and still be the
+/// same, in degrees or grads. Files round them to about 7 decimals.
+const LONGITUDE_TOLERANCE: f64 = 1e-6;
+/// How far two axes of an ellipsoid can be apart and still be the same, in
+/// metres. Files round the axes to centimetres, or the inverse flattening to
+/// three decimals, which moves the semi-minor axis by 2 cm. This does not tell
+/// apart ellipsoids that are closer, such as most variants of Clarke 1880.
+const AXIS_TOLERANCE: f64 = 0.1;
+
 pub(crate) fn parse(directory: &[u16], doubles: &[f64], ascii: &str) -> Result<Crs, ParseError> {
     let keys = GeoKeys::new(directory, doubles, ascii)?;
     let model_type = keys.code(GT_MODEL_TYPE)?;
@@ -89,10 +100,21 @@ pub(crate) fn parse(directory: &[u16], doubles: &[f64], ascii: &str) -> Result<C
             return Err(unsupported(PROJECTED_CS_TYPE, code));
         };
         check_linear_unit(&keys, &crs.coordinate_system)?;
+        let base = &crs.base_geodetic_crs;
+        check_code(&keys, GEOGRAPHIC_TYPE, &base.identifiers)?;
+        check_datum_keys(&keys, &base.datum, base.ellipsoidal_cs_unit.as_ref())?;
         return Ok(Crs::ProjectedCrs(crs));
     }
     match model_type {
-        Some(MODEL_TYPE_GEOGRAPHIC) => Ok(Crs::GeogCrs(Box::new(geographic_crs(&keys)?))),
+        Some(MODEL_TYPE_GEOGRAPHIC) => {
+            // A projection would be lost, and its metres taken for degrees.
+            for key in [PROJECTED_CS_TYPE, PROJECTION, PROJ_COORD_TRANS] {
+                if keys.code(key)?.is_some() {
+                    return Err(unsupported(GT_MODEL_TYPE, MODEL_TYPE_GEOGRAPHIC));
+                }
+            }
+            Ok(Crs::GeogCrs(Box::new(geographic_crs(&keys)?)))
+        }
         // Without a model type, the other keys have to make up a complete
         // projected CRS all the same.
         Some(MODEL_TYPE_PROJECTED) | None => Ok(Crs::ProjectedCrs(Box::new(projected_crs(&keys)?))),
@@ -115,6 +137,12 @@ fn unsupported(key: u16, value: impl Into<f64>) -> ParseError {
 
 fn epsg_definition(code: u16) -> Result<Crs, ParseError> {
     crate::parse_wkt2(&crate::epsg_to_wkt2(code.into())?)
+}
+
+/// Whether `identifiers` have an EPSG code, and it is another one than `code`.
+fn contradicts(identifiers: &[Identifier], code: u16) -> bool {
+    let defined = epsg_code(identifiers);
+    defined != 0 && defined != i32::from(code)
 }
 
 // ---------------------------------------------------------------------------
@@ -354,6 +382,51 @@ fn check_linear_unit(keys: &GeoKeys, cs: &CoordinateSystem) -> Result<(), ParseE
     }
 }
 
+/// Check that the code of `key`, if written and not user-defined, is the one
+/// that `identifiers` have, if they have one.
+fn check_code(keys: &GeoKeys, key: u16, identifiers: &[Identifier]) -> Result<(), ParseError> {
+    match keys.code(key)? {
+        Some(code) if code != USER_DEFINED && contradicts(identifiers, code) => {
+            Err(unsupported(key, code))
+        }
+        _ => Ok(()),
+    }
+}
+
+/// Check that the datum and prime meridian keys, if written, say what the
+/// definition of an EPSG code does. `cs_unit` is the unit of its axes.
+fn check_datum_keys(
+    keys: &GeoKeys,
+    datum: &Datum,
+    cs_unit: Option<&Unit>,
+) -> Result<(), ParseError> {
+    let (identifiers, _, meridian) = datum.parts();
+    check_code(keys, GEOG_GEODETIC_DATUM, identifiers)?;
+
+    // Writers differ in whether they give the longitude as the definition
+    // writes it, or in degrees.
+    let written = meridian.map_or(0.0, |meridian| meridian.irm_longitude);
+    let degrees = meridian.map_or(0.0, |meridian| meridian.degrees(cs_unit));
+    check_code(
+        keys,
+        GEOG_PRIME_MERIDIAN,
+        meridian.map_or(&[], |meridian| &meridian.identifiers),
+    )?;
+    if let Some(code) = keys.code(GEOG_PRIME_MERIDIAN)?
+        && code != USER_DEFINED
+        && (code == GREENWICH) != (degrees == 0.0)
+    {
+        return Err(unsupported(GEOG_PRIME_MERIDIAN, code));
+    }
+    if let Some(longitude) = keys.number(GEOG_PRIME_MERIDIAN_LONG)?
+        && (longitude - written).abs() > LONGITUDE_TOLERANCE
+        && (longitude - degrees).abs() > LONGITUDE_TOLERANCE
+    {
+        return Err(unsupported(GEOG_PRIME_MERIDIAN_LONG, longitude));
+    }
+    Ok(())
+}
+
 /// The unit of the parameters that are angles.
 fn angular_unit(keys: &GeoKeys) -> Result<Option<Unit>, ParseError> {
     match keys.code(GEOG_ANGULAR_UNITS)? {
@@ -375,7 +448,10 @@ fn geographic_crs(keys: &GeoKeys) -> Result<GeogCrs, ParseError> {
         None | Some(USER_DEFINED) => user_defined_geographic_crs(keys),
         // The ellipsoid keys are not read: they can be slightly rounded.
         Some(code) => match epsg_definition(code)? {
-            Crs::GeogCrs(crs) => Ok(*crs),
+            Crs::GeogCrs(crs) => {
+                check_datum_keys(keys, &crs.datum, crs.coordinate_system.cs_unit.as_ref())?;
+                Ok(*crs)
+            }
             _ => Err(unsupported(GEOGRAPHIC_TYPE, code)),
         },
     }
@@ -390,7 +466,26 @@ fn user_defined_geographic_crs(keys: &GeoKeys) -> Result<GeogCrs, ParseError> {
         key: GEOG_ANGULAR_UNITS,
     })?;
     let prime_meridian = prime_meridian(keys, &angle_unit)?;
-    if prime_meridian.irm_longitude == 0.0 && is_off_greenwich(datum_code) {
+    let ellipsoid = ellipsoid(keys)?;
+    // The datum has a meridian and an ellipsoid of its own.
+    let longitude = prime_meridian.irm_longitude;
+    let defined = crate::definitions::datum(datum_code.into());
+    let same_meridian = match &defined {
+        Some(defined) => (longitude - defined.meridian_degrees).abs() <= LONGITUDE_TOLERANCE,
+        // At least, both have to be on the same side of this.
+        None => (longitude != 0.0) == is_off_greenwich(datum_code),
+    };
+    if !same_meridian {
+        return Err(if longitude != 0.0 {
+            unsupported(GEOG_PRIME_MERIDIAN_LONG, longitude)
+        } else {
+            unsupported(GEOG_GEODETIC_DATUM, datum_code)
+        });
+    }
+    if let Some(defined) = defined
+        && ((ellipsoid.semi_major_axis - defined.semi_major_axis).abs() > AXIS_TOLERANCE
+            || (ellipsoid.semi_minor_axis() - defined.semi_minor_axis).abs() > AXIS_TOLERANCE)
+    {
         return Err(unsupported(GEOG_GEODETIC_DATUM, datum_code));
     }
     Ok(GeogCrs {
@@ -400,7 +495,7 @@ fn user_defined_geographic_crs(keys: &GeoKeys) -> Result<GeogCrs, ParseError> {
         dynamic: None,
         datum: Datum::ReferenceFrame(GeodeticReferenceFrame {
             name: datum_name(datum_code),
-            ellipsoid: ellipsoid(keys)?,
+            ellipsoid,
             anchor: None,
             anchor_epoch: None,
             identifiers: vec![Identifier::epsg(datum_code.into())],
@@ -452,18 +547,47 @@ fn ellipsoid(keys: &GeoKeys) -> Result<Ellipsoid, ParseError> {
     if semi_major_axis <= 0.0 {
         return Err(unsupported(GEOG_SEMI_MAJOR_AXIS, semi_major_axis));
     }
-    let inverse_flattening = keys.required_number(GEOG_INV_FLATTENING)?;
     // Zero stands for a sphere.
-    if inverse_flattening != 0.0 && inverse_flattening <= 1.0 {
-        return Err(unsupported(GEOG_INV_FLATTENING, inverse_flattening));
-    }
-    Ok(Ellipsoid {
+    let ellipsoid = |inverse_flattening| Ellipsoid {
         name: "unknown".to_string(),
         semi_major_axis,
         inverse_flattening,
         unit: None, // metres
         identifiers: vec![],
-    })
+    };
+    // The shape is given by either of two keys.
+    let semi_minor = keys.number(GEOG_SEMI_MINOR_AXIS)?;
+    match keys.number(GEOG_INV_FLATTENING)? {
+        Some(inverse_flattening) => {
+            if inverse_flattening != 0.0 && inverse_flattening <= 1.0 {
+                return Err(unsupported(GEOG_INV_FLATTENING, inverse_flattening));
+            }
+            let ellipsoid = ellipsoid(inverse_flattening);
+            match semi_minor {
+                Some(semi_minor)
+                    if (semi_minor - ellipsoid.semi_minor_axis()).abs() > AXIS_TOLERANCE =>
+                {
+                    Err(unsupported(GEOG_SEMI_MINOR_AXIS, semi_minor))
+                }
+                _ => Ok(ellipsoid),
+            }
+        }
+        None => {
+            let semi_minor = semi_minor.ok_or(ParseError::MissingGeoKey {
+                key: GEOG_INV_FLATTENING,
+            })?;
+            if semi_minor == semi_major_axis {
+                return Ok(ellipsoid(0.0));
+            }
+            let inverse_flattening = semi_major_axis / (semi_major_axis - semi_minor);
+            // It is negative if the axes are the wrong way around, and 1 if
+            // the ellipsoid is flat.
+            if semi_minor <= 0.0 || inverse_flattening <= 1.0 {
+                return Err(unsupported(GEOG_SEMI_MINOR_AXIS, semi_minor));
+            }
+            Ok(ellipsoid(inverse_flattening))
+        }
+    }
 }
 
 fn prime_meridian(keys: &GeoKeys, angle_unit: &Unit) -> Result<PrimeMeridian, ParseError> {

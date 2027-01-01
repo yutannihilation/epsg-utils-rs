@@ -196,6 +196,21 @@ impl Store {
         &self.codes
     }
 
+    /// The EPSG codes whose definition is a `keyword` node, such as `GEOGCRS`,
+    /// without building any of them.
+    // `generate-definitions` does not use it.
+    #[allow(dead_code)]
+    pub(crate) fn codes_of(&self, keyword: &'static str) -> impl Iterator<Item = i32> + '_ {
+        let records = &self.records[self.shared_count..];
+        self.codes
+            .iter()
+            .zip(records)
+            .filter(move |&(_, &record)| {
+                self.atom(Reader::new(&self.nodes, record).varint()) == keyword
+            })
+            .map(|(&code, _)| code)
+    }
+
     /// Build the WKT2 text of an EPSG code, or `None` if it is not in the
     /// store.
     pub(crate) fn wkt2(&self, code: i32) -> Option<String> {

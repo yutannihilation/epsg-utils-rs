@@ -570,6 +570,26 @@ pub enum Datum {
     Ensemble(DatumEnsemble),
 }
 
+#[cfg(feature = "definitions")]
+impl Datum {
+    /// The identifiers, the ellipsoid, and the prime meridian, which both
+    /// kinds of datum have.
+    pub(crate) fn parts(&self) -> (&[Identifier], Option<&Ellipsoid>, Option<&PrimeMeridian>) {
+        match self {
+            Datum::ReferenceFrame(frame) => (
+                &frame.identifiers,
+                Some(&frame.ellipsoid),
+                frame.prime_meridian.as_ref(),
+            ),
+            Datum::Ensemble(ensemble) => (
+                &ensemble.identifiers,
+                ensemble.ellipsoid.as_ref(),
+                ensemble.prime_meridian.as_ref(),
+            ),
+        }
+    }
+}
+
 /// A geodetic reference frame (datum), defining the relationship between a coordinate
 /// system and the Earth.
 ///
@@ -626,6 +646,28 @@ pub struct Ellipsoid {
     pub unit: Option<Unit>,
     /// Identifiers for this ellipsoid.
     pub identifiers: Vec<Identifier>,
+}
+
+#[cfg(feature = "definitions")]
+impl Ellipsoid {
+    /// The semi-minor axis, in the unit of the semi-major axis.
+    pub(crate) fn semi_minor_axis(&self) -> f64 {
+        match self.inverse_flattening {
+            0.0 => self.semi_major_axis,
+            inverse_flattening => self.semi_major_axis * (1.0 - 1.0 / inverse_flattening),
+        }
+    }
+}
+
+#[cfg(feature = "definitions")]
+impl PrimeMeridian {
+    /// The longitude in degrees. `cs_unit` is the unit of the axes of the CRS,
+    /// which is that of a meridian without a unit of its own.
+    pub(crate) fn degrees(&self, cs_unit: Option<&Unit>) -> f64 {
+        let radians = self.unit.as_ref().or(cs_unit);
+        let radians = radians.and_then(|unit| unit.conversion_factor);
+        self.irm_longitude * radians.unwrap_or(DEGREE) / DEGREE
+    }
 }
 
 /// A datum ensemble: a collection of reference frames considered approximately equivalent.

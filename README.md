@@ -85,7 +85,8 @@ let crs = epsg_utils::parse_geokeys(&directory, &doubles, &ascii).unwrap();
 This also reads a projection that has no EPSG code, if its method is Transverse
 Mercator, American Polyconic, Lambert Conic Conformal (1SP or 2SP), Albers Equal
 Area, or Mercator. Any other method is an error, and so is a projection that
-cannot be read completely, or a linear unit that contradicts the EPSG code.
+cannot be read completely, or a key that contradicts the EPSG code of the CRS
+or of the datum.
 Vertical keys are ignored.
 
 ### Convert between WKT2 and PROJJSON

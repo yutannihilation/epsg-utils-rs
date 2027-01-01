@@ -211,11 +211,15 @@ pub fn parse_projjson(input: &str) -> Result<ProjectedCrs, ParseError> {
 /// does not have.
 ///
 /// - If `ProjectedCSTypeGeoKey` has an EPSG code, the result is its definition.
-///   The model type and `ProjLinearUnitsGeoKey` must agree with it, if the file
-///   has them.
+///   The model type, `ProjLinearUnitsGeoKey`, and the keys with the code of the
+///   geographic CRS, the datum, and the prime meridian (or its longitude) must
+///   agree with it, if the file has them.
 /// - If the model type is geographic, it is the definition of
-///   `GeographicTypeGeoKey`, or else a CRS built from the datum code and the
-///   ellipsoid.
+///   `GeographicTypeGeoKey`, with which the datum and prime meridian keys must
+///   agree in the same way, or else a CRS built from the datum code and the
+///   ellipsoid. The ellipsoid is given by its semi-major axis and either its
+///   inverse flattening or its semi-minor axis. The file must not have
+///   `ProjectedCSTypeGeoKey`, `ProjectionGeoKey`, or `ProjCoordTransGeoKey`.
 /// - Otherwise, it is a projected CRS built on that geographic CRS from the
 ///   projection method and its parameters. The methods supported are Transverse
 ///   Mercator, American Polyconic, Lambert Conic Conformal (1SP and 2SP), Albers
@@ -240,10 +244,13 @@ pub fn parse_projjson(input: &str) -> Result<ProjectedCrs, ParseError> {
 /// - [`ParseError::UnsupportedGeoKeyValue`] -- a value that is not supported,
 ///   or that contradicts another key. This includes any other projection
 ///   method, any unit but the degree, the metre, the foot, and the US survey
-///   foot, a user-defined datum, a prime meridian given by a code other than
-///   Greenwich, a datum on another meridian if the longitude is absent or 0,
-///   and `ProjectionGeoKey` with a code. Mercator is one too if a
-///   citation calls it web mercator, which GeoKeys cannot tell apart.
+///   foot, and `ProjectionGeoKey` with a code. For a CRS built from a datum
+///   code, it also includes a user-defined datum, a prime meridian given by a
+///   code other than Greenwich, and a datum whose meridian or ellipsoid is not
+///   the one that the file gives (checked as far as an embedded CRS uses the
+///   datum; of any other datum, only whether it is on Greenwich).
+///   Mercator is one too if a citation calls it web mercator, which GeoKeys
+///   cannot tell apart.
 /// - [`ParseError::UnknownEpsgCode`] -- an EPSG code that is not embedded.
 ///
 /// # Example
