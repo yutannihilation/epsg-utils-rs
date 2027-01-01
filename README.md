@@ -175,7 +175,9 @@ CRS definitions (engineering CRS and derived projected CRS are not supported) an
 
 The EPSG Dataset is owned by the [International Association of Oil & Gas
 Producers (IOGP)](https://www.iogp.org/). The source files were
-downloaded from <https://epsg.org/download-dataset.html>.
+downloaded from <https://epsg.org/download-dataset.html>. See
+[generate-definitions](https://github.com/yutannihilation/epsg-utils-rs/tree/main/generate-definitions)
+for how to update them to a new version.
 
 The data is not under the license of this crate, but under the [EPSG Dataset Terms
 of Use](https://epsg.org/terms-of-use.html), which also apply to what you pass on.
