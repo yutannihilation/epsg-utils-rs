@@ -160,17 +160,28 @@ assert_eq!(
 - **Write zeros too.** proj4rs applies no datum shift, without an error, unless
   both the source and the destination have a `+towgs84`.
 - **No grid files.** In many places, they are needed for better accuracy.
+- **No Molodensky-Badekas transformations.** They rotate around a pivot point,
+  which `+towgs84` has no parameters for. Korean 1985 and Macao 1920 have no
+  other transformation, so their result is empty. PSAD56, La Canoa, LUREF, Egypt
+  1907, Katanga 1955, and Ocotepeque 1935 have others, but miss one or two.
+- **No full-matrix rotations**, which `+towgs84` only approximates. The results
+  for Saba, Sint Eustatius, and Bonaire are empty.
 
 ## EPSG Dataset
 
 The definitions in this crate are based on the EPSG Dataset v13.113, and
 include 9,429 CRS definitions (engineering CRS and derived projected CRS are
-not supported). The 842 datum shifts are from the EPSG Dataset v13.108, by way of
+not supported). The 833 datum shifts are from the EPSG Dataset v13.108, by way of
 the database of PROJ 9.9.1.
 
 The EPSG Dataset is owned by the [International Association of Oil & Gas
 Producers (IOGP)](https://www.iogp.org/). The source definitions included in
 this crate were downloaded from <https://epsg.org/download-dataset.html>.
+
+The data is not under the license of this crate, but under the [EPSG Dataset Terms
+of Use](https://epsg.org/terms-of-use.html), which also apply to what you pass on.
+It comes without warranty. Of the datum shifts, this crate changed the signs of the
+rotations and the units where needed, as the terms permit.
 
 ## Tables and rules from PROJ
 

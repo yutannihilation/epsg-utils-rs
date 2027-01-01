@@ -76,8 +76,7 @@ impl<'a> Row<'a> {
         columns.map(|column| self.parse::<f64>(column) * factor)
     }
 
-    /// The parameters of `+towgs84`, or `None` if it cannot express the
-    /// transformation.
+    /// The parameters of `+towgs84`, or `None` for a method that is left out.
     fn towgs84(&self) -> Option<[f64; 7]> {
         let [dx, dy, dz] = self.values(["tx", "ty", "tz"], "translation_unit");
         let method = self.text("method");
@@ -88,43 +87,24 @@ impl<'a> Row<'a> {
 
         let rotation = self.values(["rx", "ry", "rz"], "rotation_unit");
         let [ds] = self.values(["scale"], "scale_unit");
-        let rotation = match method {
-            // Position Vector, and Molodensky-Badekas in the same convention
-            "9606" | "1063" => rotation,
+        let [rx, ry, rz] = match method {
+            // Position Vector
+            "9606" => rotation,
             // Coordinate Frame rotation (between geographic or geocentric
-            // CRSs), and Molodensky-Badekas in the same convention: the axes
-            // turn, not the points
-            "9607" | "1032" | "9636" => rotation.map(|r| -r),
+            // CRSs): the axes turn, not the points
+            "9607" | "1032" => rotation.map(|r| -r),
             // Coordinate Frame rotation with the full matrix. `+towgs84` is
             // the approximation for small angles, which is off by 9 m for
             // Saba, 2 m for Sint Eustatius, and 5 cm for Bonaire.
             "1133" => return None,
+            // Molodensky-Badekas, which rotates around a pivot point. It has
+            // an equivalent without one, but the EPSG terms of use do not list
+            // that among the permitted modifications.
+            "1063" | "9636" => return None,
             other => panic!("unknown method {other}"),
         };
-        let mut translation = [dx, dy, dz];
-        // Molodensky-Badekas rotates around a pivot point.
-        if matches!(method, "1063" | "9636") {
-            // T + P + M (X - P) = (T + P - M P) + M X
-            let pivot = self.values(["px", "py", "pz"], "pivot_unit");
-            let turned = rotate_and_scale(rotation, ds, pivot);
-            for i in 0..3 {
-                translation[i] += pivot[i] - turned[i];
-            }
-        }
-        let ([dx, dy, dz], [rx, ry, rz]) = (translation, rotation);
         Some([dx, dy, dz, rx, ry, rz, ds])
     }
-}
-
-/// The rotation and the scale of `+towgs84`, applied to a point.
-fn rotate_and_scale(rotation: [f64; 3], ds: f64, [x, y, z]: [f64; 3]) -> [f64; 3] {
-    let [rx, ry, rz] = rotation.map(|r| r * ARC_SECOND);
-    [
-        x - rz * y + ry * z,
-        rz * x + y - rx * z,
-        -ry * x + rx * y + z,
-    ]
-    .map(|v| v * (1.0 + ds * 1e-6))
 }
 
 /// A number as short as possible, rounded to [`DECIMALS`] places.

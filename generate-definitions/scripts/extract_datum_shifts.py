@@ -5,8 +5,8 @@ Writes ../data-raw/datum_shifts.tsv, which src/bin/datum_shifts.rs converts to
 the table that the crate embeds. PROJ's proj.db holds the EPSG Dataset; only
 EPSG's own, non-deprecated transformations to WGS 84 that take parameters (and no
 grid file) are kept. The target can be geographic (EPSG:4326) or geocentric
-(EPSG:4978), which makes no difference to the parameters. Values are written as EPSG publishes them, each
-with the EPSG code of its method or unit.
+(EPSG:4978), which makes no difference to the parameters. Values are written as
+EPSG publishes them, each with the EPSG code of its method or unit.
 
 Usage:
   python3 extract_datum_shifts.py <path-to-proj.db>

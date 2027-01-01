@@ -116,26 +116,14 @@ fn other_units() {
     assert_close(4283, 9688, gda94);
 }
 
-/// The pivot point of Molodensky-Badekas is folded into the translation.
 #[test]
-fn molodensky_badekas() {
-    // Korean 1985 to WGS 84 (1). By EPSG, the pivot point itself is only
-    // translated.
-    const PIVOT: [f64; 3] = [-3159521.31, 4068151.32, 3748113.85];
-    let [dx, dy, dz, rx, ry, rz, ds] = shift(4162, 5191).towgs84;
-    assert_eq!([rx, ry, rz, ds], [1.162, -2.347, -1.592, 6.342]);
-
-    let [x, y, z] = PIVOT;
-    let [rx, ry, rz] = [rx, ry, rz].map(|r| (r / 3600.0).to_radians());
-    let scale = 1.0 + ds * 1e-6;
-    let moved = [
-        dx + scale * (x - rz * y + ry * z) - x,
-        dy + scale * (rz * x + y - rx * z) - y,
-        dz + scale * (-ry * x + rx * y + z) - z,
-    ];
-    for (moved, translation) in moved.iter().zip([-145.907, 505.034, 685.756]) {
-        assert!((moved - translation).abs() < 1e-5, "{moved}");
-    }
+fn molodensky_badekas_is_left_out() {
+    // Korean 1985 and Macao 1920 have no other transformation.
+    assert_eq!(shifts(4162), []);
+    assert_eq!(shifts(8428), []);
+    // Katanga 1955 has another one.
+    let katanga: Vec<i32> = shifts(4695).iter().map(|shift| shift.code).collect();
+    assert_eq!(katanga, [4066]);
 }
 
 #[test]
@@ -324,7 +312,7 @@ fn from_geokeys_with_a_datum_code() {
 #[test]
 fn table_is_sound() {
     let shifts = &TABLE.shifts;
-    assert_eq!(shifts.len(), 842);
+    assert_eq!(shifts.len(), 833);
     assert!(shifts.is_sorted_by_key(|(datum, shift)| (*datum, shift.code)));
     for (datum, shift) in shifts {
         assert!(definitions::datum(*datum).is_some(), "datum {datum}");

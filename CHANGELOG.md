@@ -39,17 +39,19 @@
 - **Datum shifts**: `shifts_to_wgs84()` returns the known transformations from
   the datum of a CRS to WGS 84 as `DatumShift`s: the parameters in the
   convention of `+towgs84`, the accuracy, and the area. A datum can have several,
-  and choosing one is up to the caller. The table has 842 transformations for
-  401 datums from the EPSG Dataset v13.108, and adds 27 KB of embedded data. Each
-  was checked to move coordinates as PROJ 9.9.1 does. It has no grid files, and
-  not the three transformations with a full rotation matrix, which `+towgs84`
-  only approximates (Saba, Sint Eustatius, and Bonaire). It needs the `definitions` feature (#30).
+  and choosing one is up to the caller. The table has 833 transformations for
+  399 datums from the EPSG Dataset v13.108, and adds 27 KB of embedded data. Each
+  was checked to move coordinates as PROJ 9.9.1 does. It has no grid files, no
+  Molodensky-Badekas transformations (the only ones for Korean 1985 and Macao
+  1920), and none with a full rotation matrix, which `+towgs84` only approximates
+  (Saba, Sint Eustatius, and Bonaire). It needs the `definitions` feature (#30).
 - `Crs::to_proj_string_with_towgs84()` (also on `ProjectedCrs`, `GeogCrs`,
   `GeodCrs`, and `CompoundCrs`) writes a PROJ string with a given shift to
   WGS 84, as PROJ does for a `BOUNDCRS`. For web mercator, whose string cannot
   have one, any shift but zero is an error. `to_proj_string()` is unchanged (#30).
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
-  under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
+  under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`,
+  which now also names the terms of use of the EPSG Dataset.
 
 ### Bug fixes
 

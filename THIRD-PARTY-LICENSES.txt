@@ -2,6 +2,29 @@ epsg-utils includes material from the projects below. Each part stays under its
 own license.
 
 ==============================================================================
+EPSG Geodetic Parameter Dataset (https://epsg.org/)
+==============================================================================
+
+Used in:
+- src/definitions/epsg.bin: definitions of coordinate reference systems
+- src/datum_shifts/datum_shifts.bin and
+  generate-definitions/data-raw/datum_shifts.tsv: transformations to WGS 84; in
+  the former, the signs of rotations and the units were changed where needed
+- src/wkt1/esri_alias_data.rs: names and codes of datums, ellipsoids, and units
+
+The EPSG Dataset is owned by the International Association of Oil & Gas Producers
+(IOGP). It is not covered by any other license in this file. Its use, copying, and
+distribution are subject to the EPSG Dataset Terms of Use, which you accept by
+using the data, and which you must make known to anyone you provide it to:
+
+  https://epsg.org/terms-of-use.html
+
+Among other conditions, the ownership of IOGP must be acknowledged, no value may be
+ascribed to the dataset in a commercial package, and data that was modified other
+than as the terms permit must not be attributed to the EPSG Dataset. The data is
+provided "as is", without warranty of any kind, and is used at your own risk.
+
+==============================================================================
 PROJ (https://github.com/OSGeo/PROJ)
 ==============================================================================
 
@@ -13,9 +36,6 @@ Used in:
   rules for reading WKT1, following src/iso19111/io.cpp
 - generate-definitions/data-raw/esri.sql and src/wkt1/esri_alias_data.rs:
   derived from data/sql/esri.sql (see also the next section)
-- generate-definitions/data-raw/datum_shifts.tsv and
-  src/datum_shifts/datum_shifts.bin: derived from the tables of the EPSG Dataset
-  in proj.db
 - src/proj_string/mappings.rs: ellipsoids, linear units, prime meridians, and
   datums, converted to Rust from src/ellps.cpp, src/units.cpp, and
   src/datums.cpp; parameter names taken for one another, converted to Rust

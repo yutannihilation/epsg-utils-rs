@@ -110,12 +110,17 @@
 //!
 //! The definitions in this crate are based on the EPSG Dataset v13.113, and
 //! include 9,429 CRS definitions (engineering CRS and derived projected CRS are
-//! not supported). The 842 datum shifts are from the EPSG Dataset v13.108, by way
+//! not supported). The 833 datum shifts are from the EPSG Dataset v13.108, by way
 //! of the database of PROJ 9.9.1.
 //!
 //! The EPSG Dataset is owned by the [International Association of Oil & Gas
 //! Producers (IOGP)](https://www.iogp.org/). The source definitions included
 //! in this crate were downloaded from <https://epsg.org/download-dataset.html>.
+//!
+//! The data is not under the license of this crate, but under the [EPSG Dataset
+//! Terms of Use](https://epsg.org/terms-of-use.html), which also apply to what you
+//! pass on. It comes without warranty. Of the datum shifts, this crate changed the
+//! signs of the rotations and the units where needed, as the terms permit.
 
 pub mod crs;
 #[cfg(feature = "definitions")]

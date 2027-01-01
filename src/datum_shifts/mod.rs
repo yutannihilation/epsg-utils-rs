@@ -62,8 +62,13 @@ const WGS84: i32 = 6326;
 ///   WGS 84 (G1762). Whether zeros are good enough for them is up to the caller.
 ///   This is not true of every datum on the GRS 1980 ellipsoid.
 /// - Datums that EPSG only relates to WGS 84 by a grid file, by way of another
-///   datum, or with a full rotation matrix, which `+towgs84` only approximates
-///   (Saba, Sint Eustatius, and Bonaire).
+///   datum, or by a method that this crate leaves out: Molodensky-Badekas
+///   (Korean 1985 and Macao 1920), and a full rotation matrix, which `+towgs84`
+///   only approximates (Saba, Sint Eustatius, and Bonaire).
+///
+/// Six other datums have Molodensky-Badekas transformations as well, which are
+/// missing from the result: PSAD56, La Canoa, LUREF, Egypt 1907, Katanga 1955,
+/// and Ocotepeque 1935.
 ///
 /// WGS 84 itself has one result, which is not an EPSG transformation: its
 /// [`code`](DatumShift::code) is 0, and so are the shift and its accuracy.
