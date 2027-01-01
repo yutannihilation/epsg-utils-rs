@@ -52,62 +52,47 @@ pub struct DatumShift {
     pub north: f64,
 }
 
-/// The inflated table.
-pub(crate) struct Table {
-    /// Each shift with the EPSG code of its datum, which is ascending.
-    pub(crate) shifts: Vec<(i32, DatumShift)>,
-}
+/// The EPSG code of the datum (ensemble) of WGS 84, which is not in the table.
+pub(crate) const WGS84: i32 = 6326;
 
-impl Table {
-    /// Inflate and read a table.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `deflated` is not a table that `generate-definitions` wrote.
-    /// It is only ever called with the embedded file.
-    pub(crate) fn new(deflated: &[u8]) -> Self {
-        let mut text = String::new();
-        DeflateDecoder::new(deflated)
-            .read_to_string(&mut text)
-            .expect("the table of datum shifts is valid");
+/// Inflate and read a table: each shift with the EPSG code of its datum, which
+/// is ascending.
+///
+/// # Panics
+///
+/// Panics if `deflated` is not a table that `generate-definitions` wrote. It is
+/// only ever called with the embedded file.
+pub(crate) fn read(deflated: &[u8]) -> Vec<(i32, DatumShift)> {
+    let mut text = String::new();
+    DeflateDecoder::new(deflated)
+        .read_to_string(&mut text)
+        .expect("the table of datum shifts is valid");
 
-        let mut columns = text.lines().map(|line| line.split('\t'));
-        let mut column = || columns.next().expect("the table has all columns");
-        let (datums, mut codes, mut names) = (column(), column(), column());
-        let mut towgs84: [_; 7] = std::array::from_fn(|_| column());
-        let (mut accuracies, mut area_names) = (column(), column());
-        let mut bounds: [_; 4] = std::array::from_fn(|_| column());
+    let mut columns = text.lines().map(|line| line.split('\t'));
+    let mut column = || columns.next().expect("the table has all columns");
+    let (datums, mut codes, mut names) = (column(), column(), column());
+    let mut towgs84: [_; 7] = std::array::from_fn(|_| column());
+    let (mut accuracies, mut area_names) = (column(), column());
+    let mut bounds: [_; 4] = std::array::from_fn(|_| column());
 
-        let shifts = datums
-            .map(|datum| {
-                let accuracy = next(&mut accuracies);
-                let [west, south, east, north] =
-                    bounds.each_mut().map(|values| parse(next(values)));
-                let shift = DatumShift {
-                    code: parse(next(&mut codes)),
-                    name: next(&mut names).to_string(),
-                    towgs84: towgs84.each_mut().map(|values| parse(next(values))),
-                    accuracy: (!accuracy.is_empty()).then(|| parse(accuracy)),
-                    area_name: next(&mut area_names).to_string(),
-                    west,
-                    south,
-                    east,
-                    north,
-                };
-                (parse(datum), shift)
-            })
-            .collect();
-        Table { shifts }
-    }
-
-    /// The shifts of an EPSG geodetic datum, in ascending order of their codes.
-    pub(crate) fn of_datum(&self, code: i32) -> impl Iterator<Item = &DatumShift> {
-        let start = self.shifts.partition_point(|(datum, _)| *datum < code);
-        self.shifts[start..]
-            .iter()
-            .take_while(move |(datum, _)| *datum == code)
-            .map(|(_, shift)| shift)
-    }
+    datums
+        .map(|datum| {
+            let accuracy = next(&mut accuracies);
+            let [west, south, east, north] = bounds.each_mut().map(|values| parse(next(values)));
+            let shift = DatumShift {
+                code: parse(next(&mut codes)),
+                name: next(&mut names).to_string(),
+                towgs84: towgs84.each_mut().map(|values| parse(next(values))),
+                accuracy: (!accuracy.is_empty()).then(|| parse(accuracy)),
+                area_name: next(&mut area_names).to_string(),
+                west,
+                south,
+                east,
+                north,
+            };
+            (parse(datum), shift)
+        })
+        .collect()
 }
 
 fn next<'a>(column: &mut std::str::Split<'a, char>) -> &'a str {
