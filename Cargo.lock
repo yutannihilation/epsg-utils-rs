@@ -62,6 +62,7 @@ version = "0.1.0"
 dependencies = [
  "epsg-utils",
  "flate2",
+ "sqlparser",
  "zopfli",
 ]
 
@@ -170,6 +171,15 @@ name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
+
+[[package]]
+name = "sqlparser"
+version = "0.64.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92e0d273b4f8ddd14a35ed36862acbc9cc96cec578e36ee1881a9d42e0e0f2c8"
+dependencies = [
+ "log",
+]
 
 [[package]]
 name = "syn"
