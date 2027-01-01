@@ -2,27 +2,28 @@
 //!
 //! They are part of the EPSG Dataset, which is owned by the International
 //! Association of Oil & Gas Producers (IOGP). `datum_shifts.bin` is written by
-//! `generate-definitions`, which also normalizes the parameters. It is inflated on the first lookup and kept for the life of
-//! the process. See [`table`] for the format.
+//! `generate-definitions`, which also normalizes the parameters. It is inflated on
+//! the first lookup and kept for the life of the process. See [`table`] for the
+//! format.
 
 mod table;
 
 #[cfg(test)]
 mod tests;
 
+use std::iter;
 use std::sync::LazyLock;
 
 pub use table::DatumShift;
-use table::Table;
+use table::WGS84;
 
 use crate::crs::{Crs, Datum, Identifier, ProjectedCrs, SingleCrs};
 use crate::definitions;
 use crate::proj_string::mappings::epsg_code;
 use crate::wkt1::esri_geodetic_datum_code;
 
-static TABLE: LazyLock<Table> = LazyLock::new(|| Table::new(include_bytes!("datum_shifts.bin")));
-
-const WGS84: i32 = 6326;
+static TABLE: LazyLock<Vec<(i32, DatumShift)>> =
+    LazyLock::new(|| table::read(include_bytes!("datum_shifts.bin")));
 
 /// The known transformations from the datum of a CRS to WGS 84.
 ///
@@ -113,7 +114,10 @@ pub fn shifts_to_wgs84(crs: &Crs) -> Vec<DatumShift> {
             east: 180.0,
             north: 90.0,
         }],
-        Some(code) => TABLE.of_datum(code).cloned().collect(),
+        Some(code) => (TABLE.iter())
+            .filter(|(datum, _)| *datum == code)
+            .map(|(_, shift)| shift.clone())
+            .collect(),
         None => vec![],
     }
 }
@@ -148,14 +152,15 @@ fn datum_code(crs: &Crs) -> Option<i32> {
     };
     // PROJ writes WKT2 and PROJJSON with the codes of the CRSs, but not of the
     // datum. The name is the last resort, because EPSG renames datums.
-    Some(epsg_code(own_identifiers))
-        .filter(fits)
-        .or_else(|| {
-            let codes = identifiers.into_iter().map(epsg_code);
-            codes.filter_map(datum_code_of_epsg).find(fits)
-        })
-        .or_else(|| esri_geodetic_datum_code(datum.name()).filter(fits))
-        .or_else(|| definitions::datum_code(datum.name()).filter(fits))
+    iter::once(epsg_code(own_identifiers))
+        .chain(
+            (identifiers.into_iter())
+                .map(epsg_code)
+                .filter_map(datum_code_of_epsg),
+        )
+        .chain(esri_geodetic_datum_code(datum.name()))
+        .chain(iter::once_with(|| definitions::datum_code(datum.name())).flatten())
+        .find(fits)
 }
 
 fn projected_datum(crs: &ProjectedCrs) -> (&Datum, Vec<&[Identifier]>) {

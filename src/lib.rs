@@ -11,8 +11,9 @@
 //! 3. **Conversion** -- convert between WKT2 and PROJJSON using
 //!    [`Crs::to_wkt2`] and [`Crs::to_projjson`], or write a PROJ string with
 //!    [`Crs::to_proj_string`], or [`Crs::to_proj_string_with_towgs84`] and a
-//!    datum shift found by [`shifts_to_wgs84`]. Parsed WKT1 uses the same [`Crs`] types, so
-//!    WKT1 -> WKT2 / PROJJSON / PROJ string conversion works the same way.
+//!    datum shift found by [`shifts_to_wgs84`]. Parsed WKT1 uses the same [`Crs`]
+//!    types, so WKT1 -> WKT2 / PROJJSON / PROJ string conversion works the same
+//!    way.
 //!
 //! # Crate structure
 //!

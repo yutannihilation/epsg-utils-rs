@@ -214,16 +214,14 @@ fn build_table(
     let mut unresolved = 0usize;
     let mut ambiguous = 0usize;
     for (esri_name, codes) in &by_name {
-        if codes.len() > 1 {
-            ambiguous += 1;
-            continue;
+        match codes.as_slice() {
+            [] => unresolved += 1,
+            [code] => {
+                let official = &names[code];
+                writeln!(out, "    ({esri_name:?}, {official:?}, {code}),").unwrap();
+            }
+            _ => ambiguous += 1,
         }
-        let Some(code) = codes.first() else {
-            unresolved += 1;
-            continue;
-        };
-        let official = &names[code];
-        writeln!(out, "    ({esri_name:?}, {official:?}, {code}),").unwrap();
     }
     let kept = by_name.len() - unresolved - ambiguous;
     println!(
