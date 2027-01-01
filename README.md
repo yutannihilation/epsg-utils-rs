@@ -138,7 +138,9 @@ not supported).
 
 The EPSG Dataset is owned by the [International Association of Oil & Gas
 Producers (IOGP)](https://www.iogp.org/). The source definitions included in
-this crate were downloaded from <https://epsg.org/download-dataset.html>.
+this crate were downloaded from <https://epsg.org/download-dataset.html>. See
+[generate-definitions](https://github.com/yutannihilation/epsg-utils-rs/tree/main/generate-definitions)
+for how to update them to a new version.
 
 ## Tables and rules from PROJ
 

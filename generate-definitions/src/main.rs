@@ -4,14 +4,7 @@
 //! - `src/datum_shifts/datum_shifts.bin`, the transformations to WGS 84, from the
 //!   PostgreSQL scripts. The WKT2 files do not have their areas.
 //!
-//! Download both from <https://epsg.org/download-dataset.html>, in the same
-//! version, and unpack them to [`WKT_DIR`] and [`SQL_DIR`]. Then run this from the
-//! repository root:
-//!
-//! ```sh
-//! cargo run -p generate-definitions --release
-//! ```
-//!
+//! See `generate-definitions/README.md` for how to update them to a new version.
 //! The formats are documented in `src/definitions/store.rs` and
 //! `src/datum_shifts/table.rs`.
 
