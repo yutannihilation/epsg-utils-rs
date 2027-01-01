@@ -7,8 +7,8 @@
 //!
 //! The file is one raw DEFLATE stream of UTF-8 text. Each line is one column,
 //! with its values separated by tabs; values of a kind compress better next to
-//! each other. First come the columns of the shifts, in ascending order of the
-//! datum and then of their own code:
+//! each other. The shifts are in ascending order of the datum and then of their
+//! own code. The columns are:
 //!
 //! ```text
 //! the EPSG code of the datum
@@ -16,13 +16,7 @@
 //! the name
 //! dx, dy, dz, rx, ry, rz, ds (seven lines)
 //! the accuracy, empty if unknown
-//! the area, as an index in the columns below
-//! ```
-//!
-//! and then those of the distinct areas:
-//!
-//! ```text
-//! the name
+//! the name of the area
 //! west, south, east, north (four lines)
 //! ```
 
@@ -61,7 +55,7 @@ pub struct DatumShift {
 /// The inflated table.
 pub(crate) struct Table {
     /// Each shift with the EPSG code of its datum, which is ascending.
-    shifts: Vec<(i32, DatumShift)>,
+    pub(crate) shifts: Vec<(i32, DatumShift)>,
 }
 
 impl Table {
@@ -81,21 +75,20 @@ impl Table {
         let mut column = || columns.next().expect("the table has all columns");
         let (datums, mut codes, mut names) = (column(), column(), column());
         let mut towgs84: [_; 7] = std::array::from_fn(|_| column());
-        let (mut accuracies, mut areas) = (column(), column());
-        let area_names: Vec<&str> = column().collect();
-        let bounds: [Vec<f64>; 4] = std::array::from_fn(|_| column().map(parse).collect());
+        let (mut accuracies, mut area_names) = (column(), column());
+        let mut bounds: [_; 4] = std::array::from_fn(|_| column());
 
         let shifts = datums
             .map(|datum| {
                 let accuracy = next(&mut accuracies);
-                let area: usize = parse(next(&mut areas));
-                let [west, south, east, north] = bounds.each_ref().map(|bound| bound[area]);
+                let [west, south, east, north] =
+                    bounds.each_mut().map(|values| parse(next(values)));
                 let shift = DatumShift {
                     code: parse(next(&mut codes)),
                     name: next(&mut names).to_string(),
                     towgs84: towgs84.each_mut().map(|values| parse(next(values))),
                     accuracy: (!accuracy.is_empty()).then(|| parse(accuracy)),
-                    area_name: area_names[area].to_string(),
+                    area_name: next(&mut area_names).to_string(),
                     west,
                     south,
                     east,
@@ -114,12 +107,6 @@ impl Table {
             .iter()
             .take_while(move |(datum, _)| *datum == code)
             .map(|(_, shift)| shift)
-    }
-
-    /// Every shift with the EPSG code of its datum.
-    #[allow(dead_code)] // for the tests and generate-definitions
-    pub(crate) fn shifts(&self) -> &[(i32, DatumShift)] {
-        &self.shifts
     }
 }
 

@@ -11,13 +11,15 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::num::NonZeroU64;
 use std::path::Path;
 
 // The reader of the crate itself, to check the generated file with.
 #[path = "../../src/definitions/store.rs"]
 mod store;
 
+mod deflate;
+
+use deflate::deflate;
 use store::{
     ATOM_END, EPSG_ID, INLINE, NEXT_QUOTED, NEXT_RAW, OWN_ID, QUOTED, RAW, SHARED, Store, TAG_BITS,
 };
@@ -79,14 +81,7 @@ fn main() {
     );
 
     let data = encode(&entries);
-    // Zopfli writes an ordinary DEFLATE stream, about 6% smaller than flate2's
-    // best. More iterations than this do not make it smaller.
-    let options = zopfli::Options {
-        iteration_count: NonZeroU64::new(5).unwrap(),
-        ..Default::default()
-    };
-    let mut deflated = Vec::new();
-    zopfli::compress(options, zopfli::Format::Deflate, &data[..], &mut deflated).unwrap();
+    let deflated = deflate(&data, 5);
 
     // The reader must give back every definition byte for byte.
     let store = Store::new(&deflated);

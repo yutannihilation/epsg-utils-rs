@@ -31,7 +31,7 @@
 //! # Features
 //!
 //! - **`definitions`** (enabled by default) -- embeds the definitions of all
-//!   supported EPSG codes (about 170 KB) and the datum shifts (about 26 KB),
+//!   supported EPSG codes (about 170 KB) and the datum shifts (about 27 KB),
 //!   enabling [`epsg_to_wkt2`], [`epsg_to_projjson`], [`parse_geokeys`], and
 //!   [`shifts_to_wgs84`]. The definitions are stored in
 //!   a compact form, so these functions build their result on each lookup.

@@ -501,27 +501,16 @@ struct DatumInfo<'a> {
 
 impl<'a> DatumInfo<'a> {
     fn new(datum: &'a Datum, angle_unit: Option<&'a Unit>) -> Result<Self, ProjStringError> {
-        match datum {
-            Datum::ReferenceFrame(frame) => Ok(DatumInfo {
-                name: &frame.name,
-                identifiers: &frame.identifiers,
-                ellipsoid: &frame.ellipsoid,
-                prime_meridian: frame.prime_meridian.as_ref(),
-                angle_unit,
-            }),
-            Datum::Ensemble(ensemble) => Ok(DatumInfo {
-                name: &ensemble.name,
-                identifiers: &ensemble.identifiers,
-                ellipsoid: ensemble
-                    .ellipsoid
-                    .as_ref()
-                    .ok_or(ProjStringError::UnsupportedCrs {
-                        reason: "a geodetic datum ensemble without an ellipsoid",
-                    })?,
-                prime_meridian: ensemble.prime_meridian.as_ref(),
-                angle_unit,
-            }),
-        }
+        let (identifiers, ellipsoid, prime_meridian) = datum.parts();
+        Ok(DatumInfo {
+            name: datum.name(),
+            identifiers,
+            ellipsoid: ellipsoid.ok_or(ProjStringError::UnsupportedCrs {
+                reason: "a geodetic datum ensemble without an ellipsoid",
+            })?,
+            prime_meridian,
+            angle_unit,
+        })
     }
 
     /// The semi-major axis in metres.

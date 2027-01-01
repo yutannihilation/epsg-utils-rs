@@ -217,7 +217,7 @@ fn from_geokeys_with_a_datum_code() {
 
 #[test]
 fn table_is_sound() {
-    let shifts = TABLE.shifts();
+    let shifts = &TABLE.shifts;
     assert_eq!(shifts.len(), 839);
     assert!(shifts.is_sorted_by_key(|(datum, shift)| (*datum, shift.code)));
     for (datum, shift) in shifts {

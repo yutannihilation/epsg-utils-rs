@@ -14,12 +14,16 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::num::NonZeroU64;
+use std::str::FromStr;
 
 // The reader of the crate itself, to check the generated file with.
 #[path = "../../../src/datum_shifts/table.rs"]
 mod table;
 
+#[path = "../deflate.rs"]
+mod deflate;
+
+use deflate::deflate;
 use table::Table;
 
 const INPUT: &str = "generate-definitions/data-raw/datum_shifts.tsv";
@@ -40,6 +44,21 @@ impl<'a> Row<'a> {
         self.0[column]
     }
 
+    fn parse<T: FromStr>(&self, column: &str) -> T {
+        let text = self.text(column);
+        text.parse()
+            .unwrap_or_else(|_| panic!("{column} is not a number: {text:?}"))
+    }
+
+    /// The accuracy in metres, if known.
+    fn accuracy(&self) -> Option<f64> {
+        (!self.text("accuracy").is_empty()).then(|| self.parse("accuracy"))
+    }
+
+    fn bounds(&self) -> [f64; 4] {
+        ["west", "south", "east", "north"].map(|column| self.parse(column))
+    }
+
     /// The values of some columns, converted from the unit in column `unit`.
     fn values<const N: usize>(&self, columns: [&str; N], unit: &str) -> [f64; N] {
         let factor = match self.text(unit) {
@@ -54,7 +73,7 @@ impl<'a> Row<'a> {
             "9113" => 0.324,
             other => panic!("unknown unit {other}"),
         };
-        columns.map(|column| self.text(column).parse::<f64>().unwrap() * factor)
+        columns.map(|column| self.parse::<f64>(column) * factor)
     }
 
     /// The parameters of `+towgs84`, or `None` if it cannot express the
@@ -69,14 +88,12 @@ impl<'a> Row<'a> {
 
         let rotation = self.values(["rx", "ry", "rz"], "rotation_unit");
         let [ds] = self.values(["scale"], "scale_unit");
-        let (rotation, has_pivot) = match method {
-            // Position Vector
-            "9606" => (rotation, false),
-            // Coordinate Frame rotation: the axes turn, not the points
-            "9607" => (rotation.map(|r| -r), false),
-            // Molodensky-Badekas, in the conventions of the two above
-            "1063" => (rotation, true),
-            "9636" => (rotation.map(|r| -r), true),
+        let rotation = match method {
+            // Position Vector, and Molodensky-Badekas in the same convention
+            "9606" | "1063" => rotation,
+            // Coordinate Frame rotation, and Molodensky-Badekas in the same
+            // convention: the axes turn, not the points
+            "9607" | "9636" => rotation.map(|r| -r),
             // Coordinate Frame rotation with the full matrix. `+towgs84` is
             // the approximation for small angles, which is off by 9 m for
             // Saba, 2 m for Sint Eustatius, and 5 cm for Bonaire.
@@ -84,7 +101,8 @@ impl<'a> Row<'a> {
             other => panic!("unknown method {other}"),
         };
         let mut translation = [dx, dy, dz];
-        if has_pivot {
+        // Molodensky-Badekas rotates around a pivot point.
+        if matches!(method, "1063" | "9636") {
             // T + P + M (X - P) = (T + P - M P) + M X
             let pivot = self.values(["px", "py", "pz"], "pivot_unit");
             let turned = rotate_and_scale(rotation, ds, pivot);
@@ -121,110 +139,63 @@ fn main() {
     let input = fs::read_to_string(INPUT).unwrap_or_else(|e| panic!("Failed to read {INPUT}: {e}"));
     let mut lines = input.lines().filter(|line| !line.starts_with('#'));
     let header: Vec<&str> = lines.next().expect("a header").split('\t').collect();
-    let mut rows: Vec<Row> = lines
-        .map(|line| {
-            let values: Vec<&str> = line.split('\t').collect();
-            assert_eq!(values.len(), header.len(), "{line}");
-            Row(header.iter().copied().zip(values).collect())
-        })
-        .collect();
-    let code = |row: &Row, column| row.text(column).parse::<i32>().unwrap();
-    rows.sort_by_key(|row| (code(row, "datum"), code(row, "code")));
 
-    // The columns of the shifts: datum, code, name, seven parameters,
-    // accuracy, and area.
-    let mut shifts: [Vec<String>; 12] = Default::default();
-    // The columns of the areas: name and four bounds.
-    let mut areas: [Vec<String>; 5] = Default::default();
-    let mut area_ids: HashMap<[String; 5], usize> = HashMap::new();
-    for row in &rows {
-        let Some(towgs84) = row.towgs84() else {
-            println!("  skipping {} {}", row.text("code"), row.text("name"));
-            continue;
-        };
-        let number = |column| format_number(row.text(column).parse().unwrap());
-
-        let area = [
-            row.text("area").to_string(),
-            number("west"),
-            number("south"),
-            number("east"),
-            number("north"),
-        ];
-        let next_id = area_ids.len();
-        let area_id = *area_ids.entry(area.clone()).or_insert(next_id);
-        if area_id == next_id {
-            for (column, value) in areas.iter_mut().zip(area) {
-                column.push(value);
-            }
+    // The input is in the order that the table needs: by datum, then by code.
+    let mut shifts: Vec<(Row, [f64; 7])> = Vec::new();
+    for line in lines {
+        let values: Vec<&str> = line.split('\t').collect();
+        assert_eq!(values.len(), header.len(), "{line}");
+        let row = Row(header.iter().copied().zip(values).collect());
+        match row.towgs84() {
+            Some(towgs84) => shifts.push((row, towgs84)),
+            None => println!("  skipping {} {}", row.text("code"), row.text("name")),
         }
+    }
 
-        let accuracy = match row.text("accuracy") {
-            "" => String::new(),
-            _ => number("accuracy"),
-        };
+    let mut columns: [Vec<String>; 16] = Default::default();
+    for (row, towgs84) in &shifts {
+        let accuracy = row.accuracy().map(format_number).unwrap_or_default();
         let values = ["datum", "code", "name"]
             .map(|column| row.text(column).to_string())
             .into_iter()
             .chain(towgs84.map(format_number))
-            .chain([accuracy, area_id.to_string()]);
-        for (column, value) in shifts.iter_mut().zip(values) {
+            .chain([accuracy, row.text("area").to_string()])
+            .chain(row.bounds().map(format_number));
+        for (column, value) in columns.iter_mut().zip(values) {
             column.push(value);
         }
     }
+    let text = columns.map(|column| column.join("\t")).join("\n");
+    let deflated = deflate(text.as_bytes(), 15);
 
-    let columns: Vec<String> = (shifts.iter().chain(&areas))
-        .map(|column| column.join("\t"))
-        .collect();
-    let text = columns.join("\n");
-    let options = zopfli::Options {
-        iteration_count: NonZeroU64::new(15).unwrap(),
-        ..Default::default()
-    };
-    let mut deflated = Vec::new();
-    zopfli::compress(
-        options,
-        zopfli::Format::Deflate,
-        text.as_bytes(),
-        &mut deflated,
-    )
-    .unwrap();
-
-    check(&Table::new(&deflated), &rows);
+    check(&Table::new(&deflated), &shifts);
     fs::write(OUTPUT, &deflated).unwrap();
     println!(
-        "Generated {OUTPUT}: {} transformations, {} areas, {} bytes -> {} bytes deflated",
-        shifts[0].len(),
-        areas[0].len(),
+        "Generated {OUTPUT}: {} transformations, {} bytes -> {} bytes deflated",
+        shifts.len(),
         text.len(),
         deflated.len(),
     );
 }
 
 /// Check that the reader gives back every transformation.
-fn check(table: &Table, rows: &[Row]) {
-    let mut expected = 0;
-    for row in rows {
-        let Some(towgs84) = row.towgs84() else {
-            continue;
-        };
-        expected += 1;
-        let number = |column| row.text(column).parse::<f64>().unwrap();
-        let code = number("code") as i32;
+fn check(table: &Table, expected: &[(Row, [f64; 7])]) {
+    assert_eq!(table.shifts.len(), expected.len());
+    for (row, towgs84) in expected {
+        let code: i32 = row.parse("code");
         let shift = table
-            .of_datum(number("datum") as i32)
+            .of_datum(row.parse("datum"))
             .find(|shift| shift.code == code)
             .unwrap_or_else(|| panic!("EPSG:{code} is missing"));
         assert_eq!(shift.name, row.text("name"));
-        assert_eq!(shift.accuracy, row.text("accuracy").parse().ok());
+        assert_eq!(shift.accuracy, row.accuracy());
         assert_eq!(shift.area_name, row.text("area"));
         assert_eq!(
             [shift.west, shift.south, shift.east, shift.north],
-            ["west", "south", "east", "north"].map(number),
+            row.bounds()
         );
         for (actual, expected) in shift.towgs84.iter().zip(towgs84) {
             assert!((actual - expected).abs() <= 1e-9, "EPSG:{code}");
         }
     }
-    assert_eq!(table.shifts().len(), expected);
 }

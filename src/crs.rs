@@ -570,7 +570,6 @@ pub enum Datum {
     Ensemble(DatumEnsemble),
 }
 
-#[cfg(feature = "definitions")]
 impl Datum {
     /// The name, which both kinds of datum have.
     pub(crate) fn name(&self) -> &str {

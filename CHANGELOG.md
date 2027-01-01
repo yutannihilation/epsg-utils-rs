@@ -40,7 +40,7 @@
   the datum of a CRS to WGS 84 as `DatumShift`s: the parameters in the
   convention of `+towgs84`, the accuracy, and the area. A datum can have several,
   and choosing one is up to the caller. The table has 839 transformations for
-  399 datums from the EPSG Dataset v13.108, and adds 26 KB of embedded data. Each
+  399 datums from the EPSG Dataset v13.108, and adds 27 KB of embedded data. Each
   was checked to move coordinates as PROJ 9.9.1 does. It has no grid files, and
   not the three transformations with a full rotation matrix, which `+towgs84`
   only approximates (Saba, Sint Eustatius, and Bonaire). It needs the `definitions` feature (#30).
