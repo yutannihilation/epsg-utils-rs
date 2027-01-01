@@ -169,6 +169,25 @@ fn normalize_datum_name(
     (underscores_to_spaces(stripped), None)
 }
 
+/// Like [`normalize_datum_name`], for a geodetic datum. Some names also stand
+/// for a deprecated datum, mostly on another ellipsoid. They are only taken for
+/// the current one if `ellipsoid` is exactly that of the current one: GRS 1980
+/// and WGS 84, for example, hardly differ.
+fn normalize_geodetic_datum_name(name: &str, ellipsoid: &Ellipsoid) -> (String, Option<i32>) {
+    let (official, code) = normalize_datum_name(aliases::GEODETIC_DATUM_ALIASES, name);
+    let is_other_datum = (aliases::DATUMS_WITH_SHARED_NAMES.iter())
+        .find(|(shared, _, _)| Some(*shared) == code)
+        .is_some_and(|(_, semi_major_axis, inverse_flattening)| {
+            (ellipsoid.semi_major_axis - semi_major_axis).abs() > 1e-3
+                || (ellipsoid.inverse_flattening - inverse_flattening).abs() > 1e-7
+        });
+    if is_other_datum {
+        let stripped = name.strip_prefix("D_").unwrap_or(name);
+        return (underscores_to_spaces(stripped), None);
+    }
+    (official, code)
+}
+
 fn normalize_ellipsoid_name(name: &str) -> (String, Option<i32>) {
     if let Some((official, code)) = alias_lookup(aliases::ELLIPSOID_ALIASES, name) {
         return (official, Some(code));
@@ -575,7 +594,7 @@ fn parse_datum(p: &mut Parser, lossy: bool) -> Result<GeodeticReferenceFrame, Pa
                 pos: p.pos(),
             }),
         })?;
-        let (name, code) = normalize_datum_name(aliases::GEODETIC_DATUM_ALIASES, &raw_name);
+        let (name, code) = normalize_geodetic_datum_name(&raw_name, &ellipsoid);
         let name = strip_ensemble_suffix(&name).to_string();
         if identifiers.is_empty()
             && let Some(code) = code

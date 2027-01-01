@@ -2254,6 +2254,20 @@ pub(crate) static UNIT_ALIASES: &[(&str, &str, i32)] = &[
     ("Yard_Sears", "British yard (Sears 1922)", 9040),
 ];
 
+/// The datums in [`GEODETIC_DATUM_ALIASES`] whose ESRI name also stands for a
+/// deprecated datum: the EPSG code, the semi-major axis in metres, and the
+/// inverse flattening.
+pub(crate) static DATUMS_WITH_SHARED_NAMES: &[(i32, f64, f64)] = &[
+    (1064, 6378137.0, 298.257222101),
+    (1114, 6378137.0, 298.257223563),
+    (1115, 6378137.0, 298.257223563),
+    (1359, 6378273.0, 298.279411123061),
+    (1421, 6378137.0, 298.257222101),
+    (6197, 6378249.145, 293.465),
+    (6618, 6378160.0, 298.25),
+    (6698, 6378388.0, 297.0),
+];
+
 pub(crate) static DATA_METHOD_NAME_CODES: &[(&str, i32)] = &[
     ("Popular Visualisation Pseudo Mercator", 1024),
     ("Lambert Azimuthal Equal Area (Spherical)", 1027),

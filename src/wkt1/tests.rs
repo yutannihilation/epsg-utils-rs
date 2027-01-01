@@ -603,6 +603,52 @@ fn datum_name_heuristic_without_alias_hit() {
     assert!(rf.identifiers.is_empty());
 }
 
+/// ESRI gives some names to a deprecated datum as well. Only the ellipsoid tells
+/// which one it is, and the deprecated one must not get the code of the other.
+#[test]
+fn datum_name_shared_with_a_deprecated_datum() {
+    let datum = |name: &str, spheroid: &str| {
+        let input = format!(
+            r#"GEOGCS["any",DATUM["{name}",SPHEROID["any",{spheroid}]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]"#
+        );
+        let Crs::GeogCrs(crs) = parse_wkt1(&input).unwrap() else {
+            panic!("expected GeogCrs");
+        };
+        let (identifiers, _, _) = crs.datum.parts();
+        (crs.datum.name().to_string(), identifiers.to_vec())
+    };
+    for (name, current, code, deprecated) in [
+        // Clarke 1880 (RGS) and (IGN)
+        (
+            "D_Garoua",
+            "6378249.145,293.465",
+            6197,
+            "6378249.2,293.4660212936265",
+        ),
+        // GRS 1967 Modified and GRS 1967
+        (
+            "D_South_American_1969",
+            "6378160.0,298.25",
+            6618,
+            "6378160.0,298.247167427",
+        ),
+        // WGS 84 and GRS 1980, which are 0.1 mm apart
+        (
+            "Israel_Geodetic_Datum_2005",
+            "6378137.0,298.257223563",
+            1114,
+            "6378137.0,298.257222101",
+        ),
+    ] {
+        assert_eq!(datum(name, current).1, [Identifier::epsg(code)], "{name}");
+        let plain = name.strip_prefix("D_").unwrap_or(name).replace('_', " ");
+        assert_eq!(datum(name, deprecated), (plain, vec![]));
+    }
+    // Rounded
+    let (_, identifiers) = datum("D_Greenland_1996", "6378137,298.2572221");
+    assert_eq!(identifiers, [Identifier::epsg(1421)]);
+}
+
 #[test]
 fn wkt2_roundtrip_all_fixtures() {
     for (name, fixture) in [

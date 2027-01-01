@@ -59,6 +59,8 @@ const GREENLAND_1996_ENSEMBLE: i32 = 1421;
 #[derive(Default)]
 struct NameMaps {
     geodetic_datum: BTreeMap<i32, String>,
+    /// The semi-major axis and the inverse flattening of each geodetic datum.
+    datum_ellipsoid: BTreeMap<i32, (f64, f64)>,
     vertical_datum: BTreeMap<i32, String>,
     ellipsoid: BTreeMap<i32, String>,
     unit: BTreeMap<i32, String>,
@@ -100,6 +102,7 @@ impl NameMaps {
                     self.geodetic_datum
                         .entry(code)
                         .or_insert_with(|| rf.name.clone());
+                    self.note_datum_ellipsoid(code, &rf.ellipsoid);
                 }
                 self.note_ellipsoid(&rf.ellipsoid);
             }
@@ -108,12 +111,22 @@ impl NameMaps {
                     self.geodetic_datum
                         .entry(code)
                         .or_insert_with(|| e.name.clone());
+                    if let Some(el) = &e.ellipsoid {
+                        self.note_datum_ellipsoid(code, el);
+                    }
                 }
                 if let Some(el) = &e.ellipsoid {
                     self.note_ellipsoid(el);
                 }
             }
         }
+    }
+
+    fn note_datum_ellipsoid(&mut self, datum: i32, e: &Ellipsoid) {
+        let metres = e.unit.as_ref().and_then(|unit| unit.conversion_factor);
+        let semi_major_axis = e.semi_major_axis * metres.unwrap_or(1.0);
+        self.datum_ellipsoid
+            .insert(datum, (semi_major_axis, e.inverse_flattening));
     }
 
     fn note_vertical_datum(&mut self, d: &VerticalDatum) {
@@ -231,6 +244,17 @@ fn build_table(
     (out, kept, unresolved + ambiguous)
 }
 
+/// The embedded datums with an ESRI name that also stands for a datum that is not
+/// embedded, and so deprecated. Only the ellipsoid can tell which one is meant.
+fn datums_with_shared_names(rows: &[(String, i32)], names: &NameMaps) -> BTreeMap<i32, (f64, f64)> {
+    let is_embedded = |code: &i32| names.geodetic_datum.contains_key(code);
+    rows.iter()
+        .filter(|(_, code)| is_embedded(code))
+        .filter(|(name, _)| (rows.iter()).any(|(other, code)| other == name && !is_embedded(code)))
+        .map(|(_, code)| (*code, names.datum_ellipsoid[code]))
+        .collect()
+}
+
 fn main() {
     let sql = fs::read_to_string("generate-definitions/data-raw/esri.sql")
         .expect("Failed to read generate-definitions/data-raw/esri.sql");
@@ -331,6 +355,25 @@ fn main() {
         )
         .unwrap();
     }
+
+    let shared = datums_with_shared_names(&rows["geodetic_datum"], &names);
+    println!("DATUMS_WITH_SHARED_NAMES: {} entries", shared.len());
+    writeln!(
+        out,
+        "/// The datums in [`GEODETIC_DATUM_ALIASES`] whose ESRI name also stands for a\n\
+         /// deprecated datum: the EPSG code, the semi-major axis in metres, and the\n\
+         /// inverse flattening.\n\
+         pub(crate) static DATUMS_WITH_SHARED_NAMES: &[(i32, f64, f64)] = &["
+    )
+    .unwrap();
+    for (code, (semi_major_axis, inverse_flattening)) in &shared {
+        writeln!(
+            out,
+            "    ({code}, {semi_major_axis:?}, {inverse_flattening:?}),"
+        )
+        .unwrap();
+    }
+    writeln!(out, "];\n").unwrap();
 
     // Method and parameter (name, code) pairs from the embedded definitions,
     // complementing the PROJ-derived name-code lists for methods that only
