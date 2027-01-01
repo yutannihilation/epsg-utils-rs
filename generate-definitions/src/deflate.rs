@@ -1,4 +1,4 @@
-//! Compression of the embedded files. Shared by the binaries of this package.
+//! Compression of the embedded files.
 
 use std::num::NonZeroU64;
 

@@ -17,7 +17,7 @@ use crate::sql::{Database, Row};
 #[path = "../../src/datum_shifts/table.rs"]
 mod table;
 
-use table::{DatumShift, Table};
+use table::{DatumShift, WGS84};
 
 const OUTPUT: &str = "src/datum_shifts/datum_shifts.bin";
 
@@ -25,9 +25,6 @@ const OPERATIONS: &str = "epsg_coordoperation";
 const PARAMETERS: &str = "epsg_coordoperationparamvalue";
 const USAGES: &str = "epsg_usage";
 const EXTENTS: &str = "epsg_extent";
-
-/// The datum (ensemble) of WGS 84.
-const WGS84: i32 = 6326;
 
 /// Radians per arc-second.
 const ARC_SECOND: f64 = std::f64::consts::PI / 180.0 / 3600.0;
@@ -67,13 +64,11 @@ pub(crate) fn read(directory: &Path, datums: &HashMap<i32, i32>) -> Vec<(i32, Da
             let code = row.get(column)?.parse::<i32>().ok()?;
             datums.get(&code).copied()
         };
-        let Some(datum) = datum_of("source_crs_code") else {
+        let (Some(datum), Some(WGS84)) = (datum_of("source_crs_code"), datum_of("target_crs_code"))
+        else {
             continue;
         };
-        if datum_of("target_crs_code") != Some(WGS84)
-            || datum == WGS84
-            || row.number::<i32>("deprecated") != 0
-        {
+        if datum == WGS84 || row.number::<i32>("deprecated") != 0 {
             continue;
         }
         let code: i32 = row.number("coord_op_code");
@@ -210,15 +205,10 @@ pub(crate) fn write(shifts: &[(i32, DatumShift)]) {
     let deflated = deflate(text.as_bytes(), 15);
 
     // The reader must give back every transformation.
-    let table = Table::new(&deflated);
-    assert_eq!(table.shifts.len(), shifts.len());
-    for (datum, shift) in shifts {
-        assert!(
-            table.of_datum(*datum).any(|found| found == shift),
-            "EPSG:{} does not come back unchanged",
-            shift.code
-        );
-    }
+    assert!(
+        table::read(&deflated) == shifts,
+        "the transformations do not come back unchanged"
+    );
     fs::write(OUTPUT, &deflated).unwrap();
     println!(
         "Generated {OUTPUT}: {} transformations, {} bytes -> {} bytes deflated",

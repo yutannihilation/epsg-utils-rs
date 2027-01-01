@@ -62,24 +62,20 @@ impl Database {
         // The file with the rows can come before the one with the columns.
         let tokens = tokenize(script);
         let statements: Vec<&[Token]> = tokens.split(|t| *t == Token::Symbol(';')).collect();
-        let mut columns: HashMap<&str, Vec<String>> = HashMap::new();
-        for statement in &statements {
-            if let Some((name, rest)) = after_keywords(statement, &["CREATE", "TABLE"])
-                && let Some(table) = tables.iter().find(|table| **table == name)
-            {
-                columns.insert(table, created_columns(rest));
-            }
-        }
+        let of_tables = |keywords| {
+            statements.iter().filter_map(move |statement| {
+                let (name, rest) = after_keywords(statement, keywords)?;
+                let table = tables.iter().find(|table| **table == name)?;
+                Some((*table, rest))
+            })
+        };
+        let columns: HashMap<&str, Vec<String>> = of_tables(["CREATE", "TABLE"])
+            .map(|(table, rest)| (table, created_columns(rest)))
+            .collect();
         let mut rows: HashMap<&'static str, Vec<Row>> = HashMap::new();
-        for statement in &statements {
-            if let Some((name, rest)) = after_keywords(statement, &["INSERT", "INTO"])
-                && let Some(table) = tables.iter().find(|table| **table == name)
-            {
-                let columns = columns.get(table).map(Vec::as_slice);
-                rows.entry(table)
-                    .or_default()
-                    .extend(inserted_rows(columns, rest));
-            }
+        for (table, rest) in of_tables(["INSERT", "INTO"]) {
+            let columns = columns.get(table).map(Vec::as_slice);
+            (rows.entry(table).or_default()).extend(inserted_rows(columns, rest));
         }
         for table in tables {
             assert!(
@@ -95,7 +91,7 @@ impl Database {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, PartialEq)]
 enum Token {
     /// A keyword, a name, or a number.
     Word(String),
@@ -155,15 +151,15 @@ fn tokenize(sql: &str) -> Vec<Token> {
     tokens
 }
 
-/// The table name after some keywords, and the tokens after that.
-fn after_keywords<'a>(statement: &'a [Token], keywords: &[&str]) -> Option<(String, &'a [Token])> {
-    let (start, rest) = statement.split_at_checked(keywords.len())?;
-    let matches = start
-        .iter()
-        .zip(keywords)
-        .all(|(token, k)| token.is_keyword(k));
-    let (name, rest) = rest.split_first()?;
-    (matches && matches!(name, Token::Word(_))).then(|| (name.name(), rest))
+/// The table name after two keywords, and the tokens after that.
+fn after_keywords<'a>(
+    statement: &'a [Token],
+    keywords: [&str; 2],
+) -> Option<(String, &'a [Token])> {
+    let [first, second, name @ Token::Word(_), rest @ ..] = statement else {
+        return None;
+    };
+    (first.is_keyword(keywords[0]) && second.is_keyword(keywords[1])).then(|| (name.name(), rest))
 }
 
 /// Split a parenthesized list at its commas. Returns the tokens after it, too.
