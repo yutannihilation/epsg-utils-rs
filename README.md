@@ -8,7 +8,7 @@ epsg-utils
 This crate provides three main capabilities:
 
 1. **EPSG lookup** -- look up the WKT2 or PROJJSON representation of a CRS by its EPSG code.
-2. **Parsing** -- parse OGC WKT2 strings, WKT1 strings (GDAL and ESRI dialects), or PROJJSON strings into structured Rust types.
+2. **Parsing** -- parse OGC WKT2 strings, WKT1 strings (GDAL and ESRI dialects), PROJJSON strings, or the GeoKeys of a GeoTIFF into structured Rust types.
 3. **Conversion** -- convert between WKT2 and PROJJSON (and from WKT1 to either), or write a PROJ string from any of them.
 
 ## Examples
@@ -73,6 +73,21 @@ PROJ.
 let crs = epsg_utils::parse_projjson(&projjson).unwrap();
 assert_eq!(crs.name, "JGD2024 / Japan Plane Rectangular CS X");
 ```
+
+### Parse GeoTIFF GeoKeys
+
+```rust
+// The values of the TIFF tags 34735, 34736, and 34737. Reading them from the
+// file is up to you. This requires the "definitions" feature.
+let crs = epsg_utils::parse_geokeys(&directory, &doubles, &ascii).unwrap();
+```
+
+This also reads a projection that has no EPSG code, if its method is Transverse
+Mercator, American Polyconic, Lambert Conic Conformal (1SP or 2SP), Albers Equal
+Area, or Mercator. Any other method is an error, and so is a projection that
+cannot be read completely, or a key that contradicts the EPSG code of the CRS
+or of the datum.
+Vertical keys are ignored.
 
 ### Convert between WKT2 and PROJJSON
 
@@ -143,6 +158,7 @@ Their copyright notices and license texts are in
 
 ## References
 
+- OGC GeoTIFF 1.1: https://docs.ogc.org/is/19-008r4/19-008r4.html
 - OGC WKT2: https://www.ogc.org/standards/wkt-crs/
 - PROJJSON: https://proj.org/en/stable/specifications/projjson.html
   - v0.7: https://proj.org/en/latest/schemas/v0.7/projjson.schema.json

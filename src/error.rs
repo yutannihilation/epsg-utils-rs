@@ -61,6 +61,23 @@ pub enum ParseError {
         parent: String,
         pos: usize,
     },
+    /// The GeoKey directory is malformed: it is truncated, a key occurs twice,
+    /// or an entry points outside of the tag that should hold its value or to
+    /// the wrong tag.
+    InvalidGeoKeys {
+        message: String,
+    },
+    /// A GeoKey that this crate requires in order to build a complete
+    /// [`crate::Crs`] is absent.
+    MissingGeoKey {
+        key: u16,
+    },
+    /// A GeoKey with a value that this crate does not support, e.g. an unknown
+    /// projection method or unit, or one that contradicts another key.
+    UnsupportedGeoKeyValue {
+        key: u16,
+        value: f64,
+    },
 }
 
 impl std::fmt::Display for ParseError {
@@ -135,6 +152,15 @@ impl std::fmt::Display for ParseError {
                     f,
                     "unknown parameter '{name}' for projection method '{method}'"
                 )
+            }
+            ParseError::InvalidGeoKeys { message } => {
+                write!(f, "invalid GeoKeys: {message}")
+            }
+            ParseError::MissingGeoKey { key } => {
+                write!(f, "required GeoKey {key} is missing")
+            }
+            ParseError::UnsupportedGeoKeyValue { key, value } => {
+                write!(f, "unsupported value {value} for GeoKey {key}")
             }
         }
     }

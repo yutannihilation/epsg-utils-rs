@@ -31,6 +31,11 @@
   vertical CRS on its own and for projection methods PROJ has no equivalent
   of. The rules and tables are ported from
   [PROJ](https://github.com/OSGeo/PROJ) (MIT).
+- **GeoTIFF GeoKeys**: `parse_geokeys()` reads the CRS of a GeoTIFF from the
+  values of its tags 34735, 34736, and 34737, including a projection that has no
+  EPSG code (Transverse Mercator, American Polyconic, Lambert Conic Conformal,
+  Albers Equal Area, and Mercator). What it cannot read is an error, never a
+  simpler CRS. It needs the `definitions` feature (#28).
 - The crate's license is now `MIT AND Apache-2.0`, because the ESRI aliases are
   under Apache 2.0. The code itself stays MIT. See `THIRD-PARTY-LICENSES.txt`.
 
@@ -61,10 +66,10 @@
 - `GeogCrs`, `GeodCrs` and `BaseGeodeticCrs` have a new public field,
   `defining_transformations`. Code that builds these structs with a struct
   literal needs to set it (an empty `Vec` keeps the old behaviour).
-- `ParseError` has six new variants (emitted only by the WKT1 parser). The
-  enum is not `#[non_exhaustive]`, so exhaustive `match`es on `ParseError`
-  need new arms even if you never call `parse_wkt1()`; code using a `_` arm
-  or `Display` is unaffected.
+- `ParseError` has nine new variants (six emitted only by the WKT1 parser, three
+  only by `parse_geokeys()`). The enum is not `#[non_exhaustive]`, so exhaustive
+  `match`es on `ParseError` need new arms even if you never call these
+  functions; code using a `_` arm or `Display` is unaffected.
 - `epsg_to_wkt2()` now returns `String` instead of `&'static str`. The
   definitions are no longer embedded as compressed text but as a deduplicated
   tree (each distinct WKT2 node is stored once), and the WKT2 string is built

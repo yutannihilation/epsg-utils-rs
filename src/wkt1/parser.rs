@@ -118,7 +118,7 @@ fn underscores_to_spaces(s: &str) -> String {
 /// writes the name without the suffix (`WGS_1984`), so drop it, keeping the
 /// EPSG code that records which object the input referred to. Vertical datums
 /// do keep it (`VERT_DATUM["British Isles height ensemble",...]`).
-fn strip_ensemble_suffix(name: &str) -> &str {
+pub(crate) fn strip_ensemble_suffix(name: &str) -> &str {
     name.strip_suffix(" ensemble").unwrap_or(name)
 }
 
@@ -220,42 +220,8 @@ fn normalize_geogcs_name(name: &str) -> String {
 }
 
 // ---------------------------------------------------------------------------
-// Small constructors
+// Axes
 // ---------------------------------------------------------------------------
-
-fn scale_unity_unit() -> Unit {
-    Unit {
-        keyword: UnitKeyword::ScaleUnit,
-        name: "unity".to_string(),
-        conversion_factor: Some(1.0),
-        identifiers: vec![],
-    }
-}
-
-fn epsg_identifier(code: i32) -> Identifier {
-    Identifier {
-        authority_name: "EPSG".to_string(),
-        authority_unique_id: AuthorityId::Number(code as f64),
-        version: None,
-        citation: None,
-        uri: None,
-    }
-}
-
-fn make_axis(name: &str, direction: &str, order: Option<u32>) -> Axis {
-    Axis {
-        name_abbrev: name.to_string(),
-        direction: direction.to_string(),
-        meridian: None,
-        bearing: None,
-        order,
-        unit: None,
-        axis_min_value: None,
-        axis_max_value: None,
-        range_meaning: None,
-        identifiers: vec![],
-    }
-}
 
 /// Number axes from 1 in their WKT1 order.
 fn numbered(axes: Vec<Axis>) -> Vec<Axis> {
@@ -296,8 +262,8 @@ static EPSG_LON_LAT_CODES: &[f64] = &[
 /// nearly all EPSG codes. Otherwise WKT1 implies longitude first. Matches PROJ
 /// for codes that exist.
 fn default_geographic_axes(identifiers: &[Identifier]) -> [Axis; 2] {
-    let lat = make_axis("Latitude (lat)", "north", None);
-    let lon = make_axis("Longitude (lon)", "east", None);
+    let lat = Axis::new("Latitude (lat)", "north", None);
+    let lon = Axis::new("Longitude (lon)", "east", None);
     let lat_first = identifiers.iter().any(|id| {
         let authority = id.authority_name.as_str();
         authority.eq_ignore_ascii_case("ESRI")
@@ -316,7 +282,7 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
             value: meridian,
             unit: Unit::degree(),
         }),
-        ..make_axis(name, direction, None)
+        ..Axis::new(name, direction, None)
     };
     let north_pole = || {
         [
@@ -342,13 +308,13 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
     match method.epsg_code {
         // Krovak
         9819 => [
-            make_axis("Southing (X)", "south", None),
-            make_axis("Westing (Y)", "west", None),
+            Axis::new("Southing (X)", "south", None),
+            Axis::new("Westing (Y)", "west", None),
         ],
         // Transverse Mercator (South Orientated)
         9808 => [
-            make_axis("Westing (Y)", "west", None),
-            make_axis("Southing (X)", "south", None),
+            Axis::new("Westing (Y)", "west", None),
+            Axis::new("Southing (X)", "south", None),
         ],
         // Polar Stereographic (variant A), Lambert Azimuthal Equal Area:
         // latitude of natural origin
@@ -358,8 +324,8 @@ fn default_projected_axes(method: &ResolvedMethod, angle_unit: &Unit) -> [Axis; 
         9829 if degrees(8832).is_some_and(|lat| lat > 0.0) => north_pole(),
         9829 if degrees(8832).is_some_and(|lat| lat < 0.0) => south_pole(),
         _ => [
-            make_axis("Easting (E)", "east", None),
-            make_axis("Northing (N)", "north", None),
+            Axis::new("Easting (E)", "east", None),
+            Axis::new("Northing (N)", "north", None),
         ],
     }
 }
@@ -468,7 +434,7 @@ fn parse_axis(p: &mut Parser) -> Result<Axis, ParseError> {
                 });
             }
         };
-        Ok(make_axis(&name, direction, None))
+        Ok(Axis::new(&name, direction, None))
     })?;
     Ok(axis)
 }
@@ -484,7 +450,7 @@ fn parse_spheroid(p: &mut Parser) -> Result<Ellipsoid, ParseError> {
         if identifiers.is_empty()
             && let Some(code) = code
         {
-            identifiers.push(epsg_identifier(code));
+            identifiers.push(Identifier::epsg(code));
         }
         Ok(Ellipsoid {
             name,
@@ -614,7 +580,7 @@ fn parse_datum(p: &mut Parser, lossy: bool) -> Result<GeodeticReferenceFrame, Pa
         if identifiers.is_empty()
             && let Some(code) = code
         {
-            identifiers.push(epsg_identifier(code));
+            identifiers.push(Identifier::epsg(code));
         }
         Ok(GeodeticReferenceFrame {
             name,
@@ -715,7 +681,7 @@ fn geographic_cs(geogcs: &Geogcs, pos: usize) -> Result<CoordinateSystem, ParseE
         let axes = match geogcs.axes.len() {
             0 => {
                 let mut axes = default_geographic_axes(&geogcs.identifiers).to_vec();
-                axes.push(make_axis("Ellipsoidal height (h)", "up", None));
+                axes.push(Axis::new("Ellipsoidal height (h)", "up", None));
                 axes
             }
             3 => geogcs.axes.clone(),
@@ -826,7 +792,7 @@ fn parse_geoccs(p: &mut Parser, lossy: bool) -> Result<GeodCrs, ParseError> {
         let axes = (0..3)
             .map(|i| {
                 let name = axes.get(i).map(|a| a.name_abbrev.clone());
-                make_axis(
+                Axis::new(
                     name.as_deref().unwrap_or(names[i]),
                     geocentric[i],
                     Some(i as u32 + 1),
@@ -1027,10 +993,10 @@ fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError>
                 let unit = match param.unit_type {
                     UnitType::Angular => Some(angle_unit.clone()),
                     UnitType::Linear => Some(linear_unit.clone()),
-                    UnitType::Scale | UnitType::None_ => Some(scale_unity_unit()),
+                    UnitType::Scale | UnitType::None_ => Some(Unit::unity()),
                 };
                 let identifiers = if param.epsg_code != 0 {
-                    vec![epsg_identifier(param.epsg_code)]
+                    vec![Identifier::epsg(param.epsg_code)]
                 } else {
                     vec![]
                 };
@@ -1044,7 +1010,7 @@ fn parse_projcs(p: &mut Parser, lossy: bool) -> Result<ProjectedCrs, ParseError>
             .collect();
 
         let method_identifiers = if resolved.epsg_code != 0 {
-            vec![epsg_identifier(resolved.epsg_code)]
+            vec![Identifier::epsg(resolved.epsg_code)]
         } else {
             vec![]
         };
@@ -1208,7 +1174,7 @@ fn parse_vert_cs(p: &mut Parser, lossy: bool) -> Result<VertCrs, ParseError> {
         if datum_identifiers.is_empty()
             && let Some(code) = datum_code
         {
-            datum_identifiers.push(epsg_identifier(code));
+            datum_identifiers.push(Identifier::epsg(code));
         }
 
         if axes.len() > 1 {
@@ -1225,11 +1191,11 @@ fn parse_vert_cs(p: &mut Parser, lossy: bool) -> Result<VertCrs, ParseError> {
                 a.order = None;
                 a
             }
-            (None, Some(-1.0)) => make_axis("Depth (D)", "down", None),
+            (None, Some(-1.0)) => Axis::new("Depth (D)", "down", None),
             // An ESRI VERTCS built on a geodetic datum measures ellipsoidal
             // height, not a gravity-related one.
-            (None, _) if from_geodetic_datum => make_axis("Ellipsoidal height (h)", "up", None),
-            (None, _) => make_axis("Gravity-related height (H)", "up", None),
+            (None, _) if from_geodetic_datum => Axis::new("Ellipsoidal height (h)", "up", None),
+            (None, _) => Axis::new("Gravity-related height (H)", "up", None),
         };
 
         Ok(VertCrs {

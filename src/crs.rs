@@ -407,6 +407,24 @@ pub struct Axis {
     pub identifiers: Vec<Identifier>,
 }
 
+impl Axis {
+    /// An axis with nothing but a name, a direction, and an order.
+    pub(crate) fn new(name: &str, direction: &str, order: Option<u32>) -> Self {
+        Axis {
+            name_abbrev: name.to_string(),
+            direction: direction.to_string(),
+            meridian: None,
+            bearing: None,
+            order,
+            unit: None,
+            axis_min_value: None,
+            axis_max_value: None,
+            range_meaning: None,
+            identifiers: vec![],
+        }
+    }
+}
+
 /// A meridian from which an axis direction is measured.
 ///
 /// WKT2 keyword: `MERIDIAN`.
@@ -552,6 +570,26 @@ pub enum Datum {
     Ensemble(DatumEnsemble),
 }
 
+#[cfg(feature = "definitions")]
+impl Datum {
+    /// The identifiers, the ellipsoid, and the prime meridian, which both
+    /// kinds of datum have.
+    pub(crate) fn parts(&self) -> (&[Identifier], Option<&Ellipsoid>, Option<&PrimeMeridian>) {
+        match self {
+            Datum::ReferenceFrame(frame) => (
+                &frame.identifiers,
+                Some(&frame.ellipsoid),
+                frame.prime_meridian.as_ref(),
+            ),
+            Datum::Ensemble(ensemble) => (
+                &ensemble.identifiers,
+                ensemble.ellipsoid.as_ref(),
+                ensemble.prime_meridian.as_ref(),
+            ),
+        }
+    }
+}
+
 /// A geodetic reference frame (datum), defining the relationship between a coordinate
 /// system and the Earth.
 ///
@@ -610,6 +648,28 @@ pub struct Ellipsoid {
     pub identifiers: Vec<Identifier>,
 }
 
+#[cfg(feature = "definitions")]
+impl Ellipsoid {
+    /// The semi-minor axis, in the unit of the semi-major axis.
+    pub(crate) fn semi_minor_axis(&self) -> f64 {
+        match self.inverse_flattening {
+            0.0 => self.semi_major_axis,
+            inverse_flattening => self.semi_major_axis * (1.0 - 1.0 / inverse_flattening),
+        }
+    }
+}
+
+#[cfg(feature = "definitions")]
+impl PrimeMeridian {
+    /// The longitude in degrees. `cs_unit` is the unit of the axes of the CRS,
+    /// which is that of a meridian without a unit of its own.
+    pub(crate) fn degrees(&self, cs_unit: Option<&Unit>) -> f64 {
+        let radians = self.unit.as_ref().or(cs_unit);
+        let radians = radians.and_then(|unit| unit.conversion_factor);
+        self.irm_longitude * radians.unwrap_or(DEGREE) / DEGREE
+    }
+}
+
 /// A datum ensemble: a collection of reference frames considered approximately equivalent.
 ///
 /// Use of datum ensembles comes with a caveat: it will not be possible to identify which
@@ -660,6 +720,19 @@ pub struct Identifier {
     pub citation: Option<String>,
     /// A URI referencing an online resource.
     pub uri: Option<String>,
+}
+
+impl Identifier {
+    /// The identifier of an EPSG object.
+    pub(crate) fn epsg(code: i32) -> Self {
+        Identifier {
+            authority_name: "EPSG".to_string(),
+            authority_unique_id: AuthorityId::Number(code as f64),
+            version: None,
+            citation: None,
+            uri: None,
+        }
+    }
 }
 
 /// An authority identifier value, which can be either numeric or textual.
@@ -774,6 +847,16 @@ impl Unit {
             keyword: UnitKeyword::AngleUnit,
             name: "degree".to_string(),
             conversion_factor: Some(DEGREE),
+            identifiers: vec![],
+        }
+    }
+
+    /// The unit of a plain factor.
+    pub(crate) fn unity() -> Self {
+        Unit {
+            keyword: UnitKeyword::ScaleUnit,
+            name: "unity".to_string(),
+            conversion_factor: Some(1.0),
             identifiers: vec![],
         }
     }
