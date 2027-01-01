@@ -169,14 +169,13 @@ assert_eq!(
 
 ## EPSG Dataset
 
-The definitions in this crate are based on the EPSG Dataset v13.113, and
-include 9,429 CRS definitions (engineering CRS and derived projected CRS are
-not supported). The 833 datum shifts are from the EPSG Dataset v13.108, by way of
-the database of PROJ 9.9.1.
+The data in this crate is based on the EPSG Dataset v13.113. It includes 9,429
+CRS definitions (engineering CRS and derived projected CRS are not supported) and
+833 datum shifts.
 
 The EPSG Dataset is owned by the [International Association of Oil & Gas
-Producers (IOGP)](https://www.iogp.org/). The source definitions included in
-this crate were downloaded from <https://epsg.org/download-dataset.html>.
+Producers (IOGP)](https://www.iogp.org/). The source files were
+downloaded from <https://epsg.org/download-dataset.html>.
 
 The data is not under the license of this crate, but under the [EPSG Dataset Terms
 of Use](https://epsg.org/terms-of-use.html), which also apply to what you pass on.

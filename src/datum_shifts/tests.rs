@@ -1,6 +1,6 @@
 //! Tests for the lookup of datum shifts.
 //!
-//! The parameters, areas, and accuracies are those of the EPSG Dataset v13.108.
+//! The parameters, areas, and accuracies are those of the EPSG Dataset v13.113.
 //! All of the table was compared with PROJ 9.9.1 when it was generated: each
 //! shift in a PROJ string moves coordinates as the EPSG transformation does.
 
