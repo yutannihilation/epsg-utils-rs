@@ -2,8 +2,7 @@
 //!
 //! They are part of the EPSG Dataset, which is owned by the International
 //! Association of Oil & Gas Producers (IOGP). `datum_shifts.bin` is written by
-//! the `datum_shifts` binary of `generate-definitions`, which also normalizes
-//! the parameters. It is inflated on the first lookup and kept for the life of
+//! `generate-definitions`, which also normalizes the parameters. It is inflated on the first lookup and kept for the life of
 //! the process. See [`table`] for the format.
 
 mod table;

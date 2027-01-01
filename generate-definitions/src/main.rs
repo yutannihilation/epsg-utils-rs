@@ -1,13 +1,19 @@
-//! Generate `src/definitions/epsg.bin` from the WKT2 files of the EPSG Dataset.
+//! Generate the embedded files from the EPSG Dataset:
 //!
-//! Run from the repository root, with the dataset's WKT export unpacked in
-//! `data-raw/`:
+//! - `src/definitions/epsg.bin`, the CRS definitions, from the WKT2 files
+//! - `src/datum_shifts/datum_shifts.bin`, the transformations to WGS 84, from the
+//!   PostgreSQL scripts. The WKT2 files do not have their areas.
+//!
+//! Download both from <https://epsg.org/download-dataset.html>, in the same
+//! version, and unpack them to [`WKT_DIR`] and [`SQL_DIR`]. Then run this from the
+//! repository root:
 //!
 //! ```sh
 //! cargo run -p generate-definitions --release
 //! ```
 //!
-//! The format of the file is documented in `src/definitions/store.rs`.
+//! The formats are documented in `src/definitions/store.rs` and
+//! `src/datum_shifts/table.rs`.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -17,18 +23,30 @@ use std::path::Path;
 #[path = "../../src/definitions/store.rs"]
 mod store;
 
+mod datum_shifts;
 mod deflate;
+mod sql;
 
 use deflate::deflate;
+use epsg_utils::crs::{AuthorityId, Crs, Datum};
 use store::{
     ATOM_END, EPSG_ID, INLINE, NEXT_QUOTED, NEXT_RAW, OWN_ID, QUOTED, RAW, SHARED, Store, TAG_BITS,
 };
 
-const INPUT_DIR: &str = "data-raw/EPSG-v13_113-WKT";
+const WKT_DIR: &str = "data-raw/EPSG-v13_113-WKT";
+const SQL_DIR: &str = "data-raw/EPSG-v13_113-PostgreSQL";
 const OUTPUT: &str = "src/definitions/epsg.bin";
 
 fn main() {
-    let wkt_dir = Path::new(INPUT_DIR);
+    let wkt_dir = Path::new(WKT_DIR);
+    let sql_dir = Path::new(SQL_DIR);
+    for dir in [wkt_dir, sql_dir] {
+        assert!(
+            dir.is_dir(),
+            "{} is missing. Unpack the download from epsg.org there.",
+            dir.display()
+        );
+    }
 
     // Collect all EPSG-CRS-*.wkt files
     let mut files: Vec<_> = fs::read_dir(wkt_dir)
@@ -49,6 +67,8 @@ fn main() {
 
     // Keep the CRS files this crate can parse, as (code, wkt) pairs.
     let mut entries: Vec<(i32, String)> = Vec::new();
+    // The datum of each, by the code of the CRS.
+    let mut datums: HashMap<i32, i32> = HashMap::new();
     let mut skipped = 0u32;
 
     for filename in &files {
@@ -57,11 +77,14 @@ fn main() {
             .unwrap_or_else(|e| panic!("Failed to read {}: {e}", path.display()));
         let wkt = wkt.trim().to_string();
 
-        if let Err(e) = epsg_utils::parse_wkt2(&wkt) {
-            eprintln!("  WARN: skipping {} (parse error: {e})", filename);
-            skipped += 1;
-            continue;
-        }
+        let crs = match epsg_utils::parse_wkt2(&wkt) {
+            Ok(crs) => crs,
+            Err(e) => {
+                eprintln!("  WARN: skipping {} (parse error: {e})", filename);
+                skipped += 1;
+                continue;
+            }
+        };
 
         let code: i32 = filename
             .strip_prefix("EPSG-CRS-")
@@ -69,6 +92,9 @@ fn main() {
             .and_then(|s| s.parse().ok())
             .unwrap_or_else(|| panic!("Cannot extract EPSG code from {filename}"));
 
+        if let Some(datum) = geodetic_datum_code(&crs) {
+            datums.insert(code, datum);
+        }
         entries.push((code, wkt));
     }
 
@@ -79,6 +105,9 @@ fn main() {
             && entries.first().is_none_or(|(code, _)| *code >= 0),
         "EPSG codes must be unique and not negative"
     );
+
+    // Before anything is written, so that the files cannot get out of step.
+    let shifts = datum_shifts::read(sql_dir, &datums);
 
     let data = encode(&entries);
     let deflated = deflate(&data, 5);
@@ -106,6 +135,27 @@ fn main() {
         data.len(),
         deflated.len(),
     );
+
+    datum_shifts::write(&shifts);
+}
+
+/// The EPSG code of the datum of a geographic or geocentric CRS.
+fn geodetic_datum_code(crs: &Crs) -> Option<i32> {
+    let datum = match crs {
+        Crs::GeogCrs(crs) => &crs.datum,
+        Crs::GeodCrs(crs) => &crs.datum,
+        _ => return None,
+    };
+    let identifiers = match datum {
+        Datum::ReferenceFrame(frame) => &frame.identifiers,
+        Datum::Ensemble(ensemble) => &ensemble.identifiers,
+    };
+    identifiers
+        .iter()
+        .find_map(|id| match id.authority_unique_id {
+            AuthorityId::Number(code) if id.authority_name == "EPSG" => Some(code as i32),
+            _ => None,
+        })
 }
 
 // ---------------------------------------------------------------------------

@@ -7,9 +7,8 @@ EPSG Geodetic Parameter Dataset (https://epsg.org/)
 
 Used in:
 - src/definitions/epsg.bin: definitions of coordinate reference systems
-- src/datum_shifts/datum_shifts.bin and
-  generate-definitions/data-raw/datum_shifts.tsv: transformations to WGS 84; in
-  the former, the signs of rotations and the units were changed where needed
+- src/datum_shifts/datum_shifts.bin: transformations to WGS 84; the signs of
+  rotations and the units were changed where needed
 - src/wkt1/esri_alias_data.rs: names and codes of datums, ellipsoids, and units
 
 The EPSG Dataset is owned by the International Association of Oil & Gas Producers
