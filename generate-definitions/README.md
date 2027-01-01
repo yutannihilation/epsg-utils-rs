@@ -40,6 +40,8 @@ Run all commands from the root of the repository.
    failure is a change that EPSG made, and update the test if it is. For
    example, `table_is_sound` in `src/datum_shifts/tests.rs` expects an exact
    number of datum shifts.
+   This also compares with PROJ, which [proj-tests](../proj-tests/README.md)
+   builds from source.
 
    ```sh
    cargo test --workspace
