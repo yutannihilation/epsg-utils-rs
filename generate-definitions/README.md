@@ -47,7 +47,11 @@ Run all commands from the root of the repository.
    cargo test --workspace
    ```
 
-6. Update the version and the numbers of definitions and datum shifts in
+6. Check whether EPSG has added a datum with another prime meridian than Greenwich,
+   with a longitude rotation (method 9601) to the same datum on Greenwich. If so, add
+   it to `ON_GREENWICH` in `src/datum_shifts/mod.rs`, which is written by hand.
+
+7. Update the version and the numbers of definitions and datum shifts in
    `README.md` and `src/lib.rs`, and add the new version to `CHANGELOG.md`. The
    generator prints both numbers, and the transformations that it leaves out:
    `README.md` and the documentation of `shifts_to_wgs84()` name their datums.

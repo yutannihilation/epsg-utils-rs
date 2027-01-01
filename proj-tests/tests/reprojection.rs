@@ -35,6 +35,19 @@ fn to_web_mercator_and_back() {
         (20255, 1666, (145.0, -37.8)),    // AGD66 / AMG zone 55
         (28355, 1150, (145.0, -37.8)),    // GDA94 / MGA zone 55
         (27200, 1564, (174.8, -41.3)),    // NZGD49 / New Zealand Map Grid
+        // Not on Greenwich
+        (27572, 1193, (2.35, 48.85)),     // NTF (Paris) / Lambert zone II
+        (21780, 1766, (7.45, 46.95)),     // CH1903 (Bern) / LV03C
+        (31288, 1618, (13.0, 47.5)),      // MGI (Ferro) / Austria zone M28
+        (5221, 5239, (14.4, 50.1)),       // S-JTSK (Ferro) / Krovak East North
+        (5330, 8452, (107.6, -6.9)),      // Batavia (Jakarta) / NEIEZ
+        (27393, 1654, (10.75, 59.9)),     // NGO 1948 (Oslo) / NGO zone III
+        (20790, 1988, (-9.14, 38.7)),     // Lisbon (Lisbon) / Portuguese National Grid
+        (29701, 6873, (47.5, -18.9)),     // Tananarive (Paris) / Laborde Grid
+        (4802, 1125, (-74.1, 4.6)),       // Bogota 1975 (Bogota)
+        // In Sardinia, because PROJ applies no shift to it on the mainland
+        (4806, 1169, (9.1, 39.2)),        // Monte Mario (Rome)
+        (4904, 1990, (-9.14, 38.7)),      // Lisbon 1890 (Lisbon)
     ];
     let proj = Proj::new();
     let web_mercator = epsg(3857).to_proj_string().unwrap();

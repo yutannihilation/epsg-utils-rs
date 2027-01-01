@@ -47,7 +47,7 @@ fn candidates_per_datum() {
         (30169, 6), // Tokyo, by way of the base CRS
         (4139, 1),  // Puerto Rico
         (4490, 0),  // China 2000
-        (4807, 0),  // NTF (Paris), which only has the one of NTF
+        (4275, 1),  // NTF
         (7789, 0),  // ITRF2014, geocentric
         (5705, 0),  // a vertical CRS
     ] {
@@ -65,6 +65,33 @@ fn candidates_per_datum() {
         [11.0, 72.0, -101.0, 0.0, 0.0, 0.0, 0.0]
     );
     assert_eq!(puerto_rico.accuracy, Some(6.0));
+}
+
+/// They have the shifts of the same datum on Greenwich.
+#[test]
+fn datum_on_another_meridian() {
+    // NTF (Paris), and NTF (Paris) / Lambert zone II
+    assert_eq!(shifts(4807), shifts(4275));
+    assert_eq!(shifts(27572), shifts(4275));
+    let crs = parse_wkt2(&epsg_to_wkt2(27572).unwrap()).unwrap();
+    assert_eq!(
+        crs.to_proj_string_with_towgs84(shift(27572, 1193).towgs84)
+            .unwrap(),
+        "+proj=lcc +lat_1=46.8 +lat_0=46.8 +lon_0=0 +k_0=0.99987742 +x_0=600000 +y_0=2200000 \
+         +ellps=clrk80ign +pm=paris +towgs84=-168,-60,320,0,0,0,0 +units=m +no_defs +type=crs"
+    );
+    // MGI (Ferro) has the ones of MGI, and not of MGI 1901.
+    assert_eq!(shifts(4805), shifts(4312));
+
+    for (datum, greenwich, _) in ON_GREENWICH {
+        let [datum_, greenwich_] = [datum, greenwich].map(|code| definitions::datum(code).unwrap());
+        assert_ne!(datum_.meridian_degrees, 0.0, "{datum}");
+        assert_eq!(greenwich_.meridian_degrees, 0.0, "{datum}");
+        assert!((datum_.semi_major_axis - greenwich_.semi_major_axis).abs() < 1e-3);
+        assert!((datum_.semi_minor_axis - greenwich_.semi_minor_axis).abs() < 1e-3);
+        // None of its own, which would be left out
+        assert!(TABLE.iter().all(|(code, _)| *code != datum), "{datum}");
+    }
 }
 
 #[test]
