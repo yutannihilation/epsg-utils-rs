@@ -3,8 +3,9 @@
 
 Writes ../data-raw/datum_shifts.tsv, which src/bin/datum_shifts.rs converts to
 the table that the crate embeds. PROJ's proj.db holds the EPSG Dataset; only
-EPSG's own, non-deprecated transformations to EPSG:4326 that take parameters
-(and no grid file) are kept. Values are written as EPSG publishes them, each
+EPSG's own, non-deprecated transformations to WGS 84 that take parameters (and no
+grid file) are kept. The target can be geographic (EPSG:4326) or geocentric
+(EPSG:4978), which makes no difference to the parameters. Values are written as EPSG publishes them, each
 with the EPSG code of its method or unit.
 
 Usage:
@@ -29,8 +30,10 @@ JOIN geodetic_crs c
   ON c.auth_name = h.source_crs_auth_name AND c.code = h.source_crs_code
 JOIN geodetic_datum d
   ON d.auth_name = c.datum_auth_name AND d.code = c.datum_code
+JOIN geodetic_crs t
+  ON t.auth_name = h.target_crs_auth_name AND t.code = h.target_crs_code
 WHERE h.auth_name = 'EPSG' AND h.deprecated = 0 AND d.auth_name = 'EPSG'
-  AND h.target_crs_auth_name = 'EPSG' AND h.target_crs_code = 4326
+  AND t.datum_auth_name = 'EPSG' AND t.datum_code = 6326
 ORDER BY d.code, h.code
 """
 

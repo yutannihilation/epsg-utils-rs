@@ -91,9 +91,10 @@ impl<'a> Row<'a> {
         let rotation = match method {
             // Position Vector, and Molodensky-Badekas in the same convention
             "9606" | "1063" => rotation,
-            // Coordinate Frame rotation, and Molodensky-Badekas in the same
-            // convention: the axes turn, not the points
-            "9607" | "9636" => rotation.map(|r| -r),
+            // Coordinate Frame rotation (between geographic or geocentric
+            // CRSs), and Molodensky-Badekas in the same convention: the axes
+            // turn, not the points
+            "9607" | "1032" | "9636" => rotation.map(|r| -r),
             // Coordinate Frame rotation with the full matrix. `+towgs84` is
             // the approximation for small angles, which is off by 9 m for
             // Saba, 2 m for Sint Eustatius, and 5 cm for Bonaire.

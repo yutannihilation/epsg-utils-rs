@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use store::Store;
 
-use crate::crs::Crs;
+use crate::crs::{Crs, Ellipsoid};
 use crate::proj_string::mappings::{epsg_code, equivalent_name};
 use crate::wkt1::strip_ensemble_suffix;
 
@@ -39,6 +39,31 @@ pub(crate) struct DatumDefinition {
     pub(crate) semi_major_axis: f64,
     pub(crate) semi_minor_axis: f64,
     pub(crate) meridian_degrees: f64,
+}
+
+/// How far apart two axes of the same ellipsoid may be, in metres. Files round
+/// the axes to centimetres, or the inverse flattening to three decimals, which
+/// moves the semi-minor axis by 2 cm. This does not tell apart ellipsoids that
+/// are closer, such as most variants of Clarke 1880.
+pub(crate) const AXIS_TOLERANCE: f64 = 0.1;
+
+impl DatumDefinition {
+    /// Whether `ellipsoid` is the one of this datum, give or take rounding.
+    pub(crate) fn has_ellipsoid(&self, ellipsoid: &Ellipsoid) -> bool {
+        let (semi_major_axis, semi_minor_axis) = axes_in_metres(ellipsoid);
+        (semi_major_axis - self.semi_major_axis).abs() <= AXIS_TOLERANCE
+            && (semi_minor_axis - self.semi_minor_axis).abs() <= AXIS_TOLERANCE
+    }
+}
+
+/// The semi-major and the semi-minor axis of an ellipsoid.
+fn axes_in_metres(ellipsoid: &Ellipsoid) -> (f64, f64) {
+    let unit = ellipsoid.unit.as_ref();
+    let metres = unit.and_then(|unit| unit.conversion_factor).unwrap_or(1.0);
+    (
+        ellipsoid.semi_major_axis * metres,
+        ellipsoid.semi_minor_axis() * metres,
+    )
 }
 
 /// The datums of the embedded geographic CRSs, by code. The first use reads all
@@ -72,20 +97,15 @@ fn geographic_datum(crs_code: i32) -> Option<(i32, DatumDefinition)> {
         return None;
     };
     let (identifiers, ellipsoid, meridian) = crs.datum.parts();
-    let ellipsoid = ellipsoid?;
-    let metres = ellipsoid
-        .unit
-        .as_ref()
-        .and_then(|unit| unit.conversion_factor);
-    let metres = metres.unwrap_or(1.0);
+    let (semi_major_axis, semi_minor_axis) = axes_in_metres(ellipsoid?);
     let cs_unit = crs.coordinate_system.cs_unit.as_ref();
     let code = epsg_code(identifiers);
     (code != 0).then_some((
         code,
         DatumDefinition {
             name: strip_ensemble_suffix(crs.datum.name()).to_string(),
-            semi_major_axis: ellipsoid.semi_major_axis * metres,
-            semi_minor_axis: ellipsoid.semi_minor_axis() * metres,
+            semi_major_axis,
+            semi_minor_axis,
             meridian_degrees: meridian.map_or(0.0, |meridian| meridian.degrees(cs_unit)),
         },
     ))

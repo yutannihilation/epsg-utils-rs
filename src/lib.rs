@@ -110,7 +110,7 @@
 //!
 //! The definitions in this crate are based on the EPSG Dataset v13.113, and
 //! include 9,429 CRS definitions (engineering CRS and derived projected CRS are
-//! not supported). The 839 datum shifts are from the EPSG Dataset v13.108, by way
+//! not supported). The 842 datum shifts are from the EPSG Dataset v13.108, by way
 //! of the database of PROJ 9.9.1.
 //!
 //! The EPSG Dataset is owned by the [International Association of Oil & Gas

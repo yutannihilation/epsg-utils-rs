@@ -16,7 +16,7 @@ use std::sync::LazyLock;
 pub use table::DatumShift;
 use table::Table;
 
-use crate::crs::{Crs, Datum, SingleCrs};
+use crate::crs::{Crs, Datum, Identifier, ProjectedCrs, SingleCrs};
 use crate::definitions;
 use crate::proj_string::mappings::epsg_code;
 use crate::wkt1::esri_geodetic_datum_code;
@@ -34,8 +34,9 @@ const WGS84: i32 = 6326;
 /// [`to_proj_string_with_towgs84`](Crs::to_proj_string_with_towgs84).
 ///
 /// The datum is the one of the base CRS for a projected CRS, and of the
-/// horizontal component for a compound CRS. It is looked up by its EPSG code,
-/// or by its name if it has none. The code of the CRS itself is not needed.
+/// horizontal component for a compound CRS. It is looked up by its EPSG code, by
+/// that of the (base) CRS if it has none, or else by its name. A datum whose
+/// ellipsoid is not the one that EPSG gives is taken to be another datum.
 ///
 /// # Choosing a candidate
 ///
@@ -54,7 +55,7 @@ const WGS84: i32 = 6326;
 /// # No transformation
 ///
 /// **An empty result means "unknown", not "no shift needed".** Besides a vertical
-/// CRS and a datum that is not in the EPSG Dataset, these have none:
+/// CRS and a datum that is not recognized, these have none:
 ///
 /// - Many modern datums that agree with WGS 84 within a metre or so, such as
 ///   ITRF2014 and NAD83(CSRS)v7, and the single realizations of WGS 84, such as
@@ -96,7 +97,7 @@ const WGS84: i32 = 6326;
 /// );
 /// ```
 pub fn shifts_to_wgs84(crs: &Crs) -> Vec<DatumShift> {
-    match horizontal_datum(crs).and_then(datum_code) {
+    match datum_code(crs) {
         Some(WGS84) => vec![DatumShift {
             code: 0,
             name: "WGS 84 to WGS 84".to_string(),
@@ -113,29 +114,53 @@ pub fn shifts_to_wgs84(crs: &Crs) -> Vec<DatumShift> {
     }
 }
 
-/// The geodetic datum of a CRS, if it has one.
-fn horizontal_datum(crs: &Crs) -> Option<&Datum> {
-    match crs {
-        Crs::ProjectedCrs(crs) => Some(&crs.base_geodetic_crs.datum),
-        Crs::GeogCrs(crs) => Some(&crs.datum),
-        Crs::GeodCrs(crs) => Some(&crs.datum),
-        Crs::VertCrs(_) => None,
-        Crs::CompoundCrs(crs) => crs.components.iter().find_map(|component| match component {
-            SingleCrs::ProjectedCrs(crs) => Some(&crs.base_geodetic_crs.datum),
-            SingleCrs::GeogCrs(crs) => Some(&crs.datum),
-            SingleCrs::GeodCrs(crs) => Some(&crs.datum),
-            SingleCrs::VertCrs(_) | SingleCrs::Other(_) => None,
-        }),
-    }
+/// The EPSG code of the geodetic datum of a CRS. For a compound CRS, this is the
+/// datum of the horizontal component.
+fn datum_code(crs: &Crs) -> Option<i32> {
+    // The identifiers are of the CRSs that are on the datum, innermost first.
+    let (datum, identifiers): (&Datum, Vec<&[Identifier]>) = match crs {
+        Crs::ProjectedCrs(crs) => projected_datum(crs),
+        Crs::GeogCrs(crs) => (&crs.datum, vec![&crs.identifiers]),
+        Crs::GeodCrs(crs) => (&crs.datum, vec![&crs.identifiers]),
+        Crs::VertCrs(_) => return None,
+        Crs::CompoundCrs(compound) => {
+            let horizontal = compound.components.iter().find_map(|crs| match crs {
+                SingleCrs::ProjectedCrs(crs) => Some(projected_datum(crs)),
+                SingleCrs::GeogCrs(crs) => Some((&crs.datum, vec![&crs.identifiers[..]])),
+                SingleCrs::GeodCrs(crs) => Some((&crs.datum, vec![&crs.identifiers[..]])),
+                SingleCrs::VertCrs(_) | SingleCrs::Other(_) => None,
+            });
+            let (datum, mut identifiers) = horizontal?;
+            identifiers.push(&compound.identifiers);
+            (datum, identifiers)
+        }
+    };
+
+    let (own_identifiers, ellipsoid, _) = datum.parts();
+    let fits = |code: &i32| {
+        definitions::datum(*code).is_some_and(|defined| {
+            ellipsoid.is_none_or(|ellipsoid| defined.has_ellipsoid(ellipsoid))
+        })
+    };
+    // PROJ writes WKT2 and PROJJSON with the codes of the CRSs, but not of the
+    // datum. The name is the last resort, because EPSG renames datums.
+    Some(epsg_code(own_identifiers))
+        .filter(fits)
+        .or_else(|| {
+            let codes = identifiers.into_iter().map(epsg_code);
+            codes.filter_map(datum_code_of_epsg).find(fits)
+        })
+        .or_else(|| esri_geodetic_datum_code(datum.name()).filter(fits))
+        .or_else(|| definitions::datum_code(datum.name()).filter(fits))
 }
 
-/// The EPSG code of a datum. PROJ and GDAL write WKT2 and PROJJSON with the
-/// identifier of the CRS only, which leaves the name.
-fn datum_code(datum: &Datum) -> Option<i32> {
-    match epsg_code(datum.parts().0) {
-        0 => {
-            esri_geodetic_datum_code(datum.name()).or_else(|| definitions::datum_code(datum.name()))
-        }
-        code => Some(code),
-    }
+fn projected_datum(crs: &ProjectedCrs) -> (&Datum, Vec<&[Identifier]>) {
+    let base = &crs.base_geodetic_crs;
+    (&base.datum, vec![&base.identifiers, &crs.identifiers])
+}
+
+/// The code of the datum of an EPSG CRS. Its definition has all codes.
+fn datum_code_of_epsg(crs_code: i32) -> Option<i32> {
+    let crs = crate::parse_wkt2(&definitions::wkt2(crs_code)?).ok()?;
+    datum_code(&crs)
 }

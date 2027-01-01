@@ -63,6 +63,7 @@ code	name	datum	datum_name	method	accuracy	tx	ty	tz	translation_unit	rx	ry	rz	ro
 6914	South East Island 1943 to WGS 84 (1)	1138	South East Island 1943	9603	1.0	-43.685	-179.785	-267.721	9001											Seychelles - Seychelles Bank	55.15	-4.86	56.01	-3.66
 6926	South East Island 1943 to WGS 84 (2)	1138	South East Island 1943	9606	1.0	-76.269	-16.683	68.562	9001	-6.275	10.536	-4.286	9104	-13.686	9202					Seychelles - Seychelles Bank	55.15	-4.86	56.01	-3.66
 6913	Gambia to WGS 84 (1)	1139	Gambia	9603	43.0	-63.0	176.0	185.0	9001											Gambia - onshore	-16.88	13.05	-13.79	13.83
+7377	ONGD14 to WGS 84 (1)	1147	Oman National Geodetic Datum 2014	1032	0.1	0.819	-0.5762	-1.6446	9001	0.00378	0.03317	-0.00318	9104	0.0693	9202					Oman	51.99	14.33	63.38	26.74
 7443	ONGD14 to WGS 84 (2)	1147	Oman National Geodetic Datum 2014	9603	2.0	0.0	0.0	0.0	9001											Oman	51.99	14.33	63.38	26.74
 9773	GSK-2011 to WGS 84 (1)	1159	Geodezicheskaya Sistema Koordinat 2011	9603	1.0	0.0	0.0	0.0	9001											Russia	18.92	39.87	-168.97	85.19
 9768	Kyrg-06 to WGS 84 (1)	1160	Kyrgyzstan Geodetic Datum 2006	9603	1.0	0.0	0.0	0.0	9001											Kyrgyzstan	69.24	39.19	80.29	43.22
@@ -84,6 +85,7 @@ code	name	datum	datum_name	method	accuracy	tx	ty	tz	translation_unit	rx	ry	rz	ro
 9260	Tapi Aike to WGS 84 (1)	1257	Tapi Aike	9603	5.0	-192.26	65.72	132.08	9001											Argentina - south Santa Cruz	-73.28	-52.43	-68.3	-50.33
 9261	MMN to WGS 84 (1)	1258	Ministerio de Marina Norte	9603	2.5	-9.5	122.9	138.2	9001											Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
 9262	MMS to WGS 84 (1)	1259	Ministerio de Marina Sur	9603	2.5	-78.1	101.6	133.3	9001											Argentina - Tierra del Fuego onshore	-68.64	-55.11	-63.73	-52.59
+9298	ONGD17 to WGS 84 (1)	1263	Oman National Geodetic Datum 2017	1032	0.1	1.16835	-1.42001	-2.24431	9001	0.00822	0.05508	-0.01818	9104	0.23388	9202					Oman	51.99	14.33	63.38	26.74
 9383	KSA-GRF17 to WGS 84 (1)	1268	Kingdom of Saudi Arabia Geodetic Reference Frame 2017	9606	1.0	0.0	0.0	0.0	9001	-8.393	0.749	-10.276	1031	0.0	9202					Saudi Arabia	34.44	16.29	55.67	32.16
 9743	PN68 to WGS 84 (1)	1286	Pico de las Nieves 1968	9603	44.0	-307.0	-92.0	127.0	9001											Spain - Canary Islands onshore	-18.22	27.58	-13.37	29.47
 9772	ETRS89-POL [PL-ETRF2000] to WGS 84 (1)	1305	ETRF2000 Poland	9603	1.0	0.0	0.0	0.0	9001											Poland	14.14	49.0	24.15	55.93
@@ -106,6 +108,7 @@ code	name	datum	datum_name	method	accuracy	tx	ty	tz	translation_unit	rx	ry	rz	ro
 10770	Bonaire 2004 to WGS 84 (1)	1397	Bonaire 2004	9603	1.0	0.0	0.0	0.0	9001											BES Islands - Bonaire onshore	-68.47	11.97	-68.14	12.36
 10797	UGRF to WGS 84 (1)	1401	Uganda Geodetic Reference Frame	9603	1.0	0.0	0.0	0.0	9001											Uganda	29.57	-1.48	35.01	4.23
 10803	LibRef21 to WGS 84 (1)	1402	Liberia Reference Frame 2021	9603	1.0	0.0	0.0	0.0	9001											Liberia	-13.59	1.02	-7.36	8.52
+10834	Georgia Geodetic Datum to WGS 84 (1)	1404	Georgia Geodetic Datum	1032	0.03	-2.0796	-0.3484	1.7009	9001	0.05465	-0.06718	0.06143	9104	0.0181	9202					Georgia	38.97	41.04	46.72	43.59
 11028	ETRS89-NOR [EUREF89] to WGS 84 (1)	1407	EUREF89	9603	1.0	0.0	0.0	0.0	9001											Norway	-3.35	56.08	38.01	84.73
 10936	CATRF2022e2020 to WGS 84 (1)	1409	Caribbean Terrestrial Reference Frame of 2022 epoch 2020.00	9603	2.0	0.0	0.0	0.0	9001											Caribbean - Puerto Rico and US Virgin Islands	-68.49	14.92	-63.88	21.86
 10937	PATRF2022e2020 to WGS 84 (1)	1410	Pacific Terrestrial Reference Frame of 2022 epoch 2020.00	9603	2.0	0.0	0.0	0.0	9001											Pacific - American Samoa, US (Hawaii), US outlying islands	163.07	-17.56	-151.27	31.8

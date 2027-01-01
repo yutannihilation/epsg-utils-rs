@@ -149,35 +149,141 @@ fn wgs84_has_a_zero_shift() {
     }
 }
 
-/// The CRS code is not needed, and neither is the datum's if its name is known.
+/// Coordinate Frame between geocentric CRSs. ONGD17 has no other.
 #[test]
-fn datum_without_a_code() {
-    let crs = |datum: &str| {
-        let ellipsoid = r#"ELLIPSOID["any",6378206.4,294.978698213898]"#;
-        let wkt = format!(
-            r#"GEOGCRS["any",DATUM[{datum},{ellipsoid}],
-                CS[ellipsoidal,2],AXIS["latitude",north],AXIS["longitude",east],
-                ANGLEUNIT["degree",0.0174532925199433]]"#
-        );
-        shifts_to_wgs84(&parse_wkt2(&wkt).unwrap())
-    };
-    let nad27 = shifts(4267);
-    assert_eq!(crs(r#""North American Datum 1927""#), nad27);
-    assert_eq!(crs(r#""North_American_Datum_1927""#), nad27);
-    assert_eq!(crs(r#""D_North_American_1927""#), nad27);
-    assert_eq!(crs(r#""World Geodetic System 1984""#), shifts(4326));
-    assert_eq!(crs(r#""WGS_1984""#), shifts(4326));
-    assert_eq!(crs(r#""unknown""#), []);
-    assert_eq!(crs(r#""Not specified (based on Clarke 1866)""#), []);
+fn transformation_to_geocentric_wgs84() {
+    assert_eq!(shifts(9294).len(), 1);
+    assert_eq!(
+        shift(9294, 9298).towgs84,
+        [
+            1.16835, -1.42001, -2.24431, -0.00822, -0.05508, 0.01818, 0.23388
+        ]
+    );
+}
+
+const CLARKE_1866: &str = "6378206.4,294.978698213898";
+const WGS84_ELLIPSOID: &str = "6378137,298.257223563";
+
+/// The shifts of a CRS with this datum name, ellipsoid, and identifier.
+fn shifts_of(datum: &str, ellipsoid: &str, id: &str) -> Vec<DatumShift> {
+    let wkt = format!(
+        r#"GEOGCRS["any",DATUM["{datum}",ELLIPSOID["any",{ellipsoid}]],
+            CS[ellipsoidal,2],AXIS["latitude",north],AXIS["longitude",east],
+            ANGLEUNIT["degree",0.0174532925199433]{id}]"#
+    );
+    shifts_to_wgs84(&parse_wkt2(&wkt).unwrap())
 }
 
 #[test]
-fn from_wkt1() {
-    let crs = parse_wkt1(
-        r#"GEOGCS["GCS_Tokyo",DATUM["D_Tokyo",SPHEROID["Bessel_1841",6377397.155,299.1528128]],
-            PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]"#,
+fn datum_by_its_name() {
+    for name in [
+        "North American Datum 1927",
+        "North_American_Datum_1927",
+        "D_North_American_1927",
+    ] {
+        assert_eq!(shifts_of(name, CLARKE_1866, ""), shifts(4267), "{name}");
+    }
+    for name in ["World Geodetic System 1984", "WGS_1984"] {
+        assert_eq!(shifts_of(name, WGS84_ELLIPSOID, ""), shifts(4326), "{name}");
+    }
+    for name in ["unknown", "Not specified (based on Clarke 1866)"] {
+        assert_eq!(shifts_of(name, CLARKE_1866, ""), [], "{name}");
+    }
+}
+
+/// PROJ writes the code of the CRS but not of the datum, and its name can be
+/// one that EPSG has changed since. JGD2011 is on "Japanese Geodetic Datum 2024"
+/// now.
+#[test]
+fn datum_by_the_code_of_the_crs() {
+    const GRS80: &str = "6378137,298.257222101";
+    let old_name = "Japanese Geodetic Datum 2011";
+    let jgd2011 = shifts(6668);
+    assert_eq!(jgd2011.len(), 1);
+    assert_eq!(shifts_of(old_name, GRS80, r#",ID["EPSG",6668]"#), jgd2011);
+
+    // EPSG:6677, with an identifier on the base CRS, the CRS itself, or both
+    let projected = |base_id: &str, id: &str| {
+        format!(
+            r#"PROJCRS["any",BASEGEOGCRS["JGD2011",
+                DATUM["{old_name}",ELLIPSOID["GRS 1980",{GRS80}]]{base_id}],
+                CONVERSION["any",METHOD["Transverse Mercator",ID["EPSG",9807]]],
+                CS[Cartesian,2],AXIS["(X)",north],AXIS["(Y)",east],
+                LENGTHUNIT["metre",1]{id}]"#
+        )
+    };
+    let shifts_of_wkt = |wkt: &str| shifts_to_wgs84(&parse_wkt2(wkt).unwrap());
+    let (base_id, id) = (r#",ID["EPSG",6668]"#, r#",ID["EPSG",6677]"#);
+    assert_eq!(shifts_of_wkt(&projected(base_id, id)), jgd2011);
+    assert_eq!(shifts_of_wkt(&projected(base_id, "")), jgd2011);
+    assert_eq!(shifts_of_wkt(&projected("", id)), jgd2011);
+
+    // JGD2011 / Japan Plane Rectangular CS IX + JGD2011 (vertical) height
+    let compound = |id: &str| {
+        format!(
+            r#"COMPOUNDCRS["any",{},VERTCRS["any",VDATUM["any"],CS[vertical,1],
+                AXIS["height",up],LENGTHUNIT["metre",1]]{id}]"#,
+            projected("", "")
+        )
+    };
+    assert_eq!(shifts_of_wkt(&compound("")), []);
+    assert_eq!(shifts_of_wkt(&compound(r#",ID["EPSG",6697]"#)), jgd2011);
+}
+
+/// Whatever the name or the code says, a datum on another ellipsoid is not that
+/// datum.
+#[test]
+fn another_ellipsoid() {
+    const SPHERE: &str = "6371229,0";
+    assert_eq!(shifts_of("World Geodetic System 1984", SPHERE, ""), []);
+    assert_eq!(
+        shifts_of("World Geodetic System 1984", SPHERE, r#",ID["EPSG",4326]"#),
+        []
     );
-    assert_eq!(shifts_to_wgs84(&crs.unwrap()), shifts(4301));
+    // The WKT1 parser gives the datum its code by the name alone.
+    let crs = parse_wkt1(
+        r#"GEOGCS["any",DATUM["WGS_1984",SPHEROID["Sphere",6371229,0]],
+            PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]]"#,
+    );
+    assert_eq!(shifts_to_wgs84(&crs.unwrap()), []);
+
+    // Rounded, as in many files
+    let rounded = "6378206.4,294.979";
+    let nad27 = shifts_of("North American Datum 1927", rounded, "");
+    assert_eq!(nad27.len(), 30);
+}
+
+/// As ESRI writes it, without any code
+#[test]
+fn from_wkt1() {
+    for (datum, spheroid, code) in [
+        ("D_Tokyo", r#""Bessel_1841",6377397.155,299.1528128"#, 4301),
+        // ESRI also gives these names to a deprecated datum.
+        (
+            "D_South_American_1969",
+            r#""GRS_1967_Truncated",6378160.0,298.25"#,
+            4618,
+        ),
+        (
+            "D_Kerguelen_Island_1949",
+            r#""International_1924",6378388.0,297.0"#,
+            4698,
+        ),
+        // The name of the datum that EPSG replaced by an ensemble
+        (
+            "D_Greenland_1996",
+            r#""GRS_1980",6378137.0,298.257222101"#,
+            4747,
+        ),
+    ] {
+        let crs = parse_wkt1(&format!(
+            r#"GEOGCS["any",DATUM["{datum}",SPHEROID[{spheroid}]],
+                PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]"#
+        ));
+        let found = shifts_to_wgs84(&crs.unwrap());
+        assert!(!found.is_empty(), "{datum}");
+        assert_eq!(found, shifts(code), "{datum}");
+    }
 }
 
 /// PROJ writes PROJJSON without the identifier of the datum.
@@ -218,7 +324,7 @@ fn from_geokeys_with_a_datum_code() {
 #[test]
 fn table_is_sound() {
     let shifts = &TABLE.shifts;
-    assert_eq!(shifts.len(), 839);
+    assert_eq!(shifts.len(), 842);
     assert!(shifts.is_sorted_by_key(|(datum, shift)| (*datum, shift.code)));
     for (datum, shift) in shifts {
         assert!(definitions::datum(*datum).is_some(), "datum {datum}");

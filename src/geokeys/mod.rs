@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 
 use crate::crs::*;
+use crate::definitions::AXIS_TOLERANCE;
 use crate::error::ParseError;
 use crate::proj_string::mappings::epsg_code;
 use crate::wkt1::esri_alias_data::GEODETIC_DATUM_ALIASES;
@@ -77,11 +78,6 @@ const DEGREE: u16 = 9102;
 /// How far two longitudes of a prime meridian can be apart and still be the
 /// same, in degrees or grads. Files round them to about 7 decimals.
 const LONGITUDE_TOLERANCE: f64 = 1e-6;
-/// How far two axes of an ellipsoid can be apart and still be the same, in
-/// metres. Files round the axes to centimetres, or the inverse flattening to
-/// three decimals, which moves the semi-minor axis by 2 cm. This does not tell
-/// apart ellipsoids that are closer, such as most variants of Clarke 1880.
-const AXIS_TOLERANCE: f64 = 0.1;
 
 pub(crate) fn parse(directory: &[u16], doubles: &[f64], ascii: &str) -> Result<Crs, ParseError> {
     let keys = GeoKeys::new(directory, doubles, ascii)?;
@@ -483,8 +479,7 @@ fn user_defined_geographic_crs(keys: &GeoKeys) -> Result<GeogCrs, ParseError> {
         });
     }
     if let Some(defined) = defined
-        && ((ellipsoid.semi_major_axis - defined.semi_major_axis).abs() > AXIS_TOLERANCE
-            || (ellipsoid.semi_minor_axis() - defined.semi_minor_axis).abs() > AXIS_TOLERANCE)
+        && !defined.has_ellipsoid(&ellipsoid)
     {
         return Err(unsupported(GEOG_GEODETIC_DATUM, datum_code));
     }

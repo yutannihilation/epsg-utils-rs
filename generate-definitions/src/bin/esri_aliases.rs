@@ -7,8 +7,9 @@
 //! themselves, so no external database is needed.
 //!
 //! Rows are dropped (and counted) when:
-//! - the EPSG code does not appear anywhere in the embedded definitions, or
-//! - the same ESRI name maps to more than one distinct EPSG code (ambiguous).
+//! - the EPSG code does not appear anywhere in the embedded definitions, which
+//!   have no deprecated datums, or
+//! - the same ESRI name maps to more than one of the other codes (ambiguous).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -50,6 +51,10 @@ fn parse_sql_values(line: &str) -> Option<Vec<String>> {
     }
     Some(values)
 }
+
+/// The deprecated datum of GR96, and the ensemble that it is on now.
+const GREENLAND_1996: i32 = 6747;
+const GREENLAND_1996_ENSEMBLE: i32 = 1421;
 
 #[derive(Default)]
 struct NameMaps {
@@ -194,11 +199,13 @@ fn build_table(
     rows: &[(String, i32)], // (esri_name, epsg_code)
     names: &BTreeMap<i32, String>,
 ) -> (String, usize, usize) {
-    // Group by ESRI name to detect ambiguity.
+    // Group by ESRI name to detect ambiguity. A code that is not embedded does
+    // not make a name ambiguous: `D_South_American_1969` is both the current
+    // datum and a deprecated one.
     let mut by_name: BTreeMap<&str, Vec<i32>> = BTreeMap::new();
     for (esri_name, code) in rows {
         let v = by_name.entry(esri_name.as_str()).or_default();
-        if !v.contains(code) {
+        if names.contains_key(code) && !v.contains(code) {
             v.push(*code);
         }
     }
@@ -211,11 +218,11 @@ fn build_table(
             ambiguous += 1;
             continue;
         }
-        let code = codes[0];
-        let Some(official) = names.get(&code) else {
+        let Some(code) = codes.first() else {
             unresolved += 1;
             continue;
         };
+        let official = &names[code];
         writeln!(out, "    ({esri_name:?}, {official:?}, {code}),").unwrap();
     }
     let kept = by_name.len() - unresolved - ambiguous;
@@ -263,6 +270,11 @@ fn main() {
         };
         if let Some(bucket) = rows.get_mut(v[0].as_str()) {
             bucket.push((v[3].clone(), code));
+            // EPSG replaced the datum by an ensemble, as it did for WGS 84.
+            // The names of the other ensembles lead to the new code already.
+            if (v[0].as_str(), code) == ("geodetic_datum", GREENLAND_1996) {
+                bucket.push((v[3].clone(), GREENLAND_1996_ENSEMBLE));
+            }
         }
     }
 
