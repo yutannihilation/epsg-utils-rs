@@ -26,32 +26,32 @@ static TABLE: LazyLock<Vec<(i32, DatumShift)>> =
     LazyLock::new(|| table::read(include_bytes!("datum_shifts.bin")));
 
 /// The datums that do not count longitudes from Greenwich, each with the same
-/// datum on Greenwich and the code of the EPSG transformation between the two.
+/// datum on Greenwich. The comments have the EPSG transformation between the two.
 ///
 /// That transformation only adds the prime meridian, which PROJ strings do with
 /// `+pm=`. EPSG has others that rotate by a slightly different angle, such as 3913
 /// (MGI (Ferro) to MGI 1901). They must not be here, because `+pm=` would be wrong.
 #[rustfmt::skip]
-const ON_GREENWICH: [(i32, i32, i32); 19] = [
-    (1055, 1052, 5238), // S-JTSK/05 (Ferro)
-    (6801, 6149, 1765), // CH1903 (Bern)
-    (6802, 6218, 1755), // Bogota 1975 (Bogota)
-    (6803, 6207, 1756), // Lisbon (Lisbon)
-    (6804, 6257, 1260), // Makassar (Jakarta)
-    (6805, 6312, 3895), // MGI (Ferro)
-    (6806, 6265, 1262), // Monte Mario (Rome)
-    (6807, 6275, 1763), // NTF (Paris)
-    (6809, 6215, 1264), // BD50 (Brussels)
-    (6810, 6297, 1265), // Tananarive (Paris)
-    (6811, 6304, 1266), // Voirol 1875 (Paris)
-    (6813, 6211, 1759), // Batavia (Jakarta)
-    (6814, 6308, 1760), // RT38 (Stockholm)
-    (6815, 6120, 1761), // Greek (Athens)
-    (6816, 6223, 1881), // Carthage (Paris)
-    (6817, 6273, 1762), // NGO 1948 (Oslo)
-    (6818, 6156, 1884), // S-JTSK (Ferro)
-    (6820, 6613, 1883), // Segara (Jakarta)
-    (6904, 6666, 1991), // Lisbon 1890 (Lisbon)
+const ON_GREENWICH: [(i32, i32); 19] = [
+    (1055, 1052), // 5238: S-JTSK/05 (Ferro)
+    (6801, 6149), // 1765: CH1903 (Bern)
+    (6802, 6218), // 1755: Bogota 1975 (Bogota)
+    (6803, 6207), // 1756: Lisbon (Lisbon)
+    (6804, 6257), // 1260: Makassar (Jakarta)
+    (6805, 6312), // 3895: MGI (Ferro)
+    (6806, 6265), // 1262: Monte Mario (Rome)
+    (6807, 6275), // 1763: NTF (Paris)
+    (6809, 6215), // 1264: BD50 (Brussels)
+    (6810, 6297), // 1265: Tananarive (Paris)
+    (6811, 6304), // 1266: Voirol 1875 (Paris)
+    (6813, 6211), // 1759: Batavia (Jakarta)
+    (6814, 6308), // 1760: RT38 (Stockholm)
+    (6815, 6120), // 1761: Greek (Athens)
+    (6816, 6223), // 1881: Carthage (Paris)
+    (6817, 6273), // 1762: NGO 1948 (Oslo)
+    (6818, 6156), // 1884: S-JTSK (Ferro)
+    (6820, 6613), // 1883: Segara (Jakarta)
+    (6904, 6666), // 1991: Lisbon 1890 (Lisbon)
 ];
 
 /// The known transformations from the datum of a CRS to WGS 84.
@@ -149,8 +149,8 @@ pub fn shifts_to_wgs84(crs: &Crs) -> Vec<DatumShift> {
             north: 90.0,
         }],
         Some(code) => {
-            let on_greenwich = ON_GREENWICH.iter().find(|(datum, ..)| *datum == code);
-            let code = on_greenwich.map_or(code, |(_, greenwich, _)| *greenwich);
+            let on_greenwich = ON_GREENWICH.iter().find(|(datum, _)| *datum == code);
+            let code = on_greenwich.map_or(code, |(_, greenwich)| *greenwich);
             (TABLE.iter())
                 .filter(|(datum, _)| *datum == code)
                 .map(|(_, shift)| shift.clone())

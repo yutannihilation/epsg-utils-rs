@@ -4,6 +4,14 @@
 use epsg_utils::{Crs, shifts_to_wgs84};
 use proj_tests::{Point, Proj, distance, distance_on_earth, epsg, proj4rs_transform};
 
+/// The PROJ string of a CRS with one of its shifts.
+fn string_with_shift(crs: &Crs, code: i32) -> String {
+    let shifts = shifts_to_wgs84(crs);
+    let shift = shifts.iter().find(|shift| shift.code == code);
+    let shift = shift.unwrap_or_else(|| panic!("{code} is not a shift of {:?}", crs.to_epsg()));
+    crs.to_proj_string_with_towgs84(shift.towgs84).unwrap()
+}
+
 /// The whole way from a CRS to web mercator and back. PROJ chooses the shift
 /// itself, by the area and the accuracy. The code is the one of its choice.
 #[test]
@@ -61,12 +69,7 @@ fn to_web_mercator_and_back() {
         let expected = transformation.forward(point).unwrap();
         let expected_back = transformation.inverse(expected).unwrap();
 
-        let shifts = shifts_to_wgs84(&crs);
-        let shift = shifts
-            .iter()
-            .find(|shift| shift.code == shift_code)
-            .unwrap();
-        let string = crs.to_proj_string_with_towgs84(shift.towgs84).unwrap();
+        let string = string_with_shift(&crs, shift_code);
 
         let actual = proj4rs_transform(&string, &web_mercator, point).unwrap();
         let error = distance(actual, expected);
@@ -93,9 +96,7 @@ fn without_a_shift() {
         |tokyo: &str| distance_on_earth(proj4rs_transform(tokyo, &wgs84, place).unwrap(), expected);
 
     let tokyo = epsg(4301);
-    let shifts = shifts_to_wgs84(&tokyo);
-    let shift = shifts.iter().find(|shift| shift.code == 15484).unwrap();
-    assert!(error(&tokyo.to_proj_string_with_towgs84(shift.towgs84).unwrap()) < 1e-6);
+    assert!(error(&string_with_shift(&tokyo, 15484)) < 1e-6);
     let off = error(&tokyo.to_proj_string().unwrap());
     assert!((400.0..500.0).contains(&off), "{off} m");
 

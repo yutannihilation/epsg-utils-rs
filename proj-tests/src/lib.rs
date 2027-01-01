@@ -1,14 +1,15 @@
 //! What the comparisons with PROJ share: a small safe wrapper of PROJ, and the
 //! same operations with proj4rs. See `README.md`.
 //!
-//! The `proj` crate is not used because it cannot silence the errors that PROJ
-//! prints for each code that it does not know.
+//! The `proj` crate is not used because it only transforms two dimensions, and does
+//! not normalize the axis order of a single operation.
 
 use std::ffi::CString;
 use std::ptr::{null, null_mut};
 
 use epsg_utils::{Crs, epsg_to_wkt2, parse_wkt2};
 use proj_sys::*;
+use proj4rs::adaptors::transform_vertex_2d;
 
 /// A point as x, y. Longitude and latitude are in degrees.
 pub type Point = (f64, f64);
@@ -34,6 +35,23 @@ impl Proj {
         let definition = CString::new(definition).unwrap();
         // SAFETY: both pointers are valid, and PROJ copies the string.
         self.object(unsafe { proj_create(self.0, definition.as_ptr()) })
+    }
+
+    /// The CRS of an EPSG code. `None` if PROJ does not know it, which `create()`
+    /// is very slow to find out.
+    pub fn epsg_crs(&self, code: i32) -> Option<Object<'_>> {
+        let code = CString::new(code.to_string()).unwrap();
+        // SAFETY: the strings are valid, and the options may be null.
+        self.object(unsafe {
+            proj_create_from_database(
+                self.0,
+                c"EPSG".as_ptr(),
+                code.as_ptr(),
+                PJ_CATEGORY_PJ_CATEGORY_CRS,
+                0,
+                null(),
+            )
+        })
     }
 
     /// The transformation that PROJ chooses for each point.
@@ -190,15 +208,17 @@ pub fn proj4rs_transform(
 ) -> Result<Point, proj4rs::errors::Error> {
     let source = proj4rs::Proj::from_proj_string(source)?;
     let target = proj4rs::Proj::from_proj_string(target)?;
-    let mut point = (x, y, 0.0);
-    if source.is_latlong() {
-        point = (x.to_radians(), y.to_radians(), 0.0);
-    }
-    proj4rs::transform::transform(&source, &target, &mut point)?;
-    if target.is_latlong() {
-        point = (point.0.to_degrees(), point.1.to_degrees(), 0.0);
-    }
-    Ok((point.0, point.1))
+    let point = if source.is_latlong() {
+        (x.to_radians(), y.to_radians())
+    } else {
+        (x, y)
+    };
+    let (x, y) = transform_vertex_2d(&source, &target, point)?;
+    Ok(if target.is_latlong() {
+        (x.to_degrees(), y.to_degrees())
+    } else {
+        (x, y)
+    })
 }
 
 /// The distance of two projected points, in their unit.

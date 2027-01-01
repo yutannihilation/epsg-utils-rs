@@ -35,8 +35,7 @@ fn every_projection_agrees_with_proj() {
         let Ok(target) = crs.to_proj_string_with_towgs84([0.0; 7]) else {
             continue;
         };
-        let target_code = format!("EPSG:{code}");
-        let Some(target_crs) = proj.create(&target_code) else {
+        let Some(target_crs) = proj.epsg_crs(code) else {
             continue;
         };
         compared += 1;
@@ -47,17 +46,18 @@ fn every_projection_agrees_with_proj() {
         let AuthorityId::Number(base) = base else {
             panic!("{base:?} is not an EPSG code");
         };
-        let base = epsg(*base as i32);
-        let without_meridian = |string: String| {
-            let parameters = string.split(' ').filter(|p| !p.starts_with("+pm="));
+        let source = epsg(*base as i32)
+            .to_proj_string_with_towgs84([0.0; 7])
+            .unwrap();
+        let without = |string: &str, key: &str| {
+            let parameters = string.split(' ').filter(|p| !p.starts_with(key));
             parameters.collect::<Vec<_>>().join(" ")
         };
-        let source = without_meridian(base.to_proj_string_with_towgs84([0.0; 7]).unwrap());
+        let source = without(&source, "+pm=");
+        // This has no `+datum=`, for which PROJ would search its database for shifts.
+        let source_of_proj = without(&source, "+towgs84=");
         let transformation = proj
-            .transformation(
-                &without_meridian(base.to_proj_string().unwrap()),
-                &target_code,
-            )
+            .transformation(&source_of_proj, &format!("EPSG:{code}"))
             .unwrap();
 
         for point in target_crs.area().unwrap().points() {

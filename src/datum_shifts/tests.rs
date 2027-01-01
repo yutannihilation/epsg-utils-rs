@@ -82,14 +82,31 @@ fn datum_on_another_meridian() {
     );
     // MGI (Ferro) has the ones of MGI, and not of MGI 1901.
     assert_eq!(shifts(4805), shifts(4312));
+}
 
-    for (datum, greenwich, _) in ON_GREENWICH {
-        let [datum_, greenwich_] = [datum, greenwich].map(|code| definitions::datum(code).unwrap());
-        assert_ne!(datum_.meridian_degrees, 0.0, "{datum}");
-        assert_eq!(greenwich_.meridian_degrees, 0.0, "{datum}");
-        assert!((datum_.semi_major_axis - greenwich_.semi_major_axis).abs() < 1e-3);
-        assert!((datum_.semi_minor_axis - greenwich_.semi_minor_axis).abs() < 1e-3);
-        // None of its own, which would be left out
+/// EPSG names these datums like the ones on Greenwich, with the meridian in
+/// parentheses. If this fails after an update of the dataset, look for a longitude
+/// rotation (method 9601) between the two datums, and correct `ON_GREENWICH`.
+#[test]
+fn on_greenwich_is_complete() {
+    // Voirol 1879 (Paris), for which EPSG has no transformation
+    const UNRELATED: i32 = 6821;
+
+    let expected: Vec<(i32, i32)> = (1024..=32767)
+        .filter_map(|code| {
+            let datum = definitions::datum(code)?;
+            let (name, _) = datum.name.rsplit_once(" (")?;
+            let greenwich = definitions::datum_code(name)?;
+            let is_pair = code != UNRELATED
+                && datum.meridian_degrees != 0.0
+                && definitions::datum(greenwich)?.meridian_degrees == 0.0;
+            is_pair.then_some((code, greenwich))
+        })
+        .collect();
+    assert_eq!(ON_GREENWICH[..], expected);
+
+    // None has a shift of its own, which would be left out.
+    for (datum, _) in ON_GREENWICH {
         assert!(TABLE.iter().all(|(code, _)| *code != datum), "{datum}");
     }
 }

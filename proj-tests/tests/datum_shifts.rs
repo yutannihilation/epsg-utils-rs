@@ -16,25 +16,21 @@ const GEOCENTRIC: [(i32, i32); 3] = [(7377, 7371), (9298, 9292), (10834, 10829)]
 /// `None` if PROJ does not know it.
 fn transform_with_proj(proj: &Proj, crs: i32, shift: i32, points: &[Point]) -> Option<Vec<Point>> {
     let operation = proj.epsg_operation(shift)?;
-    let geocentric = GEOCENTRIC.iter().find(|(code, _)| *code == shift);
-    let Some((_, geocentric)) = geocentric else {
-        return Some(
-            points
-                .iter()
-                .map(|p| operation.forward(*p).unwrap())
-                .collect(),
-        );
+    let steps = match GEOCENTRIC.iter().find(|(code, _)| *code == shift) {
+        None => vec![operation],
+        Some((_, geocentric)) => vec![
+            proj.transformation(&format!("EPSG:{crs}"), &format!("EPSG:{geocentric}"))
+                .unwrap(),
+            operation,
+            proj.transformation("EPSG:4978", "EPSG:4326").unwrap(),
+        ],
     };
-    let to_geocentric = proj
-        .transformation(&format!("EPSG:{crs}"), &format!("EPSG:{geocentric}"))
-        .unwrap();
-    let from_geocentric = proj.transformation("EPSG:4978", "EPSG:4326").unwrap();
     let transform = |&(x, y): &Point| {
-        let point = to_geocentric.forward_3d([x, y, 0.0])?;
-        let [x, y, _] = from_geocentric.forward_3d(operation.forward_3d(point)?)?;
-        Some((x, y))
+        let [x, y, _] =
+            (steps.iter()).fold([x, y, 0.0], |point, step| step.forward_3d(point).unwrap());
+        (x, y)
     };
-    Some(points.iter().map(|p| transform(p).unwrap()).collect())
+    Some(points.iter().map(transform).collect())
 }
 
 #[test]
